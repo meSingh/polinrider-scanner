@@ -1,0 +1,42 @@
+{
+  "why": "The FRST log of a machine that kept being reinfected: a Run value named MicrosoftCLROptimization starting clr_init.vbs through wscript, and a Startup item MicrosoftCLROptimization.vbs. The helper who read the log called the pair the source of the repeated infection, and the owner had checked the Run keys and found them clean. Both sources name the entry for the campaign and nothing legitimate is called this: Windows' own .NET optimization tasks are named .NET Framework NGEN, and the name exists to be mistaken for them. So the name is the indicator, as the implant's is, and both entries are confirmed, each with how to remove it. A check of a code folder must find them: they are what brings the infection back.",
+  "roots": [
+    "code"
+  ],
+  "files": {
+    "code/proj/src/index.js": "export const hello = () => 'world'\n"
+  },
+  "home": {
+    "AppData/Roaming/Microsoft/Windows/Start Menu/Programs/Startup/MicrosoftCLROptimization.vbs": "' The campaign's script is not published. This one runs nothing.\n"
+  },
+  "host": {
+    "platform": "windows\n",
+    "processes": "",
+    "connections": "",
+    "git-config": "",
+    "root/.keep": "",
+    "run-keys": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\tOneDrive\t\"C:\\Program Files\\OneDrive\\OneDrive.exe\" /background\nHKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\tMicrosoftCLROptimization\twscript.exe //B //Nologo \"C:\\Users\\x\\AppData\\Local\\Microsoft\\CLR_v4.0\\Optimization\\cache\\clr_init.vbs\"\n",
+    "scheduled-tasks": ""
+  },
+  "expect": {
+    "exit": 2,
+    "findings": [
+      {
+        "level": "HIT",
+        "match": "run key",
+        "path": "MicrosoftCLROptimization"
+      },
+      {
+        "level": "HIT",
+        "match": "startup item",
+        "path": "MicrosoftCLROptimization.vbs"
+      }
+    ],
+    "must_print": [
+      "Remove-ItemProperty"
+    ],
+    "must_not_report": [
+      "OneDrive"
+    ]
+  }
+}

@@ -2515,6 +2515,90 @@ case(
     },
 )
 
+# ---------------------------------------------------------------------------
+# MicrosoftCLROptimization: the persistence name of the hands-on-keyboard
+# stage. Deception.Pro, "[Op Report] Hands-on-Keyboard Activity from the DPRK
+# PolinRider Supply Chain Attack", September 2026, names a scheduled task, a
+# Run value and a Startup VBS all called MicrosoftCLROptimization, under the
+# SYSTEM profile, and gives no command lines. A victim's FRST log on
+# BleepingComputer (forum topic 819751, 2026-10-30) shows the same name under
+# the user's own profile, with the only published command line:
+#   HKU\<user SID>\...\Run: [MicrosoftCLROptimization] => wscript.exe //B
+#   //Nologo "C:\Users\<user>\AppData\Local\Microsoft\CLR_v4.0\
+#   Optimization\cache\clr_init.vbs"
+# and C:\Users\<user>\AppData\Roaming\Microsoft\Windows\Start Menu\
+# Programs\Startup\MicrosoftCLROptimization.vbs. Neither source publishes
+# the VBS contents, so the fixtures hold none of the campaign's.
+# ---------------------------------------------------------------------------
+
+CLR_NAME = "MicrosoftCLROptimization"
+CLR_RUN_COMMAND = ('wscript.exe //B //Nologo "C:\\Users\\x\\AppData\\Local\\Microsoft'
+                   '\\CLR_v4.0\\Optimization\\cache\\clr_init.vbs"')
+STARTUP = "AppData/Roaming/Microsoft/Windows/Start Menu/Programs/Startup"
+NO_PAYLOAD_VBS = "' The campaign's script is not published. This one runs nothing.\n"
+
+host_case(
+    "host-windows-clr-optimization-run-value-and-startup-item",
+    why="The FRST log of a machine that kept being reinfected: a Run value "
+        "named MicrosoftCLROptimization starting clr_init.vbs through "
+        "wscript, and a Startup item MicrosoftCLROptimization.vbs. The helper "
+        "who read the log called the pair the source of the repeated "
+        "infection, and the owner had checked the Run keys and found them "
+        "clean. Both sources name the entry for the campaign and nothing "
+        "legitimate is called this: Windows' own .NET optimization tasks are "
+        "named .NET Framework NGEN, and the name exists to be mistaken for "
+        "them. So the name is the indicator, as the implant's is, and both "
+        "entries are confirmed, each with how to remove it. A check of a code "
+        "folder must find them: they are what brings the infection back.",
+    host=windows_state(run_keys=
+        RUN_KEY + "\tOneDrive\t\"C:\\Program Files\\OneDrive\\OneDrive.exe\" /background\n"
+        + RUN_KEY + "\t" + CLR_NAME + "\t" + CLR_RUN_COMMAND + "\n"),
+    home={STARTUP + "/" + CLR_NAME + ".vbs": NO_PAYLOAD_VBS},
+    expect={
+        "exit": 2,
+        "findings": [{"level": "HIT", "match": "run key", "path": CLR_NAME},
+                     {"level": "HIT", "match": "startup item", "path": CLR_NAME + ".vbs"}],
+        "must_print": ["Remove-ItemProperty"],
+        "must_not_report": ["OneDrive"],
+    },
+)
+
+host_case(
+    "host-windows-clr-optimization-task",
+    why="Deception.Pro names a scheduled task MicrosoftCLROptimization among "
+        "the three persistence entries, with no folder and no command line, "
+        "so the fixture reuses the Run value's command from the FRST log. "
+        "Windows' real .NET optimization task beside it is not reported: "
+        "the name is compared whole, and the real one is called .NET "
+        "Framework NGEN.",
+    host=windows_state(scheduled_tasks=
+        "\\Microsoft\\Windows\\.NET Framework\\\t.NET Framework NGEN v4.0.30319\t"
+        "C:\\Windows\\Microsoft.NET\\Framework\\v4.0.30319\\ngentask.exe\n"
+        "\\\t" + CLR_NAME + "\t" + CLR_RUN_COMMAND + "\n"),
+    expect={
+        "exit": 2,
+        "findings": [{"level": "HIT", "match": "scheduled task", "path": CLR_NAME}],
+        "must_print": ["Unregister-ScheduledTask"],
+        "must_not_report": [".NET Framework NGEN"],
+    },
+)
+
+host_case(
+    "host-windows-clr-optimization-in-the-system-profile",
+    why="Deception.Pro: the entries were planted under the SYSTEM profile "
+        "so they survive the user logging off, and a Startup VBS running "
+        "from a systemprofile path is malicious. That profile's Startup "
+        "folder is not the user's and not ProgramData's, so a check that "
+        "reads only those two never sees it.",
+    host=windows_state(files={
+        "root/Windows/System32/config/systemprofile/" + STARTUP + "/" + CLR_NAME + ".vbs":
+            NO_PAYLOAD_VBS}),
+    expect={
+        "exit": 2,
+        "findings": [{"level": "HIT", "match": "startup item", "path": CLR_NAME + ".vbs"}],
+    },
+)
+
 for name, body in CASES.items():
     with open(os.path.join(D, name + ".json"), "w") as f:
         json.dump(body, f, indent=2)
