@@ -14,6 +14,7 @@
     "git-config": "",
     "root/.keep": "",
     "run-keys": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\tOneDrive\t\"C:\\Program Files\\OneDrive\\OneDrive.exe\" /background\nHKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\tSys's Helper\tC:\\Users\\x\\AppData\\Local\\{{IMPLANT}}.exe --quiet\n",
+    "system-run-keys": "",
     "scheduled-tasks": ""
   },
   "expect": {

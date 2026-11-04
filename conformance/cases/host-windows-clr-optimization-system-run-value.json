@@ -1,0 +1,33 @@
+{
+  "why": "The Run value Deception.Pro names under the SYSTEM profile lives in the SYSTEM account's own keys, HKEY_USERS\\S-1-5-18, which start with the machine and which reading HKCU and HKLM never reaches. Read, it is a look by its name like the user's (ADR-0054).",
+  "roots": [
+    "code"
+  ],
+  "files": {
+    "code/proj/src/index.js": "export const hello = () => 'world'\n"
+  },
+  "home": {},
+  "host": {
+    "platform": "windows\n",
+    "processes": "",
+    "connections": "",
+    "git-config": "",
+    "root/.keep": "",
+    "run-keys": "",
+    "system-run-keys": "Registry::HKEY_USERS\\S-1-5-18\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\tMicrosoftCLROptimization\twscript.exe //B //Nologo \"C:\\Users\\x\\AppData\\Local\\Microsoft\\CLR_v4.0\\Optimization\\cache\\clr_init.vbs\"\n",
+    "scheduled-tasks": ""
+  },
+  "expect": {
+    "exit": 1,
+    "findings": [
+      {
+        "level": "review",
+        "match": "run key entry",
+        "path": "S-1-5-18"
+      }
+    ],
+    "must_not_report": [
+      "[HIT]"
+    ]
+  }
+}

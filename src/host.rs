@@ -127,6 +127,12 @@ pub trait Host {
     /// for the machine. Not asked on any other platform.
     fn run_keys(&self) -> Probe<Vec<Autostart>>;
 
+    /// Windows: every value under the SYSTEM account's Run and RunOnce keys
+    /// (`HKEY_USERS\S-1-5-18`), which start when the machine does, with nobody
+    /// logged on. Asked apart from `run_keys` so that a refusal here does not
+    /// cost the user's own keys. Not asked on any other platform.
+    fn system_run_keys(&self) -> Probe<Vec<Autostart>>;
+
     /// Windows: every scheduled task with what it runs. Unfiltered: which
     /// ones are Windows' own is the check's decision, so that it is tested.
     /// Not asked on any other platform.
@@ -265,6 +271,12 @@ const PS_PROCESSES: &str = "Get-CimInstance Win32_Process | ForEach-Object { '{0
 const PS_CONNECTIONS: &str = "Get-NetTCPConnection -State Established -ErrorAction Stop | ForEach-Object { '{0}{3}{1}:{2}' -f (Get-Process -Id $_.OwningProcess -ErrorAction SilentlyContinue).ProcessName, $_.RemoteAddress, $_.RemotePort, [char]9 }";
 
 const PS_RUN_KEYS: &str = "foreach ($k in 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run','HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\RunOnce','HKLM:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run','HKLM:\\Software\\Microsoft\\Windows\\CurrentVersion\\RunOnce') { if (Test-Path $k) { foreach ($q in (Get-ItemProperty -Path $k).PSObject.Properties) { if (@('PSPath','PSParentPath','PSChildName','PSDrive','PSProvider') -notcontains $q.Name) { '{0}{3}{1}{3}{2}' -f $k, $q.Name, ([string]$q.Value -replace '\\s+',' '), [char]9 } } } }";
+
+/// The SYSTEM account's keys through .NET rather than a registry drive, so
+/// that a key that is there and cannot be opened stops the script, and is
+/// reported as not read rather than as empty. A key that is not there is
+/// nothing. The place is written as `Remove-ItemProperty` accepts it.
+const PS_SYSTEM_RUN_KEYS: &str = "$ErrorActionPreference='Stop'; foreach ($n in 'Run','RunOnce') { $p = 'S-1-5-18\\Software\\Microsoft\\Windows\\CurrentVersion\\' + $n; $k = [Microsoft.Win32.Registry]::Users.OpenSubKey($p); if ($k) { foreach ($q in $k.GetValueNames()) { '{0}{3}{1}{3}{2}' -f ('Registry::HKEY_USERS\\' + $p), $q, ([string]$k.GetValue($q) -replace '\\s+',' '), [char]9 } } }";
 
 const PS_TASKS: &str = "Get-ScheduledTask -ErrorAction Stop | ForEach-Object { '{0}{3}{1}{3}{2}' -f $_.TaskPath, $_.TaskName, ((($_.Actions | ForEach-Object { '{0} {1}' -f $_.Execute, $_.Arguments }) -join ' ') -replace '\\s+',' '), [char]9 }";
 
@@ -437,6 +449,12 @@ impl Host for LiveHost {
         map(powershell(PS_RUN_KEYS), |lines| parse_autostarts(&lines))
     }
 
+    fn system_run_keys(&self) -> Probe<Vec<Autostart>> {
+        map(powershell(PS_SYSTEM_RUN_KEYS), |lines| {
+            parse_autostarts(&lines)
+        })
+    }
+
     fn scheduled_tasks(&self) -> Probe<Vec<Autostart>> {
         map(powershell(PS_TASKS), |lines| parse_autostarts(&lines))
     }
@@ -460,6 +478,7 @@ impl Host for LiveHost {
 /// | `git-config` | `key=value` lines, as `git config --global --list` prints |
 /// | `root/` | stands in for `/`, or for the system drive, when system directories are read |
 /// | `run-keys` | Windows: key, value name, what it runs, tab-separated |
+/// | `system-run-keys` | Windows: the same, for the SYSTEM account's Run and RunOnce keys |
 /// | `scheduled-tasks` | Windows: task folder, task name, what it runs, tab-separated |
 ///
 /// A file that is absent means the question was **not answered**, and the
@@ -477,6 +496,7 @@ pub struct Snapshot {
     pub git_global_config: Probe<Vec<String>>,
     pub system_root: Probe<PathBuf>,
     pub run_keys: Probe<Vec<Autostart>>,
+    pub system_run_keys: Probe<Vec<Autostart>>,
     pub scheduled_tasks: Probe<Vec<Autostart>>,
 }
 
@@ -533,6 +553,7 @@ impl Snapshot {
             git_global_config: Probe::Read(Vec::new()),
             system_root: Probe::Read(root.into()),
             run_keys: Probe::Read(Vec::new()),
+            system_run_keys: Probe::Read(Vec::new()),
             scheduled_tasks: Probe::Read(Vec::new()),
         }
     }
@@ -581,6 +602,9 @@ impl Snapshot {
             git_global_config: map(supplied(dir, "git-config")?, |t| lines(&t)),
             system_root,
             run_keys: map(supplied(dir, "run-keys")?, |t| parse_autostarts(&lines(&t))),
+            system_run_keys: map(supplied(dir, "system-run-keys")?, |t| {
+                parse_autostarts(&lines(&t))
+            }),
             scheduled_tasks: map(supplied(dir, "scheduled-tasks")?, |t| {
                 parse_autostarts(&lines(&t))
             }),
@@ -680,6 +704,10 @@ impl Host for Snapshot {
 
     fn run_keys(&self) -> Probe<Vec<Autostart>> {
         self.run_keys.clone()
+    }
+
+    fn system_run_keys(&self) -> Probe<Vec<Autostart>> {
+        self.system_run_keys.clone()
     }
 
     fn scheduled_tasks(&self) -> Probe<Vec<Autostart>> {

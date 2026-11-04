@@ -1,5 +1,5 @@
 {
-  "why": "Deception.Pro names a scheduled task MicrosoftCLROptimization among the three persistence entries, with no folder and no command line, so the fixture reuses the Run value's command from the FRST log. Windows' real .NET optimization task beside it is not reported: the name is compared whole, and the real one is called .NET Framework NGEN.",
+  "why": "Deception.Pro names a scheduled task MicrosoftCLROptimization among the three persistence entries, with no folder and no command line, so the fixture reuses the Run value's command from the FRST log. The task is a look by its name, here under \\Microsoft\\ where Windows' own tasks are not listed: the name is chosen to pass for one of them, so it is looked for everywhere. Its command names clr_init.vbs, which is review too, so nothing confirms it. Windows' real .NET optimization task beside it is not reported: the name is compared whole, and the real one is called .NET Framework NGEN.",
   "roots": [
     "code"
   ],
@@ -14,22 +14,21 @@
     "git-config": "",
     "root/.keep": "",
     "run-keys": "",
-    "scheduled-tasks": "\\Microsoft\\Windows\\.NET Framework\\\t.NET Framework NGEN v4.0.30319\tC:\\Windows\\Microsoft.NET\\Framework\\v4.0.30319\\ngentask.exe\n\\\tMicrosoftCLROptimization\twscript.exe //B //Nologo \"C:\\Users\\x\\AppData\\Local\\Microsoft\\CLR_v4.0\\Optimization\\cache\\clr_init.vbs\"\n"
+    "system-run-keys": "",
+    "scheduled-tasks": "\\Microsoft\\Windows\\.NET Framework\\\t.NET Framework NGEN v4.0.30319\tC:\\Windows\\Microsoft.NET\\Framework\\v4.0.30319\\ngentask.exe\n\\Microsoft\\Windows\\.NET Framework\\\tMicrosoftCLROptimization\twscript.exe //B //Nologo \"C:\\Users\\x\\AppData\\Local\\Microsoft\\CLR_v4.0\\Optimization\\cache\\clr_init.vbs\"\n"
   },
   "expect": {
-    "exit": 2,
+    "exit": 1,
     "findings": [
       {
-        "level": "HIT",
+        "level": "review",
         "match": "scheduled task",
         "path": "MicrosoftCLROptimization"
       }
     ],
-    "must_print": [
-      "Unregister-ScheduledTask"
-    ],
     "must_not_report": [
-      ".NET Framework NGEN"
+      ".NET Framework NGEN",
+      "[HIT]"
     ]
   }
 }

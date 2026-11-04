@@ -2189,7 +2189,8 @@ RUN_KEY = "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run"
 
 def windows_state(**answers):
     return host_state(platform="windows", crontab=None,
-                      **{"run_keys": "", "scheduled_tasks": "", **answers})
+                      **{"run_keys": "", "system_run_keys": "", "scheduled_tasks": "",
+                         **answers})
 
 
 host_case(
@@ -2537,29 +2538,34 @@ CLR_RUN_COMMAND = ('wscript.exe //B //Nologo "C:\\Users\\x\\AppData\\Local\\Micr
 STARTUP = "AppData/Roaming/Microsoft/Windows/Start Menu/Programs/Startup"
 NO_PAYLOAD_VBS = "' The campaign's script is not published. This one runs nothing.\n"
 
+SYSTEM_RUN_KEY = ("Registry::HKEY_USERS\\S-1-5-18\\Software\\Microsoft\\Windows"
+                  "\\CurrentVersion\\Run")
+SYSTEM_STARTUP = "root/Windows/System32/config/systemprofile/" + STARTUP
+
 host_case(
     "host-windows-clr-optimization-run-value-and-startup-item",
     why="The FRST log of a machine that kept being reinfected: a Run value "
         "named MicrosoftCLROptimization starting clr_init.vbs through "
-        "wscript, and a Startup item MicrosoftCLROptimization.vbs. The helper "
-        "who read the log called the pair the source of the repeated "
-        "infection, and the owner had checked the Run keys and found them "
-        "clean. Both sources name the entry for the campaign and nothing "
-        "legitimate is called this: Windows' own .NET optimization tasks are "
-        "named .NET Framework NGEN, and the name exists to be mistaken for "
-        "them. So the name is the indicator, as the implant's is, and both "
-        "entries are confirmed, each with how to remove it. A check of a code "
-        "folder must find them: they are what brings the infection back.",
+        "wscript, and a Startup item MicrosoftCLROptimization.vbs. The two "
+        "are judged on different evidence. The Run value has only its name, "
+        "and a name is chosen by whoever planted it and could be anyone's, so "
+        "it is a look, not a verdict (ADR-0054). The Startup item is a file "
+        "whose name is on filenames.txt, where nothing legitimate is called "
+        "that, so it is confirmed through that list, as the whole-computer "
+        "check already confirmed it when it walked the home folder. A check "
+        "of a code folder must report both: they are what brings the "
+        "infection back, and the owner had read the Run keys as clean.",
     host=windows_state(run_keys=
         RUN_KEY + "\tOneDrive\t\"C:\\Program Files\\OneDrive\\OneDrive.exe\" /background\n"
         + RUN_KEY + "\t" + CLR_NAME + "\t" + CLR_RUN_COMMAND + "\n"),
     home={STARTUP + "/" + CLR_NAME + ".vbs": NO_PAYLOAD_VBS},
     expect={
         "exit": 2,
-        "findings": [{"level": "HIT", "match": "run key", "path": CLR_NAME},
-                     {"level": "HIT", "match": "startup item", "path": CLR_NAME + ".vbs"}],
-        "must_print": ["Remove-ItemProperty"],
-        "must_not_report": ["OneDrive"],
+        "findings": [{"level": "review", "match": "run key entry", "path": CLR_NAME},
+                     {"level": "HIT", "match": "file named as an indicator",
+                      "path": CLR_NAME + ".vbs"}],
+        "must_not_report": ["OneDrive", "run key entry contains an indicator",
+                            "implant run key entry"],
     },
 )
 
@@ -2568,34 +2574,110 @@ host_case(
     why="Deception.Pro names a scheduled task MicrosoftCLROptimization among "
         "the three persistence entries, with no folder and no command line, "
         "so the fixture reuses the Run value's command from the FRST log. "
-        "Windows' real .NET optimization task beside it is not reported: "
-        "the name is compared whole, and the real one is called .NET "
-        "Framework NGEN.",
+        "The task is a look by its name, here under \\Microsoft\\ where "
+        "Windows' own tasks are not listed: the name is chosen to pass for "
+        "one of them, so it is looked for everywhere. Its command names "
+        "clr_init.vbs, which is review too, so nothing confirms it. Windows' "
+        "real .NET optimization task beside it is not reported: the name is "
+        "compared whole, and the real one is called .NET Framework NGEN.",
     host=windows_state(scheduled_tasks=
         "\\Microsoft\\Windows\\.NET Framework\\\t.NET Framework NGEN v4.0.30319\t"
         "C:\\Windows\\Microsoft.NET\\Framework\\v4.0.30319\\ngentask.exe\n"
-        "\\\t" + CLR_NAME + "\t" + CLR_RUN_COMMAND + "\n"),
+        "\\Microsoft\\Windows\\.NET Framework\\\t" + CLR_NAME + "\t" + CLR_RUN_COMMAND + "\n"),
     expect={
-        "exit": 2,
-        "findings": [{"level": "HIT", "match": "scheduled task", "path": CLR_NAME}],
-        "must_print": ["Unregister-ScheduledTask"],
-        "must_not_report": [".NET Framework NGEN"],
+        "exit": 1,
+        "findings": [{"level": "review", "match": "scheduled task", "path": CLR_NAME}],
+        "must_not_report": [".NET Framework NGEN", "[HIT]"],
     },
 )
 
 host_case(
     "host-windows-clr-optimization-in-the-system-profile",
-    why="Deception.Pro: the entries were planted under the SYSTEM profile "
-        "so they survive the user logging off, and a Startup VBS running "
-        "from a systemprofile path is malicious. That profile's Startup "
-        "folder is not the user's and not ProgramData's, so a check that "
-        "reads only those two never sees it.",
+    why="Deception.Pro: the entries were planted under the SYSTEM profile, "
+        "and a Startup VBS running from a systemprofile path is malicious. "
+        "That profile's Startup folder is neither the user's nor "
+        "ProgramData's, so a check that reads only those two never sees it. "
+        "It is read as far as it can be, and MicrosoftCLROptimization.vbs is "
+        "confirmed there through filenames.txt, as in the user's folder.",
     host=windows_state(files={
-        "root/Windows/System32/config/systemprofile/" + STARTUP + "/" + CLR_NAME + ".vbs":
-            NO_PAYLOAD_VBS}),
+        SYSTEM_STARTUP + "/" + CLR_NAME + ".vbs": NO_PAYLOAD_VBS}),
     expect={
         "exit": 2,
-        "findings": [{"level": "HIT", "match": "startup item", "path": CLR_NAME + ".vbs"}],
+        "findings": [{"level": "HIT", "match": "file named as an indicator",
+                      "path": "systemprofile"}],
+    },
+)
+
+host_case(
+    "host-windows-clr-optimization-system-run-value",
+    why="The Run value Deception.Pro names under the SYSTEM profile lives in "
+        "the SYSTEM account's own keys, HKEY_USERS\\S-1-5-18, which start "
+        "with the machine and which reading HKCU and HKLM never reaches. "
+        "Read, it is a look by its name like the user's (ADR-0054).",
+    host=windows_state(system_run_keys=
+        SYSTEM_RUN_KEY + "\t" + CLR_NAME + "\t" + CLR_RUN_COMMAND + "\n"),
+    expect={
+        "exit": 1,
+        "findings": [{"level": "review", "match": "run key entry", "path": "S-1-5-18"}],
+        "must_not_report": ["[HIT]"],
+    },
+)
+
+host_case(
+    "host-windows-system-run-keys-that-could-not-be-read-are-not-clean",
+    why="Reading the SYSTEM account's keys can be refused. A refusal must "
+        "read as not checked, never as an empty key: an empty answer would "
+        "pass the one place this persistence was planted. The user's own "
+        "keys, read apart, are still checked and still pass.",
+    host=windows_state(system_run_keys=None),
+    expect={
+        "exit": 1,
+        "findings": [{"level": "review", "match": "could not read", "path": "Run keys"},
+                     {"level": "ok", "match": "0 Run key entries, none containing an indicator"}],
+        "must_not_report": ["[HIT]"],
+    },
+)
+
+host_case(
+    "host-windows-startup-items-are-judged-by-file-name",
+    why="A Startup item is judged by its file name as well as its contents, "
+        "against the same two lists the folder check uses, so the tier of a "
+        "name is the same everywhere. clr_init.vbs is on filenames-review.txt "
+        "because a .NET tool could write it, so it is a look, never a "
+        "verdict (ADR-0048). A shortcut named MicrosoftCLROptimization is a "
+        "look by its name (ADR-0054): only the .vbs is on filenames.txt. "
+        "Neither is confirmed, and neither is passed.",
+    home={STARTUP + "/clr_init.vbs": NO_PAYLOAD_VBS,
+          STARTUP + "/" + CLR_NAME + ".lnk": "shortcut\n"},
+    host=windows_state(),
+    expect={
+        "exit": 1,
+        "findings": [{"level": "review", "match": "(clr_init.vbs)", "path": "Startup"},
+                     {"level": "review", "match": "startup item", "path": CLR_NAME + ".lnk"}],
+        "must_not_report": ["[HIT]"],
+    },
+)
+
+host_case(
+    "host-windows-an-autostart-command-takes-the-tier-of-the-file-it-runs",
+    why="A Run value or a task under any name that runs a file named on "
+        "filenames.txt runs something nothing legitimate is called, so it is "
+        "confirmed and told how to be removed. One that runs a file named "
+        "on filenames-review.txt is a look, as the file itself would be: the "
+        "FRST log's own command line, under a different name, still reaches "
+        "the reader.",
+    host=windows_state(
+        run_keys=RUN_KEY + "\tUpdater\twscript.exe //B \"C:\\Users\\x\\" + STARTUP.replace("/", "\\")
+                 + "\\" + CLR_NAME + ".vbs\"\n"
+                 + RUN_KEY + "\tHelper\t" + CLR_RUN_COMMAND + "\n",
+        scheduled_tasks="\\\tNightly\t" + CLR_RUN_COMMAND + "\n"),
+    expect={
+        "exit": 2,
+        "findings": [{"level": "HIT", "match": "run key entry contains an indicator",
+                      "path": "Updater"},
+                     {"level": "review", "match": "(clr_init.vbs)", "path": "Helper"},
+                     {"level": "review", "match": "(clr_init.vbs)", "path": "Nightly"}],
+        "must_print": ["Remove-ItemProperty -Path '" + RUN_KEY + "' -Name 'Updater'"],
     },
 )
 

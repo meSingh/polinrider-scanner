@@ -1,5 +1,5 @@
 {
-  "why": "Deception.Pro: the entries were planted under the SYSTEM profile so they survive the user logging off, and a Startup VBS running from a systemprofile path is malicious. That profile's Startup folder is not the user's and not ProgramData's, so a check that reads only those two never sees it.",
+  "why": "Deception.Pro: the entries were planted under the SYSTEM profile, and a Startup VBS running from a systemprofile path is malicious. That profile's Startup folder is neither the user's nor ProgramData's, so a check that reads only those two never sees it. It is read as far as it can be, and MicrosoftCLROptimization.vbs is confirmed there through filenames.txt, as in the user's folder.",
   "roots": [
     "code"
   ],
@@ -14,6 +14,7 @@
     "git-config": "",
     "root/.keep": "",
     "run-keys": "",
+    "system-run-keys": "",
     "scheduled-tasks": "",
     "root/Windows/System32/config/systemprofile/AppData/Roaming/Microsoft/Windows/Start Menu/Programs/Startup/MicrosoftCLROptimization.vbs": "' The campaign's script is not published. This one runs nothing.\n"
   },
@@ -22,8 +23,8 @@
     "findings": [
       {
         "level": "HIT",
-        "match": "startup item",
-        "path": "MicrosoftCLROptimization.vbs"
+        "match": "file named as an indicator",
+        "path": "systemprofile"
       }
     ]
   }

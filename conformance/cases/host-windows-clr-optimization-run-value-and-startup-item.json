@@ -1,5 +1,5 @@
 {
-  "why": "The FRST log of a machine that kept being reinfected: a Run value named MicrosoftCLROptimization starting clr_init.vbs through wscript, and a Startup item MicrosoftCLROptimization.vbs. The helper who read the log called the pair the source of the repeated infection, and the owner had checked the Run keys and found them clean. Both sources name the entry for the campaign and nothing legitimate is called this: Windows' own .NET optimization tasks are named .NET Framework NGEN, and the name exists to be mistaken for them. So the name is the indicator, as the implant's is, and both entries are confirmed, each with how to remove it. A check of a code folder must find them: they are what brings the infection back.",
+  "why": "The FRST log of a machine that kept being reinfected: a Run value named MicrosoftCLROptimization starting clr_init.vbs through wscript, and a Startup item MicrosoftCLROptimization.vbs. The two are judged on different evidence. The Run value has only its name, and a name is chosen by whoever planted it and could be anyone's, so it is a look, not a verdict (ADR-0054). The Startup item is a file whose name is on filenames.txt, where nothing legitimate is called that, so it is confirmed through that list, as the whole-computer check already confirmed it when it walked the home folder. A check of a code folder must report both: they are what brings the infection back, and the owner had read the Run keys as clean.",
   "roots": [
     "code"
   ],
@@ -16,27 +16,27 @@
     "git-config": "",
     "root/.keep": "",
     "run-keys": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\tOneDrive\t\"C:\\Program Files\\OneDrive\\OneDrive.exe\" /background\nHKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\tMicrosoftCLROptimization\twscript.exe //B //Nologo \"C:\\Users\\x\\AppData\\Local\\Microsoft\\CLR_v4.0\\Optimization\\cache\\clr_init.vbs\"\n",
+    "system-run-keys": "",
     "scheduled-tasks": ""
   },
   "expect": {
     "exit": 2,
     "findings": [
       {
-        "level": "HIT",
-        "match": "run key",
+        "level": "review",
+        "match": "run key entry",
         "path": "MicrosoftCLROptimization"
       },
       {
         "level": "HIT",
-        "match": "startup item",
+        "match": "file named as an indicator",
         "path": "MicrosoftCLROptimization.vbs"
       }
     ],
-    "must_print": [
-      "Remove-ItemProperty"
-    ],
     "must_not_report": [
-      "OneDrive"
+      "OneDrive",
+      "run key entry contains an indicator",
+      "implant run key entry"
     ]
   }
 }

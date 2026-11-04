@@ -1,0 +1,18 @@
+# Names of Windows autostart entries worth a look but not proof: a Run or
+# RunOnce value, a scheduled task, or a Startup item whose name without its
+# extension is this. Compared whole and without regard to case, never as a
+# pattern. A match is a review line, never INFECTED: the name is chosen to
+# pass for a Windows component, and a name alone is not the malware.
+# A Startup item whose file name is on filenames.txt stays INFECTED through
+# that file: MicrosoftCLROptimization.vbs is.
+
+# The persistence of the hands-on-keyboard stage. Deception.Pro names a
+# scheduled task, a Run value and a Startup VBS all called this, under the
+# SYSTEM profile, and calls the name a masquerade of a .NET runtime component;
+# the real .NET native-image tasks are named ".NET Framework NGEN v4.0.30319".
+# A victim's FRST log shows the same Run value and Startup VBS under the
+# user's own profile, called by the helper the source of a repeated infection.
+# Source: Deception.Pro, "[Op Report] Hands-on-Keyboard Activity from the DPRK
+# PolinRider Supply Chain Attack", September 2026; BleepingComputer forums,
+# topic 819751, 2026-10-30 (FRST log).
+MicrosoftCLROptimization

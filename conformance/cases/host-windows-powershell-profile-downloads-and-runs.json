@@ -17,6 +17,7 @@
     "git-config": "",
     "root/.keep": "",
     "run-keys": "",
+    "system-run-keys": "",
     "scheduled-tasks": ""
   },
   "expect": {
