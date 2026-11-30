@@ -222,3 +222,41 @@ accurasofthire.com
 # npm Packages", 2026-10-30 (variants B and B2).
 # See docs-site/src/content/docs/indicator-reviews/2026-11-23.md.
 global.i='5-
+
+# --- the Python loader's dead-drop wallet. A 58-line loader planted in a
+# utils package (session.py, transport.py, clients.py, http_session.py,
+# net.py) or a conftest.py reads the newest transaction this wallet sent to
+# itself, through the Ethplorer API, and runs its input data as JavaScript
+# with node. The loader writes the address in this mixed case and compares
+# it lower-cased; both spellings are carried, as for 0xa322 above. Nothing
+# but the loader and writing about it names this wallet.
+# Sources: SafeDep, "PolinRider Moves to Python with an Ethereum Calldata
+# Loader", 2026-11-24 (375 repositories, the loader text); first reported in
+# meSingh/polinrider-scanner issue #96, 2026-11-24.
+# See docs-site/src/content/docs/indicator-reviews/2026-11-30.md.
+0x3b1574417524c11a7403c4b232CAcBb320CceBC6
+0x3b1574417524c11a7403c4b232cacbb320ccebc6
+# The TypeScript loader of the same wave reads a second wallet, funded from
+# the same address, and writes it base64-encoded on the last line of
+# server.ts, vite.config.ts, next.config.ts and others after a run of spaces.
+# The base64 form is the one in the files; the address is carried as the
+# source prints it beside.
+# Source: SafeDep, as above, update of 2026-11-28 (528 repositories).
+MHhhNTZmNjEzRDhFNTMzOUY3OTlCMzhFMmIyYzRCMkQwN2Y4MTFlMDE5
+0xa56f613D8E5339F799B38E2b2c4B2D07f811e019
+# The decoder name SafeDep hunts in the api.js and jest.config.js loaders of
+# the 0x1eef wave (asyncapi/generator commits 0e2d800 and a891829). A random
+# identifier; nothing legitimate contains it.
+# Source: SafeDep, as above, "Am I affected?".
+rv$mIJCKYxZ
+# The 0x1eef wallet in the mixed case the on-chain stage and the HuntRole
+# extension's script write it in (then lower-case it to compare). The
+# lower-case form is carried above.
+# Sources: SafeDep, as above; Pavel Savinov, getjump.me, 2026-11-16.
+0x1eEf0849EDa15d87f64e51C73C8442Cf3c8bCEF3
+# The early pointer wallet, read by the loaders of 11 to 31 July 2026 before
+# 0xa322 and 0x1eef took over: its pings advertised 166.88.134.62, already
+# in network.txt.
+# Source: Pavel Savinov, "A Recruiter Sent Me a Take-Home Test. It Takes Its
+# Orders From an Ethereum Wallet.", getjump.me, 2026-11-16, indicator list.
+0xee36cc64f82c0b891df975452b91fcbe1b194527

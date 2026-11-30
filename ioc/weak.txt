@@ -146,3 +146,42 @@ logger-active
 # found on 2026-11-18).
 # See docs-site/src/content/docs/indicator-reviews/2026-11-23.md.
 node init &&
+
+# The build hook of the api.js loader: package.json build and dev scripts
+# prefixed with node api.js && so the loader runs first. StepSecurity found
+# it in 2,776 manifests and the loader beside 576 of the 622 checked. Review
+# tier: a project can legitimately run its own api.js before a build.
+# Source: StepSecurity, "PolinRider Malware Force-Pushed Into AsyncAPI,
+# CircuitVerse and Open Food Facts Pull Requests", 2026-11-26; SafeDep,
+# 2026-11-24 (asyncapi/generator commit 0e2d800).
+# See docs-site/src/content/docs/indicator-reviews/2026-11-30.md.
+node api.js &&
+# The Python loader's Ethplorer query and, base64-encoded, the TypeScript
+# loader's Ethplorer address. Review tier: Ethplorer's free key is public and
+# a wallet tool can make the same call.
+# Source: SafeDep, "PolinRider Moves to Python with an Ethereum Calldata
+# Loader", 2026-11-24, update of 2026-11-28.
+apiKey=freekey&limit=100&showZeroValues=1
+aHR0cHM6Ly9hcGkuZXRocGxvcmVyLmlv
+# The version tag written with a dot. strong.txt carries global['_V'] and
+# global["_V"]; the A6 loaders below and the A9 stage write global._V = '...'.
+# Review tier: a short property name another program could use. The
+# assignment is carried, with and without a space, so global._Vue does not
+# match.
+# Sources: OpenSSF malicious-packages MAL-2026-5634, MAL-2026-6477,
+# MAL-2026-6874, MAL-2026-6476 (Amazon Inspector); SafeDep, 2026-11-24.
+global._V=
+global._V =
+# Four npm names whose records describe the A6 loader (global.r = require,
+# global.m = module, a global._V tag, the YWG shuffle with seed 2540575 and
+# a call with 7942) or an Ethereum dead drop with global['r']=require, but
+# quote no campaign address. npm serves only the placeholder for the first
+# three and no version for the fourth. Review tier: three are ordinary words,
+# and the fourth record ties to the campaign by shape alone.
+# Sources: OpenSSF malicious-packages MAL-2026-6477 (runtimekit,
+# A6-Shadow-16), MAL-2026-6476 (typedecode, A6-Shadow-15), MAL-2026-6874
+# (safe-validate, A6-Shadow-14), MAL-2026-14261 (postcss-initialize-provider).
+runtimekit
+typedecode
+safe-validate
+postcss-initialize-provider

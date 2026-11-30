@@ -422,3 +422,42 @@ tailwindcss-form-styles
 # @common-stack/generate-plugin from earlier reviews, are now in
 # bad-package-versions.txt by name and version. The rest of Socket's list is
 # not: see docs-site/src/content/docs/indicator-reviews/2026-11-23.md.
+
+# --- nine attacker-owned npm names, June to November 2026, that no earlier
+# search of the OpenSSF database found: it keyed on the wallets, the Ethereum
+# paths, MicrosoftSystem64 and the word PolinRider. This one searched every
+# line of strong.txt, network.txt and implant-names.txt and the loader's
+# shapes. Each record ties to the campaign in its own text:
+#   tailwind-animator-scroll  eval(atob(...)) decoding to global['!']='11';
+#                             var _$_1e42=, both in strong.txt (MAL-2026-5618)
+#   react-photo-views         global._V="A6-253-331", global.r=require, the
+#                             TRON, Aptos and BSC lookup (MAL-2026-5634)
+#   tailwindcss-animotion, tw-fluid-type, swagger-express-routes
+#                             the same A6 loader and the same TRON, Aptos and
+#                             BSC hosts, published the same minute as
+#                             react-photo-views (MAL-2026-5637, -5638, -5636)
+#   tw-theme-kit              the A6 loader, tag A6-Orion-271 (MAL-2026-5935)
+#   tailwindcss-effector      the TRON and eth_call XOR lookup behind a _$_d407
+#                             table; 1.7.0, taken down the same minute as
+#                             tailwind-animator-scroll (MAL-2026-6472)
+#   tailwind-input-kit        a @tailwindcss/forms copy whose loader sends an
+#                             x-payload- header and feeds node through its
+#                             standard input (MAL-2026-18595)
+#   @next-fonts/font          an @next/font look-alike that reads TRON or
+#                             Aptos, then BSC, XOR-decodes and runs the result
+#                             with node -e (MAL-2026-14346)
+# registry.npmjs.org on 2026-11-30: the 0.0.1-security placeholder for the
+# first eight (tailwind-input-kit also lists 0.0.0-stage), and no package at
+# all for @next-fonts/font. None is a live package.
+# Source: OpenSSF malicious-packages <https://github.com/ossf/malicious-packages>
+# at eca8ffba, read 2026-11-30.
+# See docs-site/src/content/docs/indicator-reviews/2026-11-30.md.
+tailwind-animator-scroll
+react-photo-views
+tailwindcss-animotion
+tw-fluid-type
+swagger-express-routes
+tw-theme-kit
+tailwindcss-effector
+tailwind-input-kit
+@next-fonts/font

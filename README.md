@@ -406,10 +406,10 @@ weeks that found nothing. Each review keeps its own dated entry, and entries are
 never edited or removed:
 [the indicator reviews](https://polinriderscanner.com/indicator-reviews/).
 
-**Last reviewed: [23 November 2026](https://polinriderscanner.com/indicator-reviews/2026-11-23/).**
+**Last reviewed: [30 November 2026](https://polinriderscanner.com/indicator-reviews/2026-11-30/).**
 
-61 indicators added: 53 hijacked releases of real npm packages, by name and version, and the
-marker of two 2026 loader variants that reached review only. Nothing new was published this week.
+33 indicators added: the wallets of a new Python loader and a new TypeScript loader, the 0x1eef
+wallet's new server, and nine attacker-owned npm names. The folder check does not read Python files yet.
 
 From 2.3.0, the folder and computer checks read `weak.txt` too (ADR-0047).
 Up to 2.2.0, review-tier indicators reach only the CI scanner and the GitHub
