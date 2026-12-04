@@ -1,8 +1,9 @@
 ---
-title: PolinRider indicators of compromise
+title: "PolinRider IOCs: indicators that confirm an infection"
 description: "Every PolinRider indicator of compromise the scanner matches: file names, hashes, network addresses, SSH keys and packages, each with its public source."
 ---
 
+These are the PolinRider indicators of compromise (IOCs) the scanner matches.
 One source of truth, in [`ioc/`](https://github.com/meSingh/polinrider-scanner/tree/main/ioc).
 Every script reads these files at runtime, so adding an indicator there updates
 the organization scanner, the account scanner and all three local checks at once.
