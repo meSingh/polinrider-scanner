@@ -201,7 +201,9 @@ gh attestation verify polinrider-vX.Y.Z-linux-x86_64.tar.gz --repo meSingh/polin
 | Build provenance on releases | Each binary came from this repository's CI at that tag, unmodified |
 | Protected `main` | No force pushes, no deletions, even by the owner |
 | Pinned action SHAs | No workflow here can change under you when a third party moves a tag |
+| Updates wait a week | New releases of the actions the workflows pin are held for 7 days before Dependabot proposes them, the window in which hijacked releases usually get caught. Security fixes arrive at once |
 | Zero runtime dependencies | The crate depends on nothing, so nothing is fetched to build it or to run it |
+| No unsafe code | The compiler refuses to build any `unsafe` block (`unsafe_code = "forbid"` in `Cargo.toml`), and there are no dependencies to bring one in |
 | A conformance corpus | Every behaviour is pinned by a case in [`conformance/`](conformance/) that argues for its expected result |
 
 This repository was `meSingh/polinrider-cleaner` until 3.0.0, and releases
