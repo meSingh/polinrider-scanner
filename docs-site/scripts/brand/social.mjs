@@ -1,18 +1,23 @@
-// Renders the site's social preview, public/social-preview.jpg, in headless
-// Chrome (macOS path; set CHROME to override). It matches the site and the
-// page cards (src/pages/og/[...slug].astro): a dark bar with the logo and
-// the Active threat tag, the headline on the cream ground, the three places
-// it cleans in one box, the domain at the bottom.
+// Renders the site's social preview, public/social-preview.jpg, and the
+// README's banner, docs/img/readme-banner.png, in headless Chrome (macOS
+// path; set CHROME to override). Both match the site and the page cards
+// (src/pages/og/[...slug].astro): a dark bar with the logo and the Active
+// threat tag, the headline on the cream ground, the three places it cleans
+// in one box. The preview adds the domain at the bottom; the banner is
+// shorter, has rounded corners on a transparent page and is drawn at 2x.
 //
-//   node scripts/brand/social.mjs [out.jpg|png]
+//   node scripts/brand/social.mjs                 # the social preview
+//   node scripts/brand/social.mjs banner          # the README banner (run from docs-site)
 import { spawn } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
-const [out = 'public/social-preview.jpg'] = process.argv.slice(2);
-const W = 1200;
-const H = 630;
+const banner = process.argv[2] === 'banner';
+const out = banner ? '../docs/img/readme-banner.png' : process.argv[2] ?? 'public/social-preview.jpg';
+const W = banner ? 1280 : 1200;
+const H = banner ? 500 : 630;
+const scale = banner ? 2 : 1;
 const font = resolve('src/assets/fonts/geist-variable.woff2');
 const logo = readFileSync('src/assets/brand/logo-dark.svg', 'utf8').replace(/ role="img" aria-label="[^"]*"/, '');
 const icon = (paths) =>
@@ -57,6 +62,36 @@ p { margin: 0; }
 <p class="foot"><b>polinriderscanner.com</b><span>macOS, Windows and Linux</span></p>
 </div></body></html>`;
 
+// The banner: the preview without its footer, shorter, as a rounded card.
+const bannerHtml = `<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face { font-family: Geist; src: url('file://${font}') format('woff2'); font-weight: 100 900; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: transparent; }
+p { margin: 0; }
+.c { display: flex; flex-direction: column; width: ${W}px; height: ${H}px; overflow: hidden; border-radius: 20px; background: #f5efe4; color: #1b1714; font-family: Geist, system-ui, sans-serif; }
+.bar { display: flex; flex: none; align-items: center; justify-content: space-between; height: 88px; padding: 0 64px; background: #1b1714; }
+.bar svg { flex: none; width: 318px; height: 40px; }
+.tag { display: inline-flex; align-items: center; gap: 12px; color: #f5efe4; font-size: 19px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
+.tag i { width: 12px; height: 12px; border-radius: 50%; background: #f2594b; }
+.mid { display: flex; flex: 1; flex-direction: column; justify-content: center; gap: 14px; padding: 0 64px; }
+.eyebrow { color: #1d5a44; font-size: 20px; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; }
+.h { font-size: 76px; font-weight: 750; letter-spacing: -0.04em; line-height: 1.02; }
+.h span { display: block; color: #1d5a44; }
+.places { display: grid; flex: none; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0 64px 40px; padding: 0; overflow: hidden; border: 1.5px solid #c9bca8; border-radius: 16px; background: #fbf7ef; list-style: none; }
+.places li { display: flex; align-items: center; gap: 16px; padding: 16px 22px; font-size: 25px; font-weight: 650; letter-spacing: -0.015em; line-height: 1.2; white-space: nowrap; }
+.places li + li { border-left: 1.5px solid #e0d6c5; }
+.places small { display: block; color: #675c50; font-size: 18px; font-weight: 500; letter-spacing: 0; }
+.pi { display: grid; flex: none; place-items: center; width: 50px; height: 50px; border-radius: 10px; background: #1b1714; color: #f5efe4; }
+.pi svg { width: 27px; height: 27px; }
+</style></head><body><div class="c">
+<div class="bar">${logo}<span class="tag"><i></i>Active threat</span></div>
+<div class="mid">
+  <p class="eyebrow">Free, open source scanner and cleaner</p>
+  <p class="h">Find PolinRider malware. <span>Remove it safely.</span></p>
+</div>
+<ul class="places">${places.map(([name, p]) => `<li><span class="pi">${icon(p)}</span><span><small>From your</small>${name}</span></li>`).join('')}</ul>
+</div></body></html>`;
+
 const chromePath = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const port = 9344;
 const chrome = spawn(chromePath, ['--headless=new', `--remote-debugging-port=${port}`, '--hide-scrollbars', '--allow-file-access-from-files', `--user-data-dir=${mkdtempSync(join(tmpdir(), 'social-'))}`, 'about:blank'], { stdio: 'ignore' });
@@ -73,15 +108,17 @@ const waiting = new Map();
 ws.onmessage = (m) => { const d = JSON.parse(m.data); if (waiting.has(d.id)) { waiting.get(d.id)(d); waiting.delete(d.id); } };
 const send = (method, params = {}) => new Promise((r) => { const i = ++id; waiting.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
 const file = join(mkdtempSync(join(tmpdir(), 'social-html-')), 'card.html');
-writeFileSync(file, html);
+writeFileSync(file, banner ? bannerHtml : html);
 await send('Page.enable');
-await send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: false });
+await send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: scale, mobile: false });
+// A transparent page, so the banner's rounded corners stay transparent.
+if (banner) await send('Emulation.setDefaultBackgroundColorOverride', { color: { r: 0, g: 0, b: 0, a: 0 } });
 await send('Page.navigate', { url: `file://${file}` });
 await sleep(800);
 await send('Runtime.evaluate', { expression: 'document.fonts.ready', awaitPromise: true });
 const jpg = out.endsWith('.jpg');
 const shot = await send('Page.captureScreenshot', { format: jpg ? 'jpeg' : 'png', ...(jpg ? { quality: 90 } : {}), clip: { x: 0, y: 0, width: W, height: H, scale: 1 } });
 writeFileSync(out, Buffer.from(shot.result.data, 'base64'));
-console.log(`${out}: ${W}x${H}`);
+console.log(`${out}: ${W * scale}x${H * scale}`);
 ws.close();
 chrome.kill();

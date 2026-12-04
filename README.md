@@ -1,15 +1,6 @@
 <p align="center">
-  <a href="https://polinriderscanner.com/">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs-site/src/assets/brand/logo-dark.svg">
-      <img src="docs-site/src/assets/brand/logo-light.svg" alt="PolinRider Scanner" width="420">
-    </picture>
-  </a>
+  <a href="https://polinriderscanner.com/"><img src="docs/img/readme-banner.png" alt="PolinRider Scanner: find PolinRider malware and remove it safely from your computer, your GitHub account or your GitHub organisation"></a>
 </p>
-
-<p align="center"><strong>Free, open source scanner and cleaner</strong></p>
-
-<h1 align="center">Find PolinRider. Remove it safely.</h1>
 
 <p align="center">
   One program finds the PolinRider malware and removes it. It only reads until
