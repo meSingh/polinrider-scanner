@@ -13,6 +13,7 @@
 <p align="center">
   <a href="https://github.com/meSingh/polinrider-scanner/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/meSingh/polinrider-scanner/ci.yml?branch=main&label=CI"></a>
   <a href="https://github.com/meSingh/polinrider-scanner/actions/workflows/semgrep.yml"><img alt="Semgrep" src="https://img.shields.io/github/actions/workflow/status/meSingh/polinrider-scanner/semgrep.yml?branch=main&label=Semgrep"></a>
+  <a href="https://github.com/meSingh/polinrider-scanner/actions/workflows/codeql.yml"><img alt="CodeQL" src="https://img.shields.io/github/actions/workflow/status/meSingh/polinrider-scanner/codeql.yml?branch=main&label=CodeQL"></a>
   <a href="https://scorecard.dev/viewer/?uri=github.com/meSingh/polinrider-scanner"><img alt="OpenSSF Scorecard" src="https://img.shields.io/ossf-scorecard/github.com/meSingh/polinrider-scanner?label=OpenSSF%20Scorecard"></a>
   <a href="https://github.com/meSingh/polinrider-scanner/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/meSingh/polinrider-scanner?label=release"></a>
   <a href="LICENSE"><img alt="Licence: MIT" src="https://img.shields.io/badge/licence-MIT-blue"></a>

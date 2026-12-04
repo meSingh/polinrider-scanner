@@ -112,8 +112,9 @@ export function checks(): Promise<Check[]> {
     const all: (Check | undefined)[] = [
       await run('ci.yml', 'CI'),
       await run('semgrep.yml', 'Semgrep'),
-      // The short licence chip sits third, so the seven chips break into rows
-      // of three, two and two under the hero instead of leaving one alone.
+      await run('codeql.yml', 'CodeQL'),
+      // The short licence chip sits after the three live checks, so the
+      // chips under the hero wrap into even rows instead of leaving one alone.
       { label: 'MIT licence', value: '', ok: true, href: `${REPO_URL}/blob/main/LICENSE` },
       score && /^\d/.test(score)
         ? { label: 'OpenSSF Scorecard', value: score, ok: true, href: `https://scorecard.dev/viewer/?uri=github.com/${repo}` }
@@ -135,6 +136,7 @@ export function badges(): Promise<Badge[]> {
     const all = await Promise.all([
       workflow('ci.yml', 'CI'),
       workflow('semgrep.yml', 'Semgrep'),
+      workflow('codeql.yml', 'CodeQL'),
       badge('OpenSSF Scorecard', 'OpenSSF Scorecard score', `https://scorecard.dev/viewer/?uri=github.com/${repo}`, [
         `https://api.scorecard.dev/projects/github.com/${repo}/badge`,
       ]),
