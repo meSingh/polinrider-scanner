@@ -15,13 +15,13 @@ import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import RunBlock from '../components/RunBlock.astro';
 import UpdatesTimeline from '../components/UpdatesTimeline.astro';
-import Badges from '../components/Badges.astro';
 import { Code } from 'astro:components';
 import { timeline } from '../news';
 import { releases } from '../releases';
 import { longDate } from '../releaseDate';
 import { software, sourceCode } from '../schema';
 import { answer, stats } from '../threat-data';
+import { checks as trustChecks, usage } from '../badges';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const d = `${base}/docs`;
@@ -35,6 +35,9 @@ const latest = [
 ].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
 const newest = (await releases())[0];
 const review = all.find((i) => i.kind === 'review');
+// Under the hero: how much it is used, how fresh it is and what checks it.
+const used = await usage();
+const verified = await trustChecks();
 const themes = { light: 'github-light-default', dark: 'github-dark-default' } as const;
 
 // What it checks, in the words of its own first question (src/guide.rs) and
@@ -52,9 +55,9 @@ const spread = stats[0];
 // The three places it cleans, in the words of its own first question
 // (src/guide.rs).
 const places = [
-  { icon: 'computer', label: 'From your computer' },
-  { icon: 'user', label: 'From your GitHub account' },
-  { icon: 'org', label: 'From your GitHub organisation' },
+  { icon: 'computer', name: 'computer' },
+  { icon: 'user', name: 'GitHub account' },
+  { icon: 'org', name: 'GitHub organisation' },
 ] as const;
 
 // The signs someone has usually just found when they arrive, each with the
@@ -110,15 +113,18 @@ const trust = [
           Free, open source scanner and cleaner
         </p>
         <h1 id="hero-h">Find PolinRider.<br /><span class="accent">Remove it safely.</span></h1>
-        <ul class="places" aria-label="Where it cleans">
-          {places.map((p) => (
-            <li><Icon name={p.icon} size={20} />{p.label}</li>
-          ))}
-        </ul>
         <p class="lead">
           One program finds the PolinRider malware and removes it. It only reads until you type <code>yes</code>,
           and nothing is deleted.
         </p>
+        <ul class="places" aria-label="Where it cleans">
+          {places.map((p) => (
+            <li>
+              <span class="place-icon"><Icon name={p.icon} size={20} /></span>
+              <span><small>From your</small>{p.name}</span>
+            </li>
+          ))}
+        </ul>
       </div>
 
       <aside class="signs" aria-labelledby="signs-h">
@@ -137,6 +143,50 @@ const trust = [
           ))}
         </ul>
       </aside>
+    </div>
+  </section>
+
+  <section class="band" aria-label="Usage, version and checks">
+    <div class="wrap band-in">
+      {used && (
+        <p class="count">
+          <strong>{used.total.toLocaleString('en-US')}</strong>
+          <span>uses in the last {used.days} days</span>
+        </p>
+      )}
+      <dl class="fresh">
+        <div>
+          <dt>Version</dt>
+          <dd><a href={newest.href}>{newest.version}</a></dd>
+        </div>
+        <div>
+          <dt>Released</dt>
+          <dd>{longDate(newest.date)}</dd>
+        </div>
+        {review && (
+          <div>
+            <dt>Indicators reviewed</dt>
+            <dd><a href={review.href}>{longDate(review.date)}</a></dd>
+          </div>
+        )}
+      </dl>
+      <div class="verified">
+        <ul>
+          {verified.map((c) => (
+            <li>
+              <a href={c.href} class:list={{ off: !c.ok }}>
+                <Icon name={c.ok ? 'clean' : 'review'} size={16} />
+                {c.label}
+                {c.value && <b>{c.value}</b>}
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p class="facts">
+          <a href={`${base}/about/`}>Maintained by Mandeep Singh</a>
+          <a href={`${d}/reference/verifying/`}>Verify it yourself</a>
+        </p>
+      </div>
     </div>
   </section>
 
@@ -228,16 +278,6 @@ const trust = [
       A clean result covers today's signs. If you had a reason to check, change your keys and passwords anyway.{' '}
       <a href={`${d}/guides/getting-rid-of-polinrider/`}>The full cleanup checklist</a>
     </p>
-
-    <div class="trustbar">
-      <Badges size="md" exclude={['Built with', 'Runtime dependencies', 'Platforms']} />
-      <p class="facts">
-        <a href={newest.href}>Version {newest.version}</a>
-        <span>{longDate(newest.date)}</span>
-        <a href={`${base}/about/`}>Maintained by Mandeep Singh</a>
-        <a href={`${d}/reference/verifying/`}>Verify it yourself</a>
-      </p>
-    </div>
   </section>
 
   <div id="about" class="calm">
@@ -469,8 +509,7 @@ const trust = [
   .hero {
     position: relative;
     isolation: isolate;
-    padding-block: clamp(2rem, 4vw, 2.75rem);
-    border-bottom: 1px solid var(--pr-border);
+    padding-block: clamp(2rem, 4vw, 2.5rem);
   }
   /* A fine dot grid, fading out down the page. */
   .hero::before {
@@ -529,38 +568,178 @@ const trust = [
   .accent {
     color: var(--pr-accent);
   }
-  /* Where it cleans: the headline's sentence, finished three ways. */
+  .lead {
+    max-width: 34rem;
+    margin: 1.25rem 0 0;
+    font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.1875rem);
+    line-height: 1.5;
+  }
+  /* Where it cleans: one box, three cells. */
   .places {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
+    display: grid;
     margin: 1.5rem 0 0;
     padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--pr-border-strong);
+    border-radius: 12px;
+    background: var(--pr-calm);
     list-style: none;
   }
   .places li {
-    display: inline-flex;
+    display: flex;
     align-items: center;
-    gap: 0.5rem;
-    padding: 0.5rem 0.8rem 0.5rem 0.65rem;
-    border: 1px solid var(--pr-accent);
-    border-radius: 999px;
-    background: var(--pr-accent-bg);
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
     color: var(--pr-heading);
     font-size: 0.9375rem;
-    font-weight: 600;
-    line-height: 1.2;
-    white-space: nowrap;
+    font-weight: 650;
+    line-height: 1.25;
   }
-  .places :global(svg) {
+  .places li + li {
+    border-top: 1px solid var(--pr-border);
+  }
+  .places small {
+    display: block;
+    color: var(--pr-muted);
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+  .place-icon {
+    display: grid;
     flex: none;
-    color: var(--pr-accent);
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: var(--pr-radius-sm);
+    background: var(--pr-heading);
+    color: var(--pr-bg);
   }
-  .lead {
-    max-width: 34rem;
-    margin: 1.4rem 0 0;
-    font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.1875rem);
-    line-height: 1.5;
+  @media (min-width: 40rem) {
+    .places {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .places li + li {
+      border-top: 0;
+      border-inline-start: 1px solid var(--pr-border);
+    }
+  }
+
+  /* Under the hero: how much it is used, how fresh it is, what checks it. */
+  .band {
+    border-block: 1px solid var(--pr-border);
+    background: var(--pr-calm);
+  }
+  .band-in {
+    display: grid;
+    gap: 1.25rem 2.5rem;
+    align-items: center;
+    padding-block: 1.25rem;
+  }
+  @media (min-width: 62rem) {
+    .band-in {
+      grid-template-columns: auto auto minmax(0, 1fr);
+    }
+    .fresh,
+    .verified {
+      padding-inline-start: 2.5rem;
+      border-inline-start: 1px solid var(--pr-border-strong);
+    }
+  }
+  .count {
+    display: grid;
+    gap: 0.2rem;
+    margin: 0;
+  }
+  .count strong {
+    color: var(--pr-heading);
+    font-size: clamp(2rem, 1.6rem + 1.6vw, 2.625rem);
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  .count span {
+    color: var(--pr-text);
+    font-size: var(--text-sm);
+    font-weight: 550;
+  }
+  .fresh {
+    display: grid;
+    gap: 0.35rem;
+    margin: 0;
+  }
+  .fresh div {
+    display: flex;
+    gap: 0.75rem;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .fresh dt {
+    color: var(--pr-muted);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .fresh dd {
+    margin: 0;
+    color: var(--pr-heading);
+    font-size: var(--text-sm);
+    font-weight: 650;
+  }
+  .fresh a {
+    color: inherit;
+  }
+  .verified ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .verified li a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.7rem 0.3rem 0.5rem;
+    border: 1px solid var(--pr-border-strong);
+    border-radius: 999px;
+    background: var(--pr-bg);
+    color: var(--pr-heading);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.3;
+    text-decoration: none;
+  }
+  .verified li a:hover {
+    border-color: var(--pr-accent);
+  }
+  .verified li :global(svg) {
+    color: var(--pr-clean);
+  }
+  .verified li b {
+    color: var(--pr-clean);
+    font-weight: 700;
+  }
+  .verified .off :global(svg),
+  .verified .off b {
+    color: var(--pr-bad);
+  }
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    margin: 0.6rem 0 0;
+    color: var(--pr-muted);
+    font-size: 0.8125rem;
+  }
+  .facts a {
+    color: inherit;
+  }
+  .facts a:hover {
+    color: var(--pr-heading);
   }
 
   .signs {
@@ -789,33 +968,6 @@ const trust = [
       white-space: pre-wrap;
       overflow-wrap: anywhere;
     }
-  }
-
-  /* The badges a reader knows from GitHub, and who stands behind the tool. */
-  .trustbar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.9rem 2rem;
-    margin-top: clamp(2.25rem, 5vw, 3.25rem);
-    padding-block: 1.1rem;
-    border-block: 1px solid var(--pr-border);
-  }
-  .facts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 1.25rem;
-    margin: 0;
-    color: var(--pr-muted);
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-  }
-  .facts a {
-    color: inherit;
-  }
-  .facts a:hover {
-    color: var(--pr-heading);
   }
 
   /* The scanner itself, on a calmer ground than the cleanup above it. */

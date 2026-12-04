@@ -1,15 +1,17 @@
-// The project's trust badges: the same ones the README carries, in their
-// original form, because a reader who knows GitHub knows them at a glance.
-// Each image is fetched when the site is built and set into the page, so a
-// visitor's browser loads nothing from GitHub, shields.io or any other
-// site. The Docs workflow builds the site every day, so the live ones (CI,
-// Semgrep, the OpenSSF Scorecard score, downloads) stay current (docs.yml).
+// The project's trust signals, read when the site is built so a visitor's
+// browser loads nothing from GitHub, shields.io or any other site. The Docs
+// workflow builds the site every day, so the live ones (CI, Semgrep, the
+// OpenSSF Scorecard score, the usage number) stay current (docs.yml).
 //
-// A badge whose image could not be fetched is left out. Downloads is
-// people's release downloads in the last 30 logged days, from the traffic
-// branch (reach/last-30-days.json, written daily by .github/scripts/reach.py,
-// ADR-0074). It shows only when that file was read, covers at least four
-// weeks and ends under a week ago: there is no fallback number.
+// - badges(): the images the README carries, in their original form, for
+//   the footer. One whose image could not be fetched is left out.
+// - checks(): the same facts as plain values, for the home page's own
+//   chips. A live one that could not be read is left out.
+// - usage(): downloads and clones by others in the last 30 logged days,
+//   from the traffic branch (reach/last-30-days.json, written daily by
+//   .github/scripts/reach.py, ADR-0074). It is given only when that file
+//   was read, covers at least four weeks and ends under a week ago: there
+//   is no fallback number.
 import { REPO_URL } from './siteConfig.mjs';
 
 export interface Badge {
@@ -60,20 +62,66 @@ const workflow = (file: string, name: string) =>
     shield(`github/actions/workflow/status/${repo}/${file}?branch=main&label=${encodeURIComponent(name)}`),
   ]);
 
-// REACH_URL overrides where the downloads file is read from, for a local build.
+// REACH_URL overrides where the usage file is read from, for a local build.
 const REACH_URL = process.env.REACH_URL ?? `https://raw.githubusercontent.com/${repo}/traffic/reach/last-30-days.json`;
 
-async function downloads(): Promise<Badge | undefined> {
-  const data = await (await get(REACH_URL))?.json().catch(() => undefined);
-  const { days, downloads: n, to } = data ?? {};
-  if (typeof n !== 'number' || typeof days !== 'number' || typeof to !== 'string') return undefined;
-  const age = (Date.now() - Date.parse(`${to}T00:00:00Z`)) / 86_400_000;
-  if (days < 28 || days > 30 || !(age >= 0 && age < 7)) return undefined;
-  const label = `downloads (${days} days)`;
-  const value = n.toLocaleString('en-US');
-  return badge('Downloads', `${value} downloads in the last ${days} days`, `${REPO_URL}/releases`, [
-    shield(`badge/${encodeURIComponent(label)}-${encodeURIComponent(value)}-blue.svg`),
-  ]);
+export interface Usage {
+  /** Release downloads plus clones by others. */
+  total: number;
+  days: number;
+}
+
+let counted: Promise<Usage | undefined> | undefined;
+
+export function usage(): Promise<Usage | undefined> {
+  counted ??= (async () => {
+    const data = await (await get(REACH_URL))?.json().catch(() => undefined);
+    const { days, total, to } = data ?? {};
+    if (typeof total !== 'number' || typeof days !== 'number' || typeof to !== 'string') return undefined;
+    const age = (Date.now() - Date.parse(`${to}T00:00:00Z`)) / 86_400_000;
+    if (days < 28 || days > 30 || !(age >= 0 && age < 7)) return undefined;
+    return { total, days };
+  })();
+  return counted;
+}
+
+export interface Check {
+  label: string;
+  /** What it reads now, such as "passing" or a score. Empty for a plain fact. */
+  value: string;
+  /** False only when a live check reads something other than passing. */
+  ok: boolean;
+  href: string;
+}
+
+/** What shields.io reads for a badge, as its message. */
+async function reading(path: string): Promise<string | undefined> {
+  const data = await (await get(shield(path)))?.json().catch(() => undefined);
+  return typeof data?.message === 'string' ? data.message : undefined;
+}
+
+let checked: Promise<Check[]> | undefined;
+
+export function checks(): Promise<Check[]> {
+  checked ??= (async () => {
+    const run = async (file: string, label: string): Promise<Check | undefined> => {
+      const value = await reading(`github/actions/workflow/status/${repo}/${file}.json?branch=main`);
+      return value ? { label, value, ok: value === 'passing', href: `${REPO_URL}/actions/workflows/${file}` } : undefined;
+    };
+    const score = await reading(`ossf-scorecard/github.com/${repo}.json`);
+    const all: (Check | undefined)[] = [
+      await run('ci.yml', 'CI'),
+      await run('semgrep.yml', 'Semgrep'),
+      score && /^\d/.test(score)
+        ? { label: 'OpenSSF Scorecard', value: score, ok: true, href: `https://scorecard.dev/viewer/?uri=github.com/${repo}` }
+        : undefined,
+      { label: 'Signed commits', value: '', ok: true, href: `${REPO_URL}/commits/main` },
+      { label: 'Attested releases', value: '', ok: true, href: `${REPO_URL}/releases/latest` },
+      { label: 'MIT licence', value: '', ok: true, href: `${REPO_URL}/blob/main/LICENSE` },
+    ];
+    return all.filter((c): c is Check => Boolean(c));
+  })();
+  return checked;
 }
 
 let cached: Promise<Badge[]> | undefined;
@@ -87,7 +135,6 @@ export function badges(): Promise<Badge[]> {
       badge('OpenSSF Scorecard', 'OpenSSF Scorecard score', `https://scorecard.dev/viewer/?uri=github.com/${repo}`, [
         `https://api.scorecard.dev/projects/github.com/${repo}/badge`,
       ]),
-      downloads(),
       badge('Commits', 'Commits are signed', `${REPO_URL}/commits/main`, [shield('badge/commits-signed-success.svg')]),
       badge('Releases', 'Releases carry build provenance', `${REPO_URL}/releases/latest`, [
         shield('badge/releases-attested%20provenance-success.svg'),

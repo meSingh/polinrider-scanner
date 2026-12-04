@@ -72,6 +72,10 @@ class LastDays(unittest.TestCase):
             if e["event"] == "github_downloads":
                 day = e["properties"]["day"]
                 self.days[day] = self.days.get(day, 0) + e["properties"]["people"]
+        self.clones = {}
+        for e in posthog.clones_by_others(FIXTURE):
+            day = e["properties"]["day"]
+            self.clones[day] = self.clones.get(day, 0) + e["properties"]["others_uniques"]
 
     def test_a_window_longer_than_the_log_counts_every_logged_day(self):
         got = reach.last_days(FIXTURE, window=10000)
@@ -83,6 +87,12 @@ class LastDays(unittest.TestCase):
         got = reach.last_days(FIXTURE, window=2)
         self.assertLessEqual(got["days"], 2)
         self.assertEqual(got["downloads"], sum(n for d, n in self.days.items() if d >= got["from"]))
+
+    def test_clones_cover_the_same_days_as_downloads(self):
+        got = reach.last_days(FIXTURE, window=10000)
+        inside = sum(n for d, n in self.clones.items() if got["from"] <= d <= got["to"])
+        self.assertEqual(got["clones"], inside)
+        self.assertEqual(got["total"], got["downloads"] + got["clones"])
 
     def test_nothing_logged_is_none(self):
         with tempfile.TemporaryDirectory() as empty:
