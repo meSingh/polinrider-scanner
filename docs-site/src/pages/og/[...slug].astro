@@ -2,19 +2,18 @@
 // A social card, 1200x630, as a bare HTML page. Never published as HTML:
 // the build renders each one to /og/<slug>.jpg and deletes the page
 // (src/markdown/og-images.mjs). The look follows the site's social preview
-// (scripts/brand/social.mjs): white, ink, the teal rule, the mark and the
-// product name top left, the domain at the bottom.
+// (scripts/brand/social.mjs): white, ink, the teal rule, the logo top
+// left, the domain at the bottom.
 import geist from '../../assets/fonts/geist-variable.woff2?url';
-import mark from '../../assets/brand/mark.svg?raw';
+import logoSvg from '../../assets/brand/logo-light.svg?raw';
 import { cards, type Card } from '../../og';
 import { statChips } from '../../threat-data';
-import { SITE_TITLE } from '../../siteConfig.mjs';
 
 export async function getStaticPaths() {
   return (await cards()).map((card) => ({ params: { slug: card.slug }, props: { card } }));
 }
 const { card } = Astro.props as { card: Card };
-const logo = mark.replace(/ role="img" aria-label="[^"]*"/, '');
+const logo = logoSvg.replace(/ role="img" aria-label="[^"]*"/, '');
 // Longer titles get a smaller size, so every title fits in three lines.
 const n = card.title.length;
 const size = n <= 34 ? 80 : n <= 52 ? 68 : n <= 72 ? 58 : 50;
@@ -30,7 +29,7 @@ const size = n <= 34 ? 80 : n <= 52 ? 68 : n <= 72 ? 58 : 50;
   </head>
   <body>
     <div class:list={['c', card.kind]}>
-      <p class="brand"><Fragment set:html={logo} /><span>{SITE_TITLE}</span></p>
+      <p class="brand"><Fragment set:html={logo} /></p>
       <div class="mid">
         <p class="eyebrow">{card.eyebrow}</p>
         <p class="h" style={`font-size:${size}px`}>{card.title}</p>
@@ -90,10 +89,11 @@ const size = n <= 34 ? 80 : n <= 52 ? 68 : n <= 72 ? 58 : 50;
     font-weight: 650;
     letter-spacing: -0.02em;
   }
+  /* The logo: "PolinRider Scanner" as one drawing. */
   .brand svg {
     flex: none;
-    width: 54px;
-    height: 54px;
+    width: 382px;
+    height: 48px;
   }
   .mid {
     display: flex;

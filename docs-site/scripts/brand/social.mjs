@@ -1,6 +1,6 @@
 // Renders the social preview images in headless Chrome (macOS path; set
 // CHROME to override). Light: white, ink text, the teal accent line, the
-// mark and the product name top left, the domain at the bottom.
+// logo top left, the domain at the bottom.
 //
 //   node scripts/brand/social.mjs <variant> <width> <height> <out.jpg|png>
 //
@@ -18,7 +18,7 @@ const [variant = 'row', w = '1200', h = '630', out = 'public/social-preview.jpg'
 const W = Number(w);
 const H = Number(h);
 const font = resolve('src/assets/fonts/geist-variable.woff2');
-const mark = readFileSync('src/assets/brand/mark.svg', 'utf8').replace(/ role="img" aria-label="[^"]*"/, '');
+const mark = readFileSync('src/assets/brand/logo-light.svg', 'utf8').replace(/ role="img" aria-label="[^"]*"/, '');
 const icon = (paths) =>
   `<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
 // The icons are the site's own (src/components/Icon.astro).
@@ -40,7 +40,7 @@ body { margin: 0; }
   font-family: Geist, system-ui, sans-serif; display: flex; flex-direction: column; padding: ${Math.round(H * 0.1)}px ${pad}px ${Math.round(H * 0.085)}px; }
 .c::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 12px; background: #0b6a80; }
 .brand { display: flex; align-items: center; gap: 18px; margin: 0; font-size: 34px; font-weight: 650; letter-spacing: -0.02em; }
-.brand svg { width: 64px; height: 64px; flex: none; }
+.brand svg { width: 446px; height: 56px; flex: none; }
 .mid { flex: 1; display: flex; align-items: center; gap: 56px; }
 .h { margin: 0; font-weight: 750; letter-spacing: -0.04em; line-height: 1.02; font-size: ${big ? 88 : row ? 78 : 64}px; ${big || row ? '' : 'flex: 1;'} }
 /* The checks only say it works everywhere: small and light, so the eye
@@ -59,7 +59,7 @@ body { margin: 0; }
 .foot { display: flex; align-items: baseline; justify-content: space-between; margin: 0; color: #474c59; font-size: 30px; font-weight: 500; }
 .foot b { color: #0f1220; font-weight: 650; }
 </style></head><body><div class="c">
-<p class="brand">${mark}<span>PolinRider Scanner and Cleaner</span></p>
+<p class="brand">${mark}</p>
 <div class="mid">
   <p class="h">Under attack by PolinRider? <span>Find the malware and remove it safely.</span></p>
   ${big || row ? '' : `<ul class="checks">${checks.map(([t, s, p]) => `<li>${icon(p)}<span><strong>${t}</strong><small>${s}</small></span></li>`).join('')}</ul>`}

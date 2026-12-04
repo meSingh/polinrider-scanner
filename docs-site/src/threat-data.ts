@@ -15,8 +15,14 @@ export const src = {
   dp: 'https://blog.deception.pro/blog/hok-dprk-polinrider-sep-2026',
 };
 
+/** How far it has spread, as counts: the first figure below and the bar on
+ * the home page are both built from these. The source gives them as
+ * approximate, so every use says "about". */
+export const spread = { repos: 4367, owners: 2152 };
+const count = (n: number) => n.toLocaleString('en-US');
+
 export const stats = [
-  { figure: 'About 4,367', what: 'infected repositories, across 2,152 owners', source: 'OpenSourceMalware, 15 July 2026', href: src.osmBlast },
+  { figure: `About ${count(spread.repos)}`, what: `infected repositories, across ${count(spread.owners)} owners`, source: 'OpenSourceMalware, 15 July 2026', href: src.osmBlast },
   { figure: '108', what: 'malicious packages and extensions across npm, Packagist, Go and Chrome', source: 'The Hacker News, 4 July 2026', href: src.thn },
   { figure: '35', what: 'GitHub repositories with a loader that reads its server addresses from Ethereum', source: 'SafeDep, 30 September 2026', href: src.safedepEth },
   { figure: 'May 2025', what: 'the earliest known PolinRider code, found later in nine npm versions', source: 'OpenSourceMalware, 30 October 2026', href: src.osm2025 },

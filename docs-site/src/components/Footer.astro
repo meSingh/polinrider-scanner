@@ -65,16 +65,18 @@ const columns = [
     ],
   },
 ] as const;
-import BrandMark from './BrandMark.astro';
+import BrandLogo from './BrandLogo.astro';
+// On sidebar pages the header takes the wider .frame; the footer takes the
+// same, so its edges line up with the header on every layout.
+const { frame = false } = Astro.props as { frame?: boolean };
 ---
 
 <footer class="site-footer no-print">
-  <div class="wrap">
+  <div class={frame ? 'frame' : 'wrap'}>
     <div class="top">
       <div class="brand">
         <a href={`${base}/`} class="name" aria-label={`${SITE_TITLE}, home`}>
-          <BrandMark />
-          <span translate="no">{SITE_TITLE}</span>
+          <BrandLogo />
         </a>
         <p>
           It checks a computer, a GitHub account or an organisation for PolinRider, and cleans it up.
@@ -108,11 +110,12 @@ import BrandMark from './BrandMark.astro';
 </footer>
 
 <style>
+  /* On the page's own ground under a hairline, in the type of the home page:
+   * mono labels over each column, muted links that darken on hover. */
   .site-footer {
     margin-top: 6rem;
-    padding-block: 3.5rem 2.5rem;
+    padding-block: clamp(3rem, 6vw, 4rem) 2.5rem;
     border-top: 1px solid var(--pr-border);
-    background: var(--pr-surface);
     color: var(--pr-text);
     font-size: var(--text-sm);
   }
@@ -138,14 +141,17 @@ import BrandMark from './BrandMark.astro';
     white-space: nowrap;
   }
   .brand p {
+    max-width: 20rem;
     margin: 0.9rem 0 0;
+    color: var(--pr-muted);
     line-height: 1.55;
   }
   .built {
     color: var(--pr-muted);
   }
   .built a {
-    color: var(--pr-text);
+    color: var(--pr-accent);
+    font-weight: 600;
   }
   .cols {
     display: grid;
@@ -158,30 +164,36 @@ import BrandMark from './BrandMark.astro';
     }
   }
   .col-title {
-    margin: 0 0 0.75rem;
-    color: var(--pr-heading);
-    font-weight: 650;
+    margin: 0 0 0.9rem;
+    color: var(--pr-accent);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
   }
   ul {
     display: grid;
-    gap: 0.5rem;
+    gap: 0.6rem;
     margin: 0;
     padding: 0;
     list-style: none;
   }
   .cols a {
-    color: var(--pr-text);
+    color: var(--pr-muted);
     text-decoration: none;
+    transition: color 0.15s;
   }
   .cols a:hover {
     color: var(--pr-heading);
     text-decoration: underline;
+    text-underline-offset: 3px;
   }
   .bottom {
     display: grid;
     gap: 1rem;
-    margin-top: 2.5rem;
-    padding-top: 1.5rem;
+    margin-top: clamp(2.5rem, 5vw, 3rem);
+    padding-top: 1.75rem;
     border-top: 1px solid var(--pr-border);
   }
   .privacy {

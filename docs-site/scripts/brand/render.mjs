@@ -1,6 +1,8 @@
-// Renders the mark's PNG icons and favicon.ico from the SVGs that
-// scripts/brand/mark.py writes, in headless Chrome (macOS path; set CHROME
-// to override). Run from docs-site: node scripts/brand/render.mjs
+// Renders the mark's PNG icons and favicon.ico from the tile marks in
+// src/assets/brand (mark-tile-small.svg for 16 and 32, mark-tile.svg for
+// 180, 192 and 512), in headless Chrome (macOS path; set CHROME to
+// override). public/favicon.svg is a copy of mark-tile-small.svg.
+// Run from docs-site: node scripts/brand/render.mjs
 import { spawn } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -49,10 +51,10 @@ function ico(images) {
 }
 
 await send('Page.enable');
-const small = 'public/favicon.svg';
-const master = 'src/assets/brand/mark.svg';
+const small = 'src/assets/brand/mark-tile-small.svg';
+const master = 'src/assets/brand/mark-tile.svg';
 writeFileSync('public/favicon.ico', ico([[16, await png(small, 16)], [32, await png(small, 32)]]));
-writeFileSync('public/apple-touch-icon.png', await png('src/assets/brand/apple-touch-icon.svg', 180));
+writeFileSync('public/apple-touch-icon.png', await png(master, 180));
 writeFileSync('public/icon-192.png', await png(master, 192));
 writeFileSync('public/icon-512.png', await png(master, 512));
 console.log('favicon.ico, apple-touch-icon.png, icon-192.png, icon-512.png');

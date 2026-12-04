@@ -1,0 +1,76 @@
+---
+// The bar above the header on every page: the threat is live and how far it
+// has spread, linking to the page that explains it. Dark in both themes,
+// like the terminal on the home page. The counts are read from
+// threat-data.ts, so this line and the What is PolinRider page always agree.
+import { spread } from '../threat-data';
+
+const { frame = false } = Astro.props as { frame?: boolean };
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const count = (n: number) => n.toLocaleString('en-US');
+// On the page it links to, the line is plain text.
+const here = Astro.url.pathname.startsWith(`${base}/what-is-polinrider/`);
+const line = `PolinRider malware has infected about ${count(spread.repos)} repositories across ${count(spread.owners)} owners`;
+---
+
+<div class="advisory no-print">
+  <div class:list={['advisory-in', frame ? 'frame' : 'wrap']}>
+    <p class="status"><span class="live" aria-hidden="true"></span>Active threat</p>
+    {here ? <p class="advisory-text">{line}</p> : <a class="advisory-text" href={`${base}/what-is-polinrider/`}>{line}</a>}
+  </div>
+</div>
+
+<style>
+  .advisory {
+    background: var(--pr-term-bg);
+    color: var(--pr-term-text);
+    font-family: var(--font-mono);
+    font-size: 0.78125rem;
+    line-height: 1.4;
+  }
+  .advisory-in {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 1.25rem;
+    min-height: 2.75rem;
+    padding-block: 0.55rem;
+  }
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin: 0;
+    color: var(--pr-term-bad);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .live {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--pr-term-bad);
+    box-shadow: 0 0 0 4px rgb(255 154 146 / 0.18);
+    animation: live 1.8s ease-in-out infinite;
+  }
+  @keyframes live {
+    50% {
+      box-shadow: 0 0 0 7px transparent;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .live {
+      animation: none;
+    }
+  }
+  .advisory-text {
+    margin: 0;
+    color: var(--pr-term-text);
+    text-decoration: none;
+  }
+  a.advisory-text:hover {
+    color: #fff;
+    text-decoration: underline;
+  }
+</style>

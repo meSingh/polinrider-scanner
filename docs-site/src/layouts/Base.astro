@@ -8,6 +8,7 @@ import '../styles/base.css';
 import '../styles/prose.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import Advisory from '../components/Advisory.astro';
 import ThemeScript from '../components/ThemeScript.astro';
 import Analytics from '../components/Analytics.astro';
 import geist from '../assets/fonts/geist-variable.woff2?url';
@@ -119,11 +120,12 @@ const fullTitle = titleTag ?? (branded.length <= 60 ? branded : title);
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <slot name="banner" />
+    <Advisory frame={frame} />
     <Header frame={frame} bare={bare} />
     <main id="main">
       <slot />
     </main>
-    <Footer />
+    <Footer frame={frame} />
     <script>
       import '../scripts/copy.ts';
     </script>
