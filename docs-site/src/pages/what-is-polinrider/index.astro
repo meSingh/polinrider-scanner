@@ -1,11 +1,14 @@
 ---
 // What is PolinRider? (/what-is-polinrider/), an explainer designed as a
-// page rather than a document. Was the threat page: what
-// PolinRider is, key figures, how it spreads, who is at risk, how it gets
-// in, what it does, why Git history looks clean, the signs, the related
-// malware, a timeline, what polinrider looks for and the sources. Written
-// for a person, not a researcher. Every figure and claim keeps its source
-// and its qualifier ("about", "reports name", "researchers link").
+// page rather than a document, in the home page's design. The hero answers
+// the question with an at-a-glance card beside it; the key figures follow,
+// then who is at risk. The middle of the page is one attack chain: how it
+// gets in, what it does, how it spreads and why Git history looks clean,
+// each stage beside a real artefact from the site's own pages. Then the
+// signs, and quieter reference material: related malware, attribution, key
+// facts, the timeline and the sources. Written for a person, not a
+// researcher. Every figure and claim keeps its source and its qualifier
+// ("about", "reports name", "researchers link").
 import Base from '../../layouts/Base.astro';
 import Crumbs from '../../components/Crumbs.astro';
 import Icon from '../../components/Icon.astro';
@@ -81,6 +84,14 @@ const facts = [
   { text: 'temp_auto_push.bat rewrites your last commit with the original date, so git log looks clean; GitHub\u2019s push record does not.', source: 'OpenSourceMalware', href: src.osmHistory },
   { text: 'Reports name the DEV#POPPER remote access tool and the OmniStealer password stealer as its payloads.', source: 'The Hacker News', href: src.thn },
 ];
+// At a glance: one line each, restated from the sections below.
+const glance = [
+  { icon: 'codefile', label: 'What', text: 'Malware that hides inside software projects' },
+  { icon: 'folder', label: 'Gets in', text: 'Through a package, an editor extension or a project you open' },
+  { icon: 'key', label: 'Takes', text: 'Passwords, tokens, keys and crypto wallets' },
+  { icon: 'repo', label: 'Spreads', text: 'Pushes infected code with your own account' },
+  { icon: 'shield', label: 'Behind it', text: 'Linked to North Korea by researchers' },
+] as const;
 const ext = { target: '_blank', rel: 'noopener' };
 const pageFile = 'src/pages/what-is-polinrider/index.astro';
 const url = abs(Astro.url.pathname);
@@ -108,20 +119,34 @@ const schema = [
 >
   <div class="explainer" data-pagefind-body data-pagefind-meta="section:What is PolinRider?">
     <header class="hero">
-      <div class="wrap hero-text">
-        <Crumbs items={[]} />
-        <h1 data-pagefind-meta="title">What is PolinRider malware?</h1>
-        <p class="lead">
-          PolinRider is malware that hides inside software projects. Once it runs on a developer's computer, it steals
-          their passwords and tokens, adds itself to the code they work on and pushes that code with their own account,
-          so the next person who opens the project is hit too.
-        </p>
-        <p class="goal">Its goal is not your code. The code is how it travels. The goal is your logins and your money.</p>
+      <div class="wrap hero-grid">
+        <div class="hero-text">
+          <Crumbs items={[]} />
+          <p class="kind"><span class="kind-mark"><Icon name="shield" size={16} /></span>The threat, explained</p>
+          <h1 data-pagefind-meta="title">What is PolinRider malware?</h1>
+          <p class="lead">
+            PolinRider is malware that hides inside software projects. Once it runs on a developer's computer, it steals
+            their passwords and tokens, adds itself to the code they work on and pushes that code with their own account,
+            so the next person who opens the project is hit too.
+          </p>
+          <p class="goal">Its goal is not your code. The code is how it travels. The goal is your logins and your money.</p>
+        </div>
+        <aside class="glance" aria-label="At a glance">
+          <p class="glance-h">At a glance</p>
+          <dl>
+            {glance.map((g) => (
+              <div>
+                <dt><Icon name={g.icon} size={16} />{g.label}</dt>
+                <dd>{g.text}</dd>
+              </div>
+            ))}
+          </dl>
+        </aside>
       </div>
     </header>
 
-    <section class="wrap stats-sec" aria-label="Key figures">
-      <ul class="stats">
+    <section class="figures" aria-label="Key figures">
+      <ul class="wrap stats">
         {stats.map((s) => (
           <li>
             <span class="figure">{s.figure}</span>
@@ -132,244 +157,301 @@ const schema = [
       </ul>
     </section>
 
-    <section class="wrap sec split" aria-labelledby="how-it-gets-in">
-      <div>
-        <h2 id="how-it-gets-in">How it gets in</h2>
-        <ul class="ways">
-          {waysIn.map((w) => (
-            <li>
-              <span class="chip"><Icon name={w.icon} size={20} /></span>
-              <span><strong>{w.title}</strong>{w.text}</span>
-            </li>
-          ))}
-        </ul>
-        <p class="callout">
-          <strong>Opening the folder is enough.</strong> You do not have to run the project, install anything or click
-          anything (<a href={src.osmMarch} {...ext}>OpenSourceMalware</a>; <a href={src.osmAb} {...ext}>fake fonts</a>).
-        </p>
-      </div>
-      <div>
-        <h2 id="am-i-at-risk">Am I at risk?</h2>
-        <p class="risk-intro">You could be if you write code and, in the last year or so, you did any of these:</p>
+    <section class="wrap risk" aria-labelledby="am-i-at-risk">
+      <div class="risk-tile">
+        <div class="risk-head">
+          <p class="eyebrow warn">Risk</p>
+          <h2 id="am-i-at-risk">Am I at risk?</h2>
+          <p>You could be if you write code and, in the last year or so, you did any of these:</p>
+        </div>
         <ul class="checklist">
           <li>installed an npm, Go or Composer package;</li>
           <li>installed a VS Code or Cursor extension;</li>
           <li>opened someone else's project in your editor, including one you cloned to review;</li>
           <li>did a "take-home" coding test for a job interview.</li>
         </ul>
-        <p>None of these is unusual, which is the point. A check takes a few minutes: <a href={`${base}/docs/quick-start/`}>install and run polinrider</a>.</p>
-      </div>
-    </section>
-
-    <section class="band" aria-labelledby="what-it-does">
-      <div class="wrap split">
-        <div>
-          <h2 id="what-it-does">What it does on your computer</h2>
-          <p>
-            First a small piece of hidden JavaScript runs. It fetches the real malware from records stored on public
-            blockchains, which means there is no single website to block or take down
-            (<a href={src.osmMarch} {...ext}>OpenSourceMalware</a>; <a href={src.safedepEth} {...ext}>SafeDep</a>).
-          </p>
-          <p>
-            That second part is built to steal. Reports name the DEV#POPPER remote access tool and the OmniStealer
-            password stealer (<a href={src.thn} {...ext}>The Hacker News</a>).
-          </p>
-          <p>
-            Then it spreads. It adds itself to the projects on your computer and pushes them to GitHub with your
-            account. In one case researchers watched an operator at the keyboard, installing a stealer and a
-            clipboard monitor by hand (<a href={src.dp} {...ext}>Deception.Pro</a>).
-          </p>
-        </div>
-        <div>
-          <h3 class="takes-title">What it goes after</h3>
-          <ul class="takes">
-            {takes.map((t) => <li><Icon name="key" size={18} />{t}</li>)}
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <section class="wrap sec" aria-labelledby="how-it-spreads">
-      <h2 id="how-it-spreads">How it spreads to other people</h2>
-      <ol class="spread">
-        {spread.map((s, i) => (
-          <li>
-            <span class="num snum">{i + 1}</span>
-            <span class="chip"><Icon name={s.icon} size={20} /></span>
-            <strong>{s.title}</strong>
-            <span>{s.text}</span>
-          </li>
-        ))}
-      </ol>
-      <p class="loop"><Icon name="undo" size={18} /> And around again, from every new computer it reaches.</p>
-    </section>
-
-    <section class="wrap sec" aria-labelledby="why-your-git-history-looks-clean">
-      <h2 id="why-your-git-history-looks-clean">Why your Git history looks clean</h2>
-      <p class="intro">
-        This is why people miss it. A small script on the infected computer, <code>temp_auto_push.bat</code>, rewrites
-        your last commit and pushes it again (<a href={src.osmMarch} {...ext}>OpenSourceMalware</a>):
-      </p>
-      <ol class="rewrite">
-        <li><span class="num">1</span>It reads your last commit: its date, message and author.</li>
-        <li><span class="num">2</span>It winds the computer's clock back to that commit's date.</li>
-        <li><span class="num">3</span>It adds the malware to that commit, keeping your name and message.</li>
-        <li><span class="num">4</span>It puts the clock right and force-pushes the branch.</li>
-      </ol>
-      <p class="intro">
-        So the commit looks exactly as it did before. Your name, your message, the original date. Reading{' '}
-        <code>git log</code> will not show you anything wrong. What it cannot change is GitHub's own record of the
-        push. GitHub writes down every push and force-push with the account that made it and the real time, and none
-        of that comes from the commit (<a href={src.osmHistory} {...ext}>How to investigate a repo's real history</a>).
-      </p>
-      <HistoryCompare />
-      <p class="intro">
-        That record is how polinrider finds the clean version to go back to. GitHub keeps it for a limited time, so
-        check early. Once the record is gone, the infected commit can only be cleaned, not undone.
-      </p>
-    </section>
-
-    <section class="wrap sec" aria-labelledby="signs-to-look-for">
-      <h2 id="signs-to-look-for">Signs you might be infected</h2>
-      <p class="intro">
-        Each of these is something you can see in a project or on your computer.
-      </p>
-      <ul class="signs">
-        <li>
-          <span class="chip"><Icon name="font" size={20} /></span>
-          <div>
-            <h3>A font file that is really code</h3>
-            <p>A file such as <PathCode path="public/fonts/fa-solid-400.woff2" /> that holds JavaScript instead of a font. A real <code>.woff2</code> font starts with the letters <code>wOF2</code>. The names keep changing.</p>
-            <a class="more" href={articleUrl['2026-11-04-fake-font-javascript']}>Read more<span class="sr-only">: fake font files</span> <Icon name="arrow" size={15} /></a>
-          </div>
-        </li>
-        <li>
-          <span class="chip"><Icon name="folder" size={20} /></span>
-          <div>
-            <h3>An editor task that runs when you open the folder</h3>
-            <p>A <PathCode path=".vscode/tasks.json" /> with <code>"runOn": "folderOpen"</code>, often labelled like a normal tool such as <code>eslint-check</code>, with its output hidden.</p>
-          </div>
-        </li>
-        <li>
-          <span class="chip"><Icon name="codefile" size={20} /></span>
-          <div>
-            <h3>Code after the end of a config file</h3>
-            <p>In <code>postcss.config.mjs</code>, <code>tailwind.config.js</code>, <code>eslint.config.mjs</code> and similar, extra code after the real end of the file, often pushed far to the right by a long run of spaces.</p>
-          </div>
-        </li>
-        <li>
-          <span class="chip"><Icon name="terminal" size={20} /></span>
-          <div>
-            <h3>temp_auto_push.bat</h3>
-            <p>In a project or listed in a <code>.gitignore</code> nobody on your team wrote. It means a computer that pushes to that project is infected.</p>
-            <a class="more" href={articleUrl['2026-11-04-temp-auto-push-bat']}>Read more<span class="sr-only">: temp_auto_push.bat</span> <Icon name="arrow" size={15} /></a>
-          </div>
-        </li>
-        <li>
-          <span class="chip"><Icon name="undo" size={20} /></span>
-          <div>
-            <h3>It keeps coming back</h3>
-            <p>Your antivirus removes it and it is back the next time you run <code>npm run dev</code>. Something that starts it has not been found yet.</p>
-            <a class="more" href={articleUrl['2026-11-04-polinrider-keeps-coming-back']}>Read more<span class="sr-only">: when it keeps coming back</span> <Icon name="arrow" size={15} /></a>
-          </div>
-        </li>
-        <li>
-          <span class="chip"><Icon name="computer" size={20} /></span>
-          <div>
-            <h3>MicrosoftSystem64</h3>
-            <p>Running on your computer, or folders named <code>.pcl-data</code> and <code>.pcl-state</code> in your home folder. That is related malware, below.</p>
-            <a class="more" href={articleUrl['2026-11-04-microsoftsystem64']}>Read more<span class="sr-only">: MicrosoftSystem64</span> <Icon name="arrow" size={15} /></a>
-          </div>
-        </li>
-      </ul>
-    </section>
-
-    <section class="wrap sec" aria-labelledby="related-malware-microsoftsystem64">
-      <div class="panel">
-        <h2 id="related-malware-microsoftsystem64">Related malware: MicrosoftSystem64</h2>
-        <p>
-          <code>MicrosoftSystem64</code> is a remote-access tool installed by malicious npm packages. It is related to
-          PolinRider through the group behind it, not part of PolinRider itself. SafeDep places the packages that
-          install it in a cluster that kmsec.uk and OX Security link to Famous Chollima, also called Contagious
-          Interview, a group tied to North Korea (<a href={src.safedepMs64} {...ext}>SafeDep</a>). No report we have read calls{' '}
-          <code>MicrosoftSystem64</code> a PolinRider payload.
-        </p>
-        <p>
-          polinrider checks for it too, because it targets the same developers and needs the same response: a program
-          or process named <code>MicrosoftSystem64</code>, and the folders <code>~/.pcl-data</code> and{' '}
-          <code>~/.pcl-state</code>. <a href={articleUrl['2026-11-04-microsoftsystem64']}>MicrosoftSystem64 on your computer</a> has the detail.
+        <p class="risk-foot">
+          None of these is unusual, which is the point. A check takes a few minutes:{' '}
+          <a href={`${base}/docs/quick-start/`}>install and run polinrider</a>.
         </p>
       </div>
     </section>
 
-    <section class="wrap sec" aria-labelledby="who-is-behind-it">
-      <h2 id="who-is-behind-it">Who is behind it</h2>
-      <p class="intro">
-        Security researchers link PolinRider to North Korea
-        (<a href={src.osmMarch} {...ext}>OpenSourceMalware</a>; <a href={src.thn} {...ext}>The Hacker News</a>).
-        OpenSourceMalware considers it a parallel or sub-campaign of Contagious Interview
-        (<a href={src.osmBlast} {...ext}>OpenSourceMalware</a>).
-      </p>
-    </section>
+    <section class="wrap chain-sec" aria-labelledby="unfolds-h">
+      <p class="eyebrow">The attack</p>
+      <h2 id="unfolds-h">How an infection unfolds</h2>
 
-    <section class="wrap sec facts-sec" aria-labelledby="key-facts">
-      <h2 id="key-facts">Key facts</h2>
-      <ul class="facts">
-        {facts.map((f) => (
-          <li>
-            {f.text}{' '}
-            <a class="source" href={f.href} {...ext}>{f.source}<span class="sr-only"> (opens in a new tab)</span></a>
-          </li>
-        ))}
-      </ul>
-    </section>
+      <ol class="chain">
+        <li class="stage">
+          <span class="stage-n" aria-hidden="true">1</span>
+          <div class="stage-body">
+            <div class="stage-text">
+              <h2 id="how-it-gets-in">How it gets in</h2>
+              <ul class="ways">
+                {waysIn.map((w) => (
+                  <li>
+                    <span class="chip"><Icon name={w.icon} size={18} /></span>
+                    <span><strong>{w.title}</strong>{w.text}</span>
+                  </li>
+                ))}
+              </ul>
+              <p class="callout">
+                <strong>Opening the folder is enough.</strong> You do not have to run the project, install anything or click
+                anything (<a href={src.osmMarch} {...ext}>OpenSourceMalware</a>; <a href={src.osmAb} {...ext}>fake fonts</a>).
+              </p>
+            </div>
+            <figure class="artefact">
+              <p class="art-tag"><Icon name="folder" size={15} />The task that runs on folder open</p>
+              <dl class="kv">
+                <div><dt>file</dt><dd>.vscode/tasks.json</dd></div>
+                <div><dt>label</dt><dd>eslint-check</dd></div>
+                <div><dt>runOn</dt><dd class="hot">folderOpen</dd></div>
+                <div><dt>runs</dt><dd class="hot">node public/fonts/fa-solid-400.woff2</dd></div>
+                <div><dt>output</dt><dd>hidden</dd></div>
+              </dl>
+              <p class="art-tag"><Icon name="font" size={15} />The “font” it runs</p>
+              <pre class="term"><span class="pr">$</span> head -c 4 public/fonts/fa-solid-400.woff2</pre>
+              <figcaption>
+                A real <code>.woff2</code> font starts with <code>wOF2</code>. This one is JavaScript.{' '}
+                <a href={`${base}/docs/found/tasks-json-folder-open/`}>The task, explained</a>
+              </figcaption>
+            </figure>
+          </div>
+        </li>
 
-    <section class="wrap sec" aria-labelledby="timeline">
-      <h2 id="timeline">Timeline</h2>
-      <ol class="tl">
-        {timeline.map((t) => (
-          <li>
-            <span class="when">{t.when}</span>
-            <span class="dot" aria-hidden="true"></span>
-            <span class="what">{t.text} <a href={t.href} {...ext}>{t.source}<span class="sr-only"> (opens in a new tab)</span></a></span>
-          </li>
-        ))}
+        <li class="stage">
+          <span class="stage-n" aria-hidden="true">2</span>
+          <div class="stage-body">
+            <div class="stage-text">
+              <h2 id="what-it-does">What it does on your computer</h2>
+              <p>
+                First a small piece of hidden JavaScript runs. It fetches the real malware from records stored on public
+                blockchains, which means there is no single website to block or take down
+                (<a href={src.osmMarch} {...ext}>OpenSourceMalware</a>; <a href={src.safedepEth} {...ext}>SafeDep</a>).
+              </p>
+              <p>
+                That second part is built to steal. Reports name the DEV#POPPER remote access tool and the OmniStealer
+                password stealer (<a href={src.thn} {...ext}>The Hacker News</a>).
+              </p>
+              <p>
+                Then it spreads. It adds itself to the projects on your computer and pushes them to GitHub with your
+                account. In one case researchers watched an operator at the keyboard, installing a stealer and a
+                clipboard monitor by hand (<a href={src.dp} {...ext}>Deception.Pro</a>).
+              </p>
+            </div>
+            <figure class="artefact">
+              <p class="art-tag"><Icon name="scan" size={15} />How the payload arrives</p>
+              <ol class="flow">
+                <li><span class="flow-n">1</span>Hidden JavaScript runs</li>
+                <li><span class="flow-n">2</span>It reads records on public blockchains</li>
+                <li><span class="flow-n">3</span>It fetches DEV#POPPER and OmniStealer</li>
+              </ol>
+              <h3 class="takes-title">What it goes after</h3>
+              <ul class="takes">
+                {takes.map((t) => <li><Icon name="key" size={15} />{t}</li>)}
+              </ul>
+            </figure>
+          </div>
+        </li>
+
+        <li class="stage">
+          <span class="stage-n" aria-hidden="true">3</span>
+          <div class="stage-body">
+            <div class="stage-text">
+              <h2 id="how-it-spreads">How it spreads to other people</h2>
+              <p>
+                Every computer it reaches becomes the next starting point. It pushes with the developer's own account,
+                so the infected code looks like their work.
+              </p>
+              <p class="loop"><Icon name="undo" size={18} /> And around again, from every new computer it reaches.</p>
+            </div>
+            <figure class="artefact cycle-art">
+              <ol class="cycle">
+                {spread.map((s, i) => (
+                  <li>
+                    <span class="cyc-top"><span class="chip"><Icon name={s.icon} size={18} /></span><span class="cyc-n">{i + 1}</span></span>
+                    <strong>{s.title}</strong>
+                    <span>{s.text}</span>
+                  </li>
+                ))}
+              </ol>
+              <span class="cycle-hub" aria-hidden="true"><Icon name="undo" size={20} /></span>
+            </figure>
+          </div>
+        </li>
+
+        <li class="stage">
+          <span class="stage-n" aria-hidden="true">4</span>
+          <div class="stage-body wide">
+            <div class="stage-text">
+              <h2 id="why-your-git-history-looks-clean">Why your Git history looks clean</h2>
+              <p>
+                This is why people miss it. A small script on the infected computer, <code>temp_auto_push.bat</code>, rewrites
+                your last commit and pushes it again (<a href={src.osmMarch} {...ext}>OpenSourceMalware</a>):
+              </p>
+              <ol class="rewrite">
+                <li><span class="num">1</span>It reads your last commit: its date, message and author.</li>
+                <li><span class="num">2</span>It winds the computer's clock back to that commit's date.</li>
+                <li><span class="num">3</span>It adds the malware to that commit, keeping your name and message.</li>
+                <li><span class="num">4</span>It puts the clock right and force-pushes the branch.</li>
+              </ol>
+            </div>
+            <div class="artefact plain">
+              <HistoryCompare />
+              <p>
+                So the commit looks exactly as it did before. Your name, your message, the original date. Reading{' '}
+                <code>git log</code> will not show you anything wrong. What it cannot change is GitHub's own record of the
+                push. GitHub writes down every push and force-push with the account that made it and the real time, and none
+                of that comes from the commit (<a href={src.osmHistory} {...ext}>How to investigate a repo's real history</a>).
+              </p>
+              <p>
+                That record is how polinrider finds the clean version to go back to. GitHub keeps it for a limited time, so
+                check early. Once the record is gone, the infected commit can only be cleaned, not undone.
+              </p>
+            </div>
+          </div>
+        </li>
       </ol>
     </section>
 
-    <section class="wrap sec" aria-labelledby="sources">
-      <h2 id="sources">Sources</h2>
-      <ol class="sources">
-        {sources.map(([pub, title, href, date]) => (
-          <li>{pub}, <a href={href} {...ext}>{title}</a>, {date}</li>
-        ))}
-      </ol>
+    <section class="wrap signs-sec" aria-labelledby="signs-to-look-for">
+      <div class="signs-card">
+        <div class="signs-head">
+          <p class="eyebrow warn">Signs you have it</p>
+          <h2 id="signs-to-look-for">Signs you might be infected</h2>
+          <p>Each of these is something you can see in a project or on your computer.</p>
+        </div>
+        <ul class="signs">
+          <li>
+            <span class="chip"><Icon name="font" size={18} /></span>
+            <div>
+              <h3>A font file that is really code</h3>
+              <p>A file such as <PathCode path="public/fonts/fa-solid-400.woff2" /> that holds JavaScript instead of a font. A real <code>.woff2</code> font starts with the letters <code>wOF2</code>. The names keep changing.</p>
+              <a class="more" href={articleUrl['2026-11-04-fake-font-javascript']}>Read more<span class="sr-only">: fake font files</span> <Icon name="arrow" size={15} /></a>
+            </div>
+          </li>
+          <li>
+            <span class="chip"><Icon name="folder" size={18} /></span>
+            <div>
+              <h3>An editor task that runs when you open the folder</h3>
+              <p>A <PathCode path=".vscode/tasks.json" /> with <code>"runOn": "folderOpen"</code>, often labelled like a normal tool such as <code>eslint-check</code>, with its output hidden.</p>
+            </div>
+          </li>
+          <li>
+            <span class="chip"><Icon name="codefile" size={18} /></span>
+            <div>
+              <h3>Code after the end of a config file</h3>
+              <p>In <code>postcss.config.mjs</code>, <code>tailwind.config.js</code>, <code>eslint.config.mjs</code> and similar, extra code after the real end of the file, often pushed far to the right by a long run of spaces.</p>
+            </div>
+          </li>
+          <li>
+            <span class="chip"><Icon name="terminal" size={18} /></span>
+            <div>
+              <h3>temp_auto_push.bat</h3>
+              <p>In a project or listed in a <code>.gitignore</code> nobody on your team wrote. It means a computer that pushes to that project is infected.</p>
+              <a class="more" href={articleUrl['2026-11-04-temp-auto-push-bat']}>Read more<span class="sr-only">: temp_auto_push.bat</span> <Icon name="arrow" size={15} /></a>
+            </div>
+          </li>
+          <li>
+            <span class="chip"><Icon name="undo" size={18} /></span>
+            <div>
+              <h3>It keeps coming back</h3>
+              <p>Your antivirus removes it and it is back the next time you run <code>npm run dev</code>. Something that starts it has not been found yet.</p>
+              <a class="more" href={articleUrl['2026-11-04-polinrider-keeps-coming-back']}>Read more<span class="sr-only">: when it keeps coming back</span> <Icon name="arrow" size={15} /></a>
+            </div>
+          </li>
+          <li>
+            <span class="chip"><Icon name="computer" size={18} /></span>
+            <div>
+              <h3>MicrosoftSystem64</h3>
+              <p>Running on your computer, or folders named <code>.pcl-data</code> and <code>.pcl-state</code> in your home folder. That is related malware, below.</p>
+              <a class="more" href={articleUrl['2026-11-04-microsoftsystem64']}>Read more<span class="sr-only">: MicrosoftSystem64</span> <Icon name="arrow" size={15} /></a>
+            </div>
+          </li>
+        </ul>
+      </div>
     </section>
 
+    <div class="wrap reference">
+      <p class="eyebrow">Reference</p>
+      <div class="ref-grid">
+        <section class="ref" aria-labelledby="related-malware-microsoftsystem64">
+          <h2 id="related-malware-microsoftsystem64">Related malware: MicrosoftSystem64</h2>
+          <p>
+            <code>MicrosoftSystem64</code> is a remote-access tool installed by malicious npm packages. It is related to
+            PolinRider through the group behind it, not part of PolinRider itself. SafeDep places the packages that
+            install it in a cluster that kmsec.uk and OX Security link to Famous Chollima, also called Contagious
+            Interview, a group tied to North Korea (<a href={src.safedepMs64} {...ext}>SafeDep</a>). No report we have read calls{' '}
+            <code>MicrosoftSystem64</code> a PolinRider payload.
+          </p>
+          <p>
+            polinrider checks for it too, because it targets the same developers and needs the same response: a program
+            or process named <code>MicrosoftSystem64</code>, and the folders <code>~/.pcl-data</code> and{' '}
+            <code>~/.pcl-state</code>. <a href={articleUrl['2026-11-04-microsoftsystem64']}>MicrosoftSystem64 on your computer</a> has the detail.
+          </p>
+        </section>
+        <section class="ref" aria-labelledby="who-is-behind-it">
+          <h2 id="who-is-behind-it">Who is behind it</h2>
+          <p>
+            Security researchers link PolinRider to North Korea
+            (<a href={src.osmMarch} {...ext}>OpenSourceMalware</a>; <a href={src.thn} {...ext}>The Hacker News</a>).
+            OpenSourceMalware considers it a parallel or sub-campaign of Contagious Interview
+            (<a href={src.osmBlast} {...ext}>OpenSourceMalware</a>).
+          </p>
+        </section>
+      </div>
 
+      <section class="ref-block" aria-labelledby="key-facts">
+        <h2 id="key-facts">Key facts</h2>
+        <ul class="facts">
+          {facts.map((f) => (
+            <li>
+              {f.text}{' '}
+              <a class="source" href={f.href} {...ext}>{f.source}<span class="sr-only"> (opens in a new tab)</span></a>
+            </li>
+          ))}
+        </ul>
+      </section>
 
+      <section class="ref-block" aria-labelledby="timeline">
+        <h2 id="timeline">Timeline</h2>
+        <ol class="tl">
+          {timeline.map((t) => (
+            <li>
+              <span class="when">{t.when}</span>
+              <span class="dot" aria-hidden="true"></span>
+              <span class="what">{t.text} <a href={t.href} {...ext}>{t.source}<span class="sr-only"> (opens in a new tab)</span></a></span>
+            </li>
+          ))}
+        </ol>
+      </section>
 
-
-
-
-
-
-
-
-
+      <section class="ref-block" aria-labelledby="sources">
+        <h2 id="sources">Sources</h2>
+        <ol class="sources">
+          {sources.map(([pub, title, href, date]) => (
+            <li><span class="src-pub">{pub} · {date}</span><a href={href} {...ext}>{title}</a></li>
+          ))}
+        </ol>
+      </section>
+    </div>
   </div>
 
-  <section class="wrap sec no-print explainer" aria-labelledby="check-h">
+  <section class="wrap no-print explainer end" aria-labelledby="check-h">
     <div class="cta">
       <div>
+        <p class="eyebrow">Next step</p>
         <h2 id="check-h">Check if you're affected</h2>
-        <p>Check your computer, your GitHub account or your organisation. It takes a few minutes and changes nothing until you type <code>yes</code>.</p>
+        <p>Check your computer, your GitHub account or your organisation. It takes a few minutes and changes nothing until you type <strong class="yes">yes</strong>.</p>
         <p class="more">
           <a href={`${base}/docs/guides/getting-rid-of-polinrider/`}>The developer's guide to getting rid of PolinRider</a> ·{' '}
           <a href={`${base}/what-is-polinrider/indicators/`}>The full indicator set</a>
         </p>
       </div>
-      <a class="pill" href={`${base}/#how`}>Check now <Icon name="arrow" size={18} /></a>
+      <div class="cta-go">
+        <a class="pill" href={`${base}/#how`}>Remove it in five steps <Icon name="arrow" size={18} /></a>
+        <a class="textlink" href={`${base}/docs/quick-start/`}>Quick start <Icon name="arrow" size={16} /></a>
+      </div>
     </div>
     <PageFoot file={pageFile} />
   </section>
@@ -382,141 +464,183 @@ const schema = [
   .explainer :global(:not(pre) > code:not(.path)) {
     white-space: nowrap;
   }
-
-  /* One card, one icon chip and one step badge for the whole page. */
-  .ways li,
-  .checklist li,
-  .spread li,
-  .rewrite li,
-  .signs li,
-  .stats li,
-  .facts li {
-    padding: 1.15rem 1.25rem;
-    border: 1px solid var(--pr-border);
-    border-radius: var(--pr-radius);
-    background: var(--pr-bg);
-    font-size: 0.9375rem;
-    line-height: 1.55;
-  }
-  .chip {
-    display: inline-grid;
-    flex: none;
-    place-items: center;
-    width: 2.5rem;
-    height: 2.5rem;
-    border: 1px solid var(--pr-bad-border);
-    border-radius: 10px;
-    background: var(--pr-bad-bg);
-    color: var(--pr-bad);
-  }
-  .num {
-    display: inline-grid;
-    place-items: center;
-    width: 1.75rem;
-    height: 1.75rem;
-    border: 1px solid var(--pr-border-strong);
-    border-radius: 50%;
-    color: var(--pr-heading);
-    font-family: var(--font-mono);
-    font-size: 0.8125rem;
-    font-weight: 600;
-  }
-  /* A card's own title: one size everywhere. */
-  .ways strong,
-  .spread strong,
-  .signs h3,
-  .takes-title {
-    display: block;
-    margin: 0;
-    color: var(--pr-heading);
-    font-size: 1.0625rem;
-    font-weight: 650;
-    line-height: 1.35;
-    letter-spacing: normal;
-  }
   a:not(.pill):not(.textlink) {
     text-decoration: underline;
     text-underline-offset: 0.2em;
   }
   h2 {
     margin: 0 0 1rem;
-    font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2rem);
-    letter-spacing: -0.025em;
+    font-size: clamp(1.625rem, 1.3rem + 1.3vw, 2.125rem);
+    letter-spacing: -0.03em;
     scroll-margin-top: calc(var(--nav-height) + 1rem);
   }
-  .sec {
-    margin-top: clamp(3rem, 7vw, 5rem);
+  .eyebrow {
+    margin: 0 0 0.5rem;
+    font-family: var(--font-mono);
+    letter-spacing: 0.08em;
   }
-  .intro {
-    max-width: 48rem;
-    margin: 0 0 1rem;
+  .eyebrow.warn {
+    color: var(--pr-bad);
   }
-  .stats,
-  .ways,
-  .checklist,
-  .takes,
-  .spread,
-  .rewrite,
-  .signs,
-  .facts,
-  .tl {
+  .yes {
+    color: var(--pr-accent);
+    font-weight: 700;
+  }
+  /* The home page's tile and its two markers. */
+  .tile,
+  .risk-tile,
+  .artefact,
+  .signs-card,
+  .ref,
+  .cta {
+    border: 1px solid var(--pr-border-strong);
+    border-radius: 12px;
+    background: var(--pr-calm);
+  }
+  .chip {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: var(--pr-radius-sm);
+    background: var(--pr-heading);
+    color: var(--pr-bg);
+  }
+  .num {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: var(--pr-radius-sm);
+    background: var(--pr-heading);
+    color: var(--pr-bg);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  /* Hero: the answer on the left, at a glance on the right. */
+  .hero {
+    padding-block: clamp(1.5rem, 3vw, 2.25rem) clamp(2.5rem, 5vw, 3.5rem);
+  }
+  .hero-grid {
     display: grid;
-    gap: 0.75rem;
-    margin: 1.25rem 0 0;
-    padding: 0;
-    list-style: none;
+    gap: 2.5rem clamp(2rem, 5vw, 4rem);
+    align-items: center;
   }
-  .split {
-    display: grid;
-    gap: 2.5rem;
-  }
-  @media (min-width: 60rem) {
-    .split {
-      grid-template-columns: 1fr 1fr;
-      gap: 3.5rem;
+  @media (min-width: 62rem) {
+    .hero-grid {
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
     }
   }
-
-  /* Hero */
-  .hero {
-    position: relative;
-    padding-block: 2.5rem 3rem;
-    border-bottom: 1px solid var(--pr-border);
-    background: var(--pr-surface);
+  .kind {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 1.25rem 0 0;
+    color: var(--pr-accent);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .kind-mark {
+    display: inline-grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: var(--pr-radius-sm);
+    background: var(--pr-accent);
+    color: var(--pr-bg);
   }
   h1 {
-    margin: 0;
-    font-size: clamp(2.25rem, 1.2rem + 4vw, 3.75rem);
-    line-height: 1.05;
-    letter-spacing: -0.035em;
+    margin: 0.9rem 0 0;
+    font-size: clamp(2.5rem, 1.6rem + 3.6vw, 4rem);
+    line-height: 1.02;
+    letter-spacing: -0.04em;
   }
   .lead {
-    max-width: 50rem;
+    max-width: 44rem;
     margin: 1.25rem 0 0;
-    color: var(--pr-heading);
-    font-size: clamp(1.125rem, 1rem + 0.4vw, 1.3125rem);
-    line-height: 1.55;
+    color: var(--pr-text);
+    font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem);
+    line-height: 1.6;
   }
   .goal {
-    max-width: 50rem;
-    margin: 1rem 0 0;
-    font-size: 1.125rem;
+    max-width: 44rem;
+    margin: 1.25rem 0 0;
+    padding-inline-start: 1rem;
+    border-inline-start: 3px solid var(--pr-accent);
+    color: var(--pr-accent);
+    font-size: clamp(1.125rem, 1rem + 0.4vw, 1.25rem);
+    font-weight: 650;
+    line-height: 1.45;
+  }
+  /* At a glance: built like the signs card in the home hero. */
+  .glance {
+    padding: 1.25rem 1.4rem 1.1rem;
+    border: 1px solid var(--pr-border-strong);
+    border-radius: 12px;
+    background: var(--pr-calm);
+    box-shadow: 0 16px 32px -28px rgb(27 22 19 / 0.45);
+  }
+  .glance-h {
+    margin: 0 0 0.5rem;
+    color: var(--pr-accent);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .glance dl {
+    margin: 0;
+  }
+  .glance dl > div {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    gap: 0.75rem;
+    padding-block: 0.7rem;
+  }
+  .glance dl > div + div {
+    border-top: 1px solid var(--pr-border);
+  }
+  .glance dt {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--pr-muted);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .glance dt :global(svg) {
+    color: var(--pr-accent);
+  }
+  .glance dd {
+    margin: 0;
+    color: var(--pr-heading);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.4;
   }
 
-  /* Key facts */
-  .facts {
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
-  }
-  .facts .source {
-    color: var(--pr-muted);
-    font-size: var(--text-sm);
-    white-space: nowrap;
-  }
-  .stats-sec {
-    margin-top: 2.5rem;
+  /* Key figures: the band under the home hero. */
+  .figures {
+    border-block: 1px solid var(--pr-border);
+    background: var(--pr-calm);
   }
   .stats {
-    margin: 0;
+    display: grid;
+    gap: 1.5rem 2.5rem;
+    margin: 0 auto;
+    padding-block: 1.75rem;
+    list-style: none;
   }
   @media (min-width: 44rem) {
     .stats {
@@ -527,95 +651,78 @@ const schema = [
     .stats {
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
+    .stats li + li {
+      padding-inline-start: 2.5rem;
+      border-inline-start: 1px solid var(--pr-border-strong);
+    }
   }
   .stats li {
     display: grid;
     align-content: start;
-    gap: 0.4rem;
+    gap: 0.35rem;
+    font-size: 0.9375rem;
+    line-height: 1.45;
   }
   .figure {
-    color: var(--pr-heading);
-    font-size: clamp(1.75rem, 1.4rem + 1vw, 2.25rem);
+    color: var(--pr-accent);
+    font-size: clamp(1.75rem, 1.4rem + 1vw, 2.375rem);
     font-weight: 700;
     letter-spacing: -0.03em;
-    line-height: 1.1;
+    line-height: 1.05;
+  }
+  .stats .what {
+    color: var(--pr-heading);
+    font-weight: 550;
   }
   .stats .source {
     color: var(--pr-muted);
     font-size: var(--text-xs);
   }
 
-  /* How it spreads */
-
-  @media (min-width: 56rem) {
-    .spread {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      column-gap: 2.25rem;
-    }
-    .spread li:not(:last-child)::after {
-      content: '';
-      position: absolute;
-      top: 2.6rem;
-      right: -1.85rem;
-      width: 1.4rem;
-      height: 2px;
-      background: var(--pr-border-strong);
-    }
-    .spread li:not(:last-child)::before {
-      content: '';
-      position: absolute;
-      top: calc(2.6rem - 4px);
-      right: -1.9rem;
-      width: 8px;
-      height: 8px;
-      border-top: 2px solid var(--pr-border-strong);
-      border-right: 2px solid var(--pr-border-strong);
-      transform: rotate(45deg);
-    }
+  /* Am I at risk? One checklist tile. */
+  .risk {
+    margin-top: clamp(2.5rem, 6vw, 4rem);
   }
-  .spread li {
-    position: relative;
+  .risk-tile {
     display: grid;
-    align-content: start;
-    justify-items: start;
-    gap: 0.5rem;
+    gap: 1.25rem 3rem;
+    padding: clamp(1.5rem, 3vw, 2rem);
   }
-  .snum {
-    position: absolute;
-    top: 1.15rem;
-    right: 1.25rem;
+  @media (min-width: 62rem) {
+    .risk-tile {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+      align-items: start;
+    }
+    .risk-foot {
+      grid-column: 1 / -1;
+    }
   }
-  .spread strong {
-    margin-top: 0.25rem;
+  .risk-head h2 {
+    margin-bottom: 0.6rem;
   }
-  .loop {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    margin: 1rem 0 0;
+  .risk-head p,
+  .risk-foot {
+    margin: 0;
     color: var(--pr-muted);
-    font-size: var(--text-sm);
   }
-
-  /* How it gets in and Am I at risk?: two lists built the same way, so
-   * their rows share padding, corners and gaps. In each row the marker (an
-   * icon tile, a check box) has a fixed size and sits against the first
-   * line of text, so every row's text starts at the same place. */
-  .ways li,
-  .checklist li,
-  .signs li {
-    display: flex;
-    align-items: flex-start;
-    gap: 1rem;
-  }
-  .ways strong {
-    margin-bottom: 0.2rem;
+  .risk-foot {
+    padding-top: 1rem;
+    border-top: 1px solid var(--pr-border);
   }
   .checklist {
-    margin: 0 0 1.25rem;
+    display: grid;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
   .checklist li {
+    display: flex;
     align-items: baseline;
+    gap: 0.75rem;
+    color: var(--pr-heading);
+    font-size: 0.9375rem;
+    line-height: 1.5;
   }
   .checklist li::before {
     content: '';
@@ -626,84 +733,402 @@ const schema = [
     border-radius: 4px;
     transform: translateY(0.12em);
   }
-  .risk-intro {
-    margin: 0 0 1rem;
+
+  /* The attack chain: a spine with a numbered marker for each stage, the
+   * stage's words on one side and a real artefact on the other. */
+  .chain-sec {
+    margin-top: clamp(3.5rem, 8vw, 5.5rem);
+  }
+  .chain {
+    position: relative;
+    margin: 2rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .chain::before {
+    content: '';
+    position: absolute;
+    top: 1rem;
+    bottom: 1rem;
+    left: 1.0625rem;
+    width: 2px;
+    background: var(--pr-border-strong);
+  }
+  .stage {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+  .stage + .stage {
+    margin-top: clamp(2.5rem, 6vw, 4rem);
+  }
+  .stage-n {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: var(--pr-radius-sm);
+    background: var(--pr-heading);
+    color: var(--pr-bg);
+    font-family: var(--font-mono);
+    font-size: 0.9375rem;
+    font-weight: 700;
+  }
+  .stage-body {
+    display: grid;
+    gap: 1.5rem clamp(2rem, 4vw, 3.5rem);
+    align-items: start;
+  }
+  @media (min-width: 62rem) {
+    .stage-body {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+    /* Stage 4 needs the width for the two records side by side: its words
+     * and steps sit above them. */
+    .stage-body.wide {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .wide .rewrite {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1rem;
+    }
+  }
+  .stage-text h2 {
+    margin-top: 0.1rem;
+    font-size: clamp(1.375rem, 1.15rem + 0.8vw, 1.75rem);
+  }
+  .stage-text p {
+    max-width: 38rem;
+    margin: 0 0 0.9rem;
+  }
+  .ways {
+    display: grid;
+    gap: 0.9rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ways li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.85rem;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+  .ways strong {
+    display: block;
+    color: var(--pr-heading);
+    font-size: 1rem;
   }
   .callout {
-    margin: 1.25rem 0 0;
-    padding: 0.9rem 1.1rem;
+    margin: 1.25rem 0 0 !important;
+    padding: 0.15rem 0 0.15rem 1rem;
     border-inline-start: 3px solid var(--pr-bad);
-    border-radius: var(--pr-radius-sm);
-    background: var(--pr-bad-bg);
     font-size: 0.9375rem;
   }
   .callout strong {
     color: var(--pr-heading);
   }
-
-  /* What it does */
-  .band {
-    margin-top: clamp(3rem, 7vw, 5rem);
-    padding-block: clamp(2.5rem, 6vw, 4rem);
-    border-block: 1px solid var(--pr-border);
-    background: var(--pr-surface);
-  }
-  .band p {
-    max-width: 40rem;
-  }
-  .takes-title {
-    margin-bottom: 1rem;
-  }
-  .takes {
+  .artefact {
+    min-width: 0;
     margin: 0;
+    padding: 1.25rem 1.4rem;
   }
-  .takes li {
+  .artefact.plain {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .artefact.plain p {
+    max-width: 44rem;
+    margin: 0 0 0.9rem;
+  }
+  .art-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0 0 0.75rem;
+    color: var(--pr-accent);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .art-tag + .art-tag,
+  .kv + .art-tag {
+    margin-top: 1.25rem;
+  }
+  .kv {
+    margin: 0;
+    padding: 0.85rem 1rem;
+    border-radius: var(--pr-radius-sm);
+    background: var(--pr-term-bg);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.75;
+  }
+  .kv > div {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+  .kv dt {
+    color: var(--pr-term-dim);
+  }
+  .kv dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+    color: var(--pr-term-text);
+  }
+  .kv .hot {
+    color: var(--pr-term-bad);
+    font-weight: 600;
+  }
+  .term {
+    margin: 0;
+    padding: 0.75rem 1rem;
+    overflow-x: auto;
+    border-radius: var(--pr-radius-sm);
+    background: var(--pr-term-bg);
+    color: var(--pr-term-text);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+  }
+  .term .pr {
+    color: var(--pr-term-good);
+  }
+  .artefact figcaption {
+    margin-top: 0.75rem;
+    color: var(--pr-muted);
+    font-size: 0.875rem;
+  }
+  .flow {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .flow li {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    padding: 0.8rem 1.25rem;
+    padding: 0.65rem 0.9rem;
     border: 1px solid var(--pr-border);
-    border-radius: var(--pr-radius);
+    border-radius: var(--pr-radius-sm);
     background: var(--pr-bg);
     color: var(--pr-heading);
     font-size: 0.9375rem;
+    font-weight: 550;
+  }
+  .flow li + li::before {
+    content: '';
+    position: absolute;
+    top: -0.55rem;
+    left: 1.55rem;
+    width: 2px;
+    height: 0.55rem;
+    background: var(--pr-border-strong);
+  }
+  .flow-n {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 1.4rem;
+    height: 1.4rem;
+    border-radius: 50%;
+    background: var(--pr-accent);
+    color: var(--pr-bg);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 700;
+  }
+  .takes-title {
+    margin: 1.25rem 0 0.6rem;
+    color: var(--pr-heading);
+    font-size: 1rem;
+  }
+  .takes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .takes li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.75rem 0.35rem 0.6rem;
+    border: 1px solid var(--pr-bad-border);
+    border-radius: 999px;
+    background: var(--pr-bad-bg);
+    color: var(--pr-heading);
+    font-size: 0.8125rem;
+    line-height: 1.3;
   }
   .takes :global(svg) {
     flex: none;
     color: var(--pr-bad);
   }
-
-  /* History */
-  .rewrite {
-    margin-bottom: 1.5rem;
+  /* The spread loop, drawn as a cycle: four steps around a hub. */
+  .cycle-art {
+    position: relative;
   }
-  @media (min-width: 50rem) {
-    .rewrite {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+  .cycle {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 40rem) {
+    .cycle {
+      grid-template-columns: 1fr 1fr;
+      gap: 2.5rem;
+    }
+    .cycle li:nth-child(3) { order: 4; }
+    .cycle li:nth-child(4) { order: 3; }
+    .cycle-hub {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      display: grid;
+      place-items: center;
+      width: 2.5rem;
+      height: 2.5rem;
+      border: 1px solid var(--pr-border-strong);
+      border-radius: 50%;
+      background: var(--pr-bg);
+      color: var(--pr-accent);
+      transform: translate(-50%, -50%);
     }
   }
-  .rewrite .num {
+  .cycle-hub {
+    display: none;
+  }
+  @media (min-width: 40rem) {
+    .cycle-hub {
+      display: grid;
+    }
+  }
+  .cycle li {
     display: grid;
-    margin-bottom: 0.6rem;
+    align-content: start;
+    gap: 0.35rem;
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--pr-border);
+    border-radius: var(--pr-radius-sm);
+    background: var(--pr-bg);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+  .cyc-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.3rem;
+  }
+  .cyc-n {
+    color: var(--pr-muted);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 700;
+  }
+  .cycle strong {
+    color: var(--pr-heading);
+    font-size: 0.9375rem;
+  }
+  .loop {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--pr-muted);
+    font-size: var(--text-sm);
+  }
+  .rewrite {
+    display: grid;
+    gap: 0.6rem;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .rewrite li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+  .artefact.plain :global(.compare) {
+    margin-top: 0;
+  }
+  .wide .stage-text p {
+    max-width: 48rem;
+  }
+  .wide .artefact.plain {
+    display: grid;
+    gap: 0 3rem;
+  }
+  @media (min-width: 62rem) {
+    .wide .artefact.plain {
+      grid-template-columns: 1fr 1fr;
+    }
+    .wide .artefact.plain :global(.compare) {
+      grid-column: 1 / -1;
+    }
   }
 
-  /* Signs */
-
-  @media (min-width: 44rem) {
+  /* Signs: one card, like the signs card in the home hero. */
+  .signs-sec {
+    margin-top: clamp(3.5rem, 8vw, 5.5rem);
+  }
+  .signs-card {
+    padding: clamp(1.5rem, 3vw, 2rem);
+  }
+  .signs-head p:last-child {
+    margin: 0;
+    color: var(--pr-muted);
+  }
+  .signs {
+    display: grid;
+    gap: 0 2.5rem;
+    margin: 1.25rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 52rem) {
     .signs {
       grid-template-columns: 1fr 1fr;
     }
   }
-  @media (min-width: 66rem) {
-    .signs {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
+  .signs li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.9rem;
+    padding-block: 1.1rem;
+    border-top: 1px solid var(--pr-border);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+  .signs .chip {
+    border: 1px solid var(--pr-bad-border);
+    background: var(--pr-bad-bg);
+    color: var(--pr-bad);
   }
   .signs li > div {
-    display: flex;
-    flex-direction: column;
-    align-self: stretch;
     min-width: 0;
+  }
+  .signs h3 {
+    margin: 0;
+    color: var(--pr-heading);
+    font-size: 1rem;
+    line-height: 1.35;
   }
   .signs p {
     margin: 0.3rem 0 0;
@@ -712,9 +1137,7 @@ const schema = [
     display: inline-flex;
     align-items: center;
     gap: 0.3rem;
-    align-self: flex-start;
-    margin-top: auto;
-    padding-top: 0.75rem;
+    margin-top: 0.4rem;
     font-size: var(--text-sm);
     font-weight: 600;
     text-decoration: none !important;
@@ -723,28 +1146,72 @@ const schema = [
     text-decoration: underline !important;
   }
 
-  /* Related malware and order */
-  .panel {
-    padding: 1.6rem 1.8rem;
-    border: 1px solid var(--pr-border);
-    border-radius: var(--pr-radius);
+  /* Reference: quieter than the story above it. */
+  .reference {
+    margin-top: clamp(3.5rem, 8vw, 5.5rem);
+    padding-top: clamp(2rem, 4vw, 2.5rem);
+    border-top: 1px solid var(--pr-border);
+    font-size: 0.9375rem;
   }
-  .panel p {
-    margin: 0.75rem 0 0;
+  .reference h2 {
+    font-size: 1.25rem;
+    letter-spacing: -0.015em;
   }
-
-  /* Timeline */
+  .ref-grid {
+    display: grid;
+    gap: 1rem;
+  }
+  @media (min-width: 62rem) {
+    .ref-grid {
+      grid-template-columns: 1.6fr 1fr;
+    }
+  }
+  .ref {
+    padding: 1.4rem 1.5rem;
+  }
+  .ref p {
+    margin: 0 0 0.75rem;
+  }
+  .ref p:last-child {
+    margin-bottom: 0;
+  }
+  .ref-block {
+    margin-top: 2.5rem;
+  }
+  .facts {
+    display: grid;
+    gap: 0.6rem 2.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 52rem) {
+    .facts {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .facts li {
+    padding-inline-start: 0.9rem;
+    border-inline-start: 2px solid var(--pr-border-strong);
+    line-height: 1.55;
+  }
+  .facts .source {
+    color: var(--pr-muted);
+    font-size: var(--text-sm);
+    white-space: nowrap;
+  }
   .tl {
     position: relative;
-    max-width: 52rem;
-    gap: 0;
+    max-width: 56rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
   .tl li {
     position: relative;
     display: grid;
-    grid-template-columns: 1fr;
     gap: 0.2rem;
-    padding: 0 0 1.4rem 1.9rem;
+    padding: 0 0 1.1rem 1.9rem;
   }
   .tl::before {
     content: '';
@@ -767,15 +1234,15 @@ const schema = [
   }
   @media (min-width: 50rem) {
     .tl::before {
-      left: 10.4rem;
+      left: 9.4rem;
     }
     .tl li {
-      grid-template-columns: 9rem minmax(0, 1fr);
+      grid-template-columns: 8rem minmax(0, 1fr);
       gap: 0 2.4rem;
       padding-left: 0;
     }
     .tl .dot {
-      left: 10rem;
+      left: 9rem;
     }
     .tl .when {
       text-align: end;
@@ -786,41 +1253,51 @@ const schema = [
     font-size: var(--text-sm);
     font-weight: 650;
   }
-  .tl .what {
-    font-size: 1rem;
-  }
   .tl .what a {
     color: var(--pr-muted);
     font-size: var(--text-sm);
   }
-
-
-  /* Sources and the end */
   .sources {
-    max-width: 52rem;
-    padding-inline-start: 1.4rem;
-    font-size: 0.9375rem;
+    display: grid;
+    gap: 0.9rem 2.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
-  .sources li + li {
-    margin-top: 0.4rem;
+  @media (min-width: 52rem) {
+    .sources {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .sources li {
+    display: grid;
+    gap: 0.15rem;
+    line-height: 1.45;
+  }
+  .src-pub {
+    color: var(--pr-muted);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.02em;
+  }
+
+  /* The next step. */
+  .end {
+    margin-top: clamp(3rem, 7vw, 4.5rem);
   }
   .cta {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem 2rem;
-    padding: 1.6rem 1.8rem;
-    border: 1px solid var(--pr-border);
-    border-radius: var(--pr-radius);
-    background: var(--pr-surface);
+    gap: 1.5rem 2.5rem;
+    padding: clamp(1.5rem, 3vw, 2.25rem);
   }
-  .cta > div {
-    flex: 1 1 20rem;
+  .cta > div:first-child {
+    flex: 1 1 22rem;
   }
   .cta h2 {
-    margin: 0 0 0.4rem;
-    font-size: 1.375rem;
+    margin: 0 0 0.5rem;
   }
   .cta p {
     margin: 0;
@@ -829,7 +1306,10 @@ const schema = [
     margin-top: 0.6rem;
     font-size: var(--text-sm);
   }
-  .cta strong {
-    color: var(--pr-heading);
+  .cta-go {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
   }
 </style>
