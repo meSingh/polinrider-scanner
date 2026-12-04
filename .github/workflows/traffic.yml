@@ -347,7 +347,7 @@ jobs:
           if [ -f "$old" ]; then
             add clones-ours.csv "$old"
           fi
-          for name in README.md monthly.csv summary.md; do
+          for name in README.md monthly.csv last-30-days.json summary.md; do
             add "reach/$name" "$work/out/$name"
           done
           tree=$(api -X POST "repos/$REPO/git/trees" --input "$work/tree.json" --jq .sha)

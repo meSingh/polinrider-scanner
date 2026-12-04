@@ -3,7 +3,7 @@
  *
  * Who reads this site: someone who fears their computer is infected. So the
  * text is large and dark enough to read when tired, there is plenty of space,
- * and three colours are kept for the tool's three answers and used for
+ * the page is cream paper and dark ink with a pine green, rather than a cold white, and three colours are kept for the tool's three answers and used for
  * nothing else:
  *
  *   clean        green   exit 0
@@ -58,8 +58,8 @@
   --frame-gap: 2.5rem;
   --gutter: 1.25rem;
 
-  --pr-radius: 14px;
-  --pr-radius-sm: 8px;
+  --pr-radius: 10px;
+  --pr-radius-sm: 6px;
 }
 @media (min-width: 50em) {
   :root {
@@ -74,21 +74,31 @@
  * JavaScript. */
 :root,
 :root[data-theme='light'] {
-  --pr-bg: #ffffff;
-  --pr-surface: #f5f6f8;
-  --pr-code-bg: #fafafb;
-  --pr-heading: #0f1220;
-  --pr-text: #474c59;
-  --pr-muted: #5f6573;
-  --pr-border: #e4e6eb;
-  --pr-border-strong: #cdd1d8;
-  --pr-accent: #0b6a80;
-  --pr-accent-bg: #ecf7f9;
+  --pr-bg: #f5efe4;
+  --pr-surface: #ebe3d5;
+  --pr-code-bg: #fffcf6;
+  --pr-heading: #1b1714;
+  --pr-text: #453d35;
+  --pr-muted: #675c50;
+  --pr-border: #e0d6c5;
+  --pr-border-strong: #c9bca8;
+  --pr-accent: #1d5a44;
+  --pr-accent-bg: #e2ede5;
   /* A soft band behind alternate sections, and the hero's glow. */
-  --pr-tint: #f2f8fa;
-  --pr-glow: rgb(11 106 128 / 0.12);
-  --pr-pill-bg: #0f1220;
-  --pr-pill-text: #ffffff;
+  --pr-tint: #efe8db;
+  /* The ground under the home page's calmer half. */
+  --pr-calm: #fbf7ef;
+  --pr-glow: rgb(29 90 68 / 0.1);
+  --pr-pill-bg: #1b1714;
+  --pr-pill-text: #f5efe4;
+  /* The terminal window: dark in both themes, as a terminal is. */
+  --pr-term-bg: #1b1613;
+  --pr-term-bar: #2a231e;
+  --pr-term-text: #e9e0d2;
+  --pr-term-dim: #9c9080;
+  --pr-term-good: #8fd3b4;
+  --pr-term-bad: #ff9a92;
+  --pr-term-border: #1b1613;
 
   --pr-clean: #13693a;
   --pr-clean-bg: #eefaf2;
@@ -99,29 +109,33 @@
   --pr-bad: #b0241c;
   --pr-bad-bg: #fff1f0;
   --pr-bad-border: #f3c3bf;
-  --pr-none: #474c59;
-  --pr-none-bg: #f5f6f8;
-  --pr-none-border: #cdd1d8;
+  --pr-none: #453d35;
+  --pr-none-bg: #ebe3d5;
+  --pr-none-border: #c9bca8;
 
   color-scheme: light;
 }
 
 /* Dark, when the reader chooses it with the toggle. */
 :root[data-theme='dark'] {
-  --pr-bg: #0c0f15;
-  --pr-surface: #141821;
-  --pr-code-bg: #11151d;
-  --pr-heading: #f4f6fa;
-  --pr-text: #c3c9d4;
-  --pr-muted: #959dac;
-  --pr-border: #262c38;
-  --pr-border-strong: #3a4150;
-  --pr-accent: #7adcea;
-  --pr-accent-bg: rgb(122 220 234 / 0.1);
-  --pr-tint: #10161d;
-  --pr-glow: rgb(122 220 234 / 0.12);
-  --pr-pill-bg: #f4f6fa;
-  --pr-pill-text: #0c0f15;
+  --pr-bg: #14110e;
+  --pr-surface: #221d18;
+  --pr-code-bg: #0f0d0b;
+  --pr-heading: #f5efe4;
+  --pr-text: #cdc3b5;
+  --pr-muted: #a09585;
+  --pr-border: #2e2720;
+  --pr-border-strong: #473d33;
+  --pr-accent: #8fd3b4;
+  --pr-accent-bg: rgb(143 211 180 / 0.1);
+  --pr-tint: #19150f;
+  --pr-calm: #1a1612;
+  --pr-glow: rgb(143 211 180 / 0.1);
+  --pr-pill-bg: #f5efe4;
+  --pr-pill-text: #14110e;
+  --pr-term-bg: #0f0d0b;
+  --pr-term-bar: #1a1612;
+  --pr-term-border: #2e2720;
 
   --pr-clean: #7ee2a8;
   --pr-clean-bg: rgb(52 199 110 / 0.1);
@@ -132,9 +146,9 @@
   --pr-bad: #ff9a92;
   --pr-bad-bg: rgb(255 95 85 / 0.1);
   --pr-bad-border: rgb(255 154 146 / 0.34);
-  --pr-none: #c3c9d4;
+  --pr-none: #cdc3b5;
   --pr-none-bg: rgb(255 255 255 / 0.04);
-  --pr-none-border: #3a4150;
+  --pr-none-border: #473d33;
 
   color-scheme: dark;
 }

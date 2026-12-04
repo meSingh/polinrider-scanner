@@ -5,6 +5,7 @@
 """
 
 import csv
+import json
 import os
 import sys
 import tempfile
@@ -60,6 +61,32 @@ class Table(unittest.TestCase):
             self.assertEqual(rows[-1]["month"], reach.ALL)
             self.assertEqual(int(rows[-1]["total"]), self.rows[-1]["total"])
             self.assertTrue(os.path.getsize(os.path.join(out, "summary.md")))
+            with open(os.path.join(out, "last-30-days.json")) as f:
+                self.assertEqual(json.load(f), reach.last_days(FIXTURE))
+
+
+class LastDays(unittest.TestCase):
+    def setUp(self):
+        self.days = {}
+        for e in posthog.release_downloads(FIXTURE):
+            if e["event"] == "github_downloads":
+                day = e["properties"]["day"]
+                self.days[day] = self.days.get(day, 0) + e["properties"]["people"]
+
+    def test_a_window_longer_than_the_log_counts_every_logged_day(self):
+        got = reach.last_days(FIXTURE, window=10000)
+        self.assertEqual(got["from"], min(self.days))
+        self.assertEqual(got["to"], max(self.days))
+        self.assertEqual(got["downloads"], sum(self.days.values()))
+
+    def test_a_short_window_counts_only_its_days(self):
+        got = reach.last_days(FIXTURE, window=2)
+        self.assertLessEqual(got["days"], 2)
+        self.assertEqual(got["downloads"], sum(n for d, n in self.days.items() if d >= got["from"]))
+
+    def test_nothing_logged_is_none(self):
+        with tempfile.TemporaryDirectory() as empty:
+            self.assertIsNone(reach.last_days(empty))
 
 
 if __name__ == "__main__":
