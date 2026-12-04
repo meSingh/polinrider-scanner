@@ -1,77 +1,51 @@
 <p align="center">
-  <img src="docs/img/hero-lattice.jpg" alt="PolinRider Scanner and Cleaner" width="100%">
+  <a href="https://polinriderscanner.com/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs-site/src/assets/brand/logo-dark.svg">
+      <img src="docs-site/src/assets/brand/logo-light.svg" alt="PolinRider Scanner" width="420">
+    </picture>
+  </a>
 </p>
 
-<h1 align="center">PolinRider Scanner and Cleaner</h1>
+<p align="center"><strong>Free, open source scanner and cleaner</strong></p>
+
+<h1 align="center">Find PolinRider. Remove it safely.</h1>
 
 <p align="center">
-  <strong>Find out whether PolinRider reached you, and clean it up.</strong>
-</p>
-
-<p align="center">
-  A scanner and cleaner for the DPRK-linked supply-chain campaign that spreads
-  through npm packages, VS Code extensions and fake interview projects. It
-  checks a developer machine, a folder of code, a personal GitHub account or a
-  whole organization.
-</p>
-
-<p align="center">
-  <a href="https://github.com/meSingh/polinrider-scanner/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/meSingh/polinrider-scanner/actions/workflows/ci.yml/badge.svg"></a>
-  <a href="https://scorecard.dev/viewer/?uri=github.com/meSingh/polinrider-scanner"><img alt="OpenSSF Scorecard" src="https://api.scorecard.dev/projects/github.com/meSingh/polinrider-scanner/badge"></a>
-  <a href="https://github.com/meSingh/polinrider-scanner/actions/workflows/semgrep.yml"><img alt="Semgrep" src="https://github.com/meSingh/polinrider-scanner/actions/workflows/semgrep.yml/badge.svg"></a>
-  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
-  <img alt="One binary, written in Rust" src="https://img.shields.io/badge/built%20with-rust-dea584.svg">
-  <img alt="Zero runtime dependencies" src="https://img.shields.io/badge/runtime%20deps-0-brightgreen.svg">
-  <img alt="macOS, Linux, Windows" src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-lightgrey.svg">
-  <a href="AGENTS.md"><img alt="AGENTS.md" src="https://img.shields.io/badge/AGENTS.md-supported-6f42c1.svg"></a>
-  <br>
-  <a href="https://github.com/meSingh/polinrider-scanner/commits/main"><img alt="Commits are signed" src="https://img.shields.io/badge/commits-signed-success.svg"></a>
-  <a href="https://github.com/meSingh/polinrider-scanner/releases/latest"><img alt="Releases carry build provenance" src="https://img.shields.io/badge/releases-attested%20provenance-success.svg"></a>
+  One program finds the PolinRider malware and removes it. It only reads until
+  you type <code>yes</code>, and nothing is deleted.
 </p>
 
 <p align="center">
-  <sub>One program. Nothing else to install. It changes nothing until you type <code>yes</code>.</sub>
+  <a href="https://polinriderscanner.com/">Website</a> ·
+  <a href="https://polinriderscanner.com/docs/">Docs</a> ·
+  <a href="https://polinriderscanner.com/what-is-polinrider/">What is PolinRider?</a> ·
+  <a href="https://polinriderscanner.com/github-action/">GitHub action</a> ·
+  <a href="https://github.com/meSingh/polinrider-scanner/releases/latest">Latest release</a>
 </p>
 
----
+<p align="center">
+  <a href="https://github.com/meSingh/polinrider-scanner/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/meSingh/polinrider-scanner/ci.yml?branch=main&label=CI"></a>
+  <a href="https://github.com/meSingh/polinrider-scanner/actions/workflows/semgrep.yml"><img alt="Semgrep" src="https://img.shields.io/github/actions/workflow/status/meSingh/polinrider-scanner/semgrep.yml?branch=main&label=Semgrep"></a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/meSingh/polinrider-scanner"><img alt="OpenSSF Scorecard" src="https://img.shields.io/ossf-scorecard/github.com/meSingh/polinrider-scanner?label=OpenSSF%20Scorecard"></a>
+  <a href="https://github.com/meSingh/polinrider-scanner/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/meSingh/polinrider-scanner?label=release"></a>
+  <a href="LICENSE"><img alt="Licence: MIT" src="https://img.shields.io/badge/licence-MIT-blue"></a>
+  <img alt="macOS, Linux, Windows" src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-lightgrey">
+  <a href="https://slsa.dev/spec/v1.0/levels#build-l2"><img alt="SLSA Build Level 2" src="https://slsa.dev/images/gh-badge-level2.svg"></a>
+</p>
 
 > [!CAUTION]
-> **Mid-incident?** Download, verify, run. It asks what you need, one question
-> at a time, and tells you what it found in plain words before it offers to
-> change anything.
+> **Under attack right now?** Go straight to the
+> [five steps](#remove-polinrider-malware-in-five-steps). The program asks one
+> question at a time and tells you what it found in plain words before it offers
+> to change anything.
 
-## Run it
+## Remove PolinRider malware in five steps
 
-1. **Download** the archive for your machine from the
-   [latest release](https://github.com/meSingh/polinrider-scanner/releases/latest):
-   macOS (Apple silicon or Intel), Linux (x86_64 or arm64) or Windows (x86_64).
-2. **Verify it** before running it. This is a tool for recovering from
-   tampered code, so take it at its word about nothing:
+Do them in this order. A computer that is still infected puts the malware back
+within minutes.
 
-   ```bash
-   sha256sum -c SHA256SUMS --ignore-missing
-   gh attestation verify polinrider-v3.3.2-macos-arm64.tar.gz --repo meSingh/polinrider-scanner
-   ```
-
-   Releases before 3.0.0 were built when this repository was called
-   `meSingh/polinrider-cleaner`: see
-   [verifying a release before 3.0.0](https://polinriderscanner.com/docs/reference/verifying-before-3/).
-
-3. **Unpack and run it**, with no arguments:
-
-   ```bash
-   tar -xzf polinrider-v3.3.2-macos-arm64.tar.gz
-   cd polinrider-v3.3.2-macos-arm64
-   ./polinrider
-   ```
-
-   On macOS the binary is not notarised, so Gatekeeper stops the first run.
-   Once you have verified it: `xattr -d com.apple.quarantine ./polinrider`.
-
-Keep the `ioc/` folder beside the binary. That is the indicator set, and the
-binary refuses to scan without it.
-
-Or through a package manager, which puts the binary and `ioc/` in place:
+### 1. Install it
 
 ```bash
 brew install meSingh/tap/polinrider-scanner    # macOS and Linux
@@ -79,46 +53,91 @@ scoop bucket add mesingh https://github.com/meSingh/scoop-bucket
 scoop install polinrider-scanner               # Windows
 ```
 
-Up to 2.3.0 the packages were called `polinrider-cleaner`. Homebrew moves an
-existing install to the new name on `brew upgrade`. With Scoop, run
-`scoop uninstall polinrider-cleaner`, then the install line above. The new
-`.deb` removes the old package when it is installed.
+The package managers put the program and its indicator set in place.
 
-Since 2.1.0, releases also carry a `.deb` for Debian and Ubuntu, x86_64 and
-arm64, attested like the archives. Verify it as above, then:
+<details>
+<summary><strong>Or download it and verify it yourself</strong></summary>
+
+<br>
+
+Download the archive for your computer from the
+[latest release](https://github.com/meSingh/polinrider-scanner/releases/latest):
+macOS (Apple silicon or Intel), Linux (x86_64 or arm64) or Windows (x86_64).
+Verify it before you run it:
+
+```bash
+sha256sum -c SHA256SUMS --ignore-missing
+gh attestation verify polinrider-v3.3.2-macos-arm64.tar.gz --repo meSingh/polinrider-scanner
+```
+
+Then unpack it and run it with no arguments:
+
+```bash
+tar -xzf polinrider-v3.3.2-macos-arm64.tar.gz
+cd polinrider-v3.3.2-macos-arm64
+./polinrider
+```
+
+Keep the `ioc/` folder beside the binary. That is the indicator set, and the
+binary refuses to scan without it. On macOS the binary is not notarised, so
+Gatekeeper stops the first run. Once you have verified it:
+`xattr -d com.apple.quarantine ./polinrider`.
+
+On Debian and Ubuntu, x86_64 and arm64, every release since 2.1.0 also carries
+a `.deb`, attested like the archives. Verify it as above, then:
 
 ```bash
 sudo apt install ./polinrider-vX.Y.Z-linux-x86_64.deb
 ```
 
-A winget package is being prepared and is not in the winget repository yet.
+Up to 2.3.0 the packages were called `polinrider-cleaner`. Homebrew moves an
+existing install to the new name on `brew upgrade`. With Scoop, run
+`scoop uninstall polinrider-cleaner`, then the install line above. The new
+`.deb` removes the old package when it is installed. A winget package is being
+prepared and is not in the winget repository yet.
 
-Every release since 2.0, with what it changes and downloads for each system, is on the
-[Releases page](https://polinriderscanner.com/releases/).
-
+Releases before 3.0.0 were built when this repository was called
+`meSingh/polinrider-cleaner`:
+[verifying a release before 3.0.0](https://polinriderscanner.com/docs/reference/verifying-before-3/).
 1.x, the shell tool, is frozen and still available from
 [v1.0.9](https://github.com/meSingh/polinrider-scanner/releases/tag/v1.0.9).
+Every release since 2.0 is on the
+[Releases page](https://polinriderscanner.com/releases/).
 
-## What it asks
+</details>
 
-The first screen asks what to check. Answers are words, never numbers.
+### 2. Run it
 
-| Answer | What it checks |
-|---|---|
-| `computer` | This machine: your whole home folder, plus login items, scheduled jobs, shell startup files, git and npm settings, running programs and open connections |
-| `folder` | One folder of code. It suggests the code folders it finds |
-| `organization` | Every repository, branch and tag of a GitHub organization you belong to |
-| `account` | The same for your own GitHub account |
-| `everything` | This computer first, then GitHub, one after the other |
+```bash
+polinrider
+```
 
-It shows how far it has come while it works. Then a short summary in plain
-words, with `details` for the full list, and one question about what to do.
+When it asks what to check, type `everything`. It checks this computer first,
+then GitHub. GitHub checks need [`gh`](https://cli.github.com/) installed and
+signed in; it checks that first and tells you what to run if not.
 
-**It changes something only on a typed `yes`.** `q` leaves. Input that ends
-stops the session. Every run saves a full report in your home folder and names
-it on the last screen.
+### 3. Type `yes`
 
-On GitHub, for each infected repository it offers what can really fix it:
+It lists what it found and waits. After `yes` it cleans what it can and moves
+the rest into quarantine. Every original is kept, and every run saves a full
+report in your home folder.
+
+### 4. Change every key and password
+
+Do it from a different computer you trust, before you restore any branch:
+GitHub tokens and SSH keys, npm tokens and cloud keys, anything in a `.env` file
+and the passwords saved in your browser.
+
+> [!IMPORTANT]
+> If a crypto wallet or seed phrase was on that computer, move the funds now.
+> This malware targets them specifically.
+
+The full rotation list is under [Reference](#reference).
+
+### 5. Clean your repositories
+
+When it moves on to GitHub, pick `restore` where it is offered and type `yes`.
+For each infected repository it offers only the fixes that apply:
 
 | Choice | What it does |
 |---|---|
@@ -130,12 +149,124 @@ On GitHub, for each infected repository it offers what can really fix it:
 
 Each one shows a dry run of exactly what would change on GitHub before it asks.
 `all` applies one fix to every repository that can take it, behind a warning,
-and goes ahead only when you type the organization's name.
+and goes ahead only when you type the organisation's name. The
+[developer's guide](https://polinriderscanner.com/docs/guides/getting-rid-of-polinrider/)
+covers the whole cleanup.
 
-GitHub checks need [`gh`](https://cli.github.com/) installed and signed in. It
-checks that first and tells you what to run if not.
+## Where it cleans
 
-### Without the questions
+The first screen asks what to check. Answers are words, never numbers.
+
+| Answer | What it checks |
+|---|---|
+| `computer` | This computer: your whole home folder, plus login items, scheduled jobs, shell startup files, git and npm settings, running programs and open connections |
+| `folder` | One folder of code. It suggests the code folders it finds |
+| `account` | Every repository you own on GitHub, with every branch and tag |
+| `organization` | Every repository, branch and tag of a GitHub organisation you belong to |
+| `everything` | This computer first, then GitHub, one after the other |
+
+## Signs you have it
+
+- [`temp_auto_push.bat`](https://polinriderscanner.com/analysis/temp-auto-push-bat-polinrider/) in a project or a `.gitignore`
+- [Code after `export default`](https://polinriderscanner.com/docs/found/code-after-export-default/) at the end of a config file
+- A [`Trojan:NPM/PolinRider`](https://polinriderscanner.com/docs/found/trojan-npm-polinrider/) alert
+- A [`tasks.json` that runs on folder open](https://polinriderscanner.com/docs/found/tasks-json-folder-open/)
+- [A script in `fa-solid-400.woff2`](https://polinriderscanner.com/analysis/fake-woff2-font-javascript/), a font that is really code
+- [Force-pushes you did not make](https://polinriderscanner.com/docs/found/is-my-repository-infected/)
+
+## Why you can trust this scanner
+
+**Safe to run.** Every check only reads. Nothing on your computer or on GitHub
+changes until you type `yes`. Nothing is deleted: confirmed files move to a
+quarantine folder, with a list of how to put each one back. Each fix on GitHub
+is shown as a dry run first, and every push it makes is refused if someone
+pushed after the check, so nothing newer is lost.
+
+**Open to inspection.** Every line is public and MIT licensed. The binary is one
+Rust crate with no runtime dependencies. Every commit is signed, every release
+carries SLSA Build Level 2 provenance and `SHA256SUMS`, and every behaviour is pinned by a
+case in [`conformance/`](conformance/).
+
+**Proven and maintained.** It was built during a real cleanup on the author's
+own account: 57 repositories and 304 refs. The indicators are reviewed against
+published research every week, and every review is public.
+
+### Verifying this repository
+
+```bash
+# every commit on main is signed; GitHub shows "Verified" on each one
+git log --show-signature -1
+
+# a release archive matches its checksum and its provenance attestation
+sha256sum -c SHA256SUMS --ignore-missing
+gh attestation verify polinrider-vX.Y.Z-linux-x86_64.tar.gz --repo meSingh/polinrider-scanner
+```
+
+<details>
+<summary><strong>What each signal proves</strong></summary>
+
+<br>
+
+| Signal | What it actually proves |
+|---|---|
+| [OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/meSingh/polinrider-scanner) | 18 automated checks: branch protection, pinned dependencies, token permissions, dangerous workflow patterns, release signing |
+| Signed commits | Every commit was made by the key holder. This is the direct counter to the campaign's backdated-amend technique |
+| Build provenance on releases | Each binary came from this repository's CI at that tag, unmodified |
+| Protected `main` | No force pushes, no deletions, even by the owner |
+| Pinned action SHAs | No workflow here can change under you when a third party moves a tag |
+| Zero runtime dependencies | The crate depends on nothing, so nothing is fetched to build it or to run it |
+| A conformance corpus | Every behaviour is pinned by a case in [`conformance/`](conformance/) that argues for its expected result |
+
+This repository was `meSingh/polinrider-cleaner` until 3.0.0, and releases
+before 3.0.0 carry that name in their attestations:
+[verifying a release before 3.0.0](https://polinriderscanner.com/docs/reference/verifying-before-3/).
+
+</details>
+
+## What the scan looks for
+
+Every indicator lives in [`ioc/`](ioc/) and names its public source. The
+[indicators page](https://polinriderscanner.com/what-is-polinrider/indicators/)
+lists them all.
+
+| Family | Where it is matched |
+|---|---|
+| Payload code | In file contents, including code hidden after `export default` |
+| Malicious packages | Names and hijacked releases, read from manifests and lockfiles and compared whole |
+| Files and paths | Names that are a sign on their own, such as `temp_auto_push.bat` |
+| Known file hashes | SHA-256, whatever the file is named, such as a font that is really a script |
+| Implant and access | Install paths, running programs and attacker SSH keys |
+| Network | Campaign hosts and addresses, against live connections from `node` and Electron |
+
+Only what no normal project could have is called infected. Anything a normal
+project can also have is flagged for review.
+
+## Keep PolinRider out with the GitHub action
+
+[`meSingh/polinrider-action`](https://github.com/meSingh/polinrider-action)
+(also [`action/`](action/) here) checks every push and pull request with the
+same released binary, pinned by hash. A confirmed finding fails the check, so it
+cannot merge, and its fix mode opens a pull request rather than touching your
+branch. The [setup guide](https://polinriderscanner.com/docs/action/setup/) has
+the workflow with current commit SHAs.
+
+Or vendor the shell scanner and the indicator set into your own repository, so
+the scan runs from code you control:
+
+```bash
+./ci/install-workflow.sh /path/to/your/repo
+```
+
+It commits nothing; review, then commit. If you vendored it from 2.1.0 or
+earlier, re-run the installer with `--force`. [`ci/README.md`](ci/README.md)
+compares the two and what each one trusts.
+
+## Reference
+
+<details>
+<summary><strong>Without the questions</strong></summary>
+
+<br>
 
 ```bash
 polinrider check ~/code            # read-only scan of this machine and that folder
@@ -148,7 +279,8 @@ polinrider --help
 
 `clean` strips a payload appended to a build config in place and keeps the
 infected original in quarantine. It never touches git: nothing is staged,
-committed, reset or stashed.
+committed, reset or stashed. `q` leaves the guided flow, and input that ends
+stops the session.
 
 | Exit code | Meaning |
 |---|---|
@@ -160,20 +292,10 @@ committed, reset or stashed.
 A clean result means the current indicators were not found. It is not a
 certificate.
 
----
-
-# The four steps
-
-The tool covers steps 1 and 3. Step 2 is yours, and it is the one that matters
-most.
-
-## Step 1. Check the machines
-
-Run `polinrider` and answer `computer` on every machine that has touched the
-affected repositories. The verdict is followed by what to do on that machine.
+</details>
 
 <details>
-<summary><strong>Should the machine be rebuilt?</strong></summary>
+<summary><strong>Should the computer be rebuilt?</strong></summary>
 
 <br>
 
@@ -191,14 +313,13 @@ that machine. Either way, credential rotation is not optional.
 
 </details>
 
-## Step 2. Rotate every credential
+<details>
+<summary><strong>Rotate every credential</strong></summary>
+
+<br>
 
 Assume everything reachable from the affected user account is in someone else's
 hands. Do this from a machine you trust, **before** restoring any branch.
-
-> [!IMPORTANT]
-> If a crypto wallet or seed phrase was on that machine, move the funds now.
-> This malware targets them specifically.
 
 **First, the ones that grant repository write:**
 
@@ -208,11 +329,6 @@ hands. Do this from a machine you trust, **before** restoring any branch.
 - Authorised OAuth apps and GitHub Apps
 - Actions secrets and variables, at org, repo and environment level
 - Self-hosted runner registration tokens; rebuild self-hosted runners from image
-
-<details>
-<summary><strong>The rest of the rotation list, and clearing cached credentials</strong></summary>
-
-<br>
 
 **Second, publish rights:**
 
@@ -241,47 +357,27 @@ gh auth logout && rm -f ~/.config/gh/hosts.yml
 
 </details>
 
-## Step 3. Get the payload out of GitHub
+<details>
+<summary><strong>Why a branch needs restore or remove</strong></summary>
 
-Run `polinrider` and answer `organization` or `account`. It mirrors every
-repository into an evidence folder before it changes anything, checks every
-branch and tag, and offers the fixes above one repository at a time.
+<br>
 
 There are two ways the payload reaches a branch, and they need opposite fixes.
 If the branch was **force-pushed** to a rewritten history, GitHub's push record
 still holds the earlier commit and `restore` goes back to it. If the payload
 was **committed normally** on top, there is no earlier state to return to, so
-`remove` or `erase` is the fix. The tool works out which one it is looking at
-and offers only what applies.
+`remove` or `erase` is the fix. The tool mirrors every repository into an
+evidence folder before it changes anything, works out which case it is looking
+at and offers only what applies.
 
-## Step 4. Stop it happening again
-
-### Scan every push
-
-```bash
-./ci/install-workflow.sh /path/to/your/repo
-```
-
-That vendors a scanner and the indicator set into `.github/polinrider/` in your
-repository, so the scan runs from code you control, with no marketplace action
-fetched on every push. It commits nothing; review, then commit. The CI scanner
-is shell, scans every ref of the history, and reads escape codes and package
-names the way the binary does. If you vendored it from 2.1.0 or earlier, re-run
-the installer with `--force`. See [`ci/README.md`](ci/README.md).
-
-Or use the GitHub action,
-[`meSingh/polinrider-action`](https://github.com/meSingh/polinrider-action)
-(also [`action/`](action/) here). It runs the released binary instead of the
-shell port, pinned by hash, and its fix mode opens a pull request rather than
-touching your branch. [`ci/README.md`](ci/README.md) compares the two and what
-each one trusts.
+</details>
 
 <details>
-<summary><strong>Organization and machine hardening</strong></summary>
+<summary><strong>Organisation and computer hardening</strong></summary>
 
 <br>
 
-### GitHub organization
+**GitHub organisation**
 
 | Control | Why it matters for this specific attack |
 |---|---|
@@ -292,7 +388,7 @@ each one trusts.
 | Secret scanning and push protection, including a historical scan | Finds secrets the malware may have committed |
 | Short-lived fine-grained PATs only; OIDC federation for cloud CI | Removes the long-lived tokens the stealer looks for |
 
-### Developer machine
+**Developer computer**
 
 ```jsonc
 // VS Code user settings.json
@@ -313,92 +409,12 @@ npm config set ignore-scripts true    # then allow per project where a build nee
 Pin exact dependency versions, commit lockfiles, use `npm ci --ignore-scripts`
 in CI, and proxy your registry if you can.
 
-### Keep scanning
-
-Weekly for a month, then monthly. Reinfection with a rotated signature is
-documented behaviour, so a one-off scan is not enough.
+**Keep scanning.** Weekly for a month, then monthly. Reinfection with a rotated
+signature is documented behaviour, so a one-off scan is not enough.
 
 </details>
 
----
-
-# Understand the threat
-
-The [documentation site](https://polinriderscanner.com/) covers
-what the campaign is, how it hides and every indicator this tool carries, with
-a guide for each kind of cleanup.
-
----
-
-## Verifying this repository
-
-Do not take a security tool's word for its own integrity. Check it.
-
-```bash
-# every commit on main is signed; GitHub shows "Verified" on each one
-git log --show-signature -1
-
-# a release archive matches its checksum and its provenance attestation
-sha256sum -c SHA256SUMS --ignore-missing
-gh attestation verify polinrider-vX.Y.Z-linux-x86_64.tar.gz --repo meSingh/polinrider-scanner
-```
-
-This repository was `meSingh/polinrider-cleaner` until 3.0.0, and releases
-before 3.0.0 carry that name in their attestations:
-[verifying a release before 3.0.0](https://polinriderscanner.com/docs/reference/verifying-before-3/).
-
-| Signal | What it actually proves |
-|---|---|
-| [OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/meSingh/polinrider-scanner) | 18 automated checks: branch protection, pinned dependencies, token permissions, dangerous workflow patterns, release signing |
-| Signed commits | Every commit was made by the key holder. This is the direct counter to the campaign's backdated-amend technique |
-| Build provenance on releases | Each binary came from this repository's CI at that tag, unmodified |
-| Protected `main` | No force pushes, no deletions, even by the owner |
-| Pinned action SHAs | No workflow here can change under you when a third party moves a tag |
-| Zero runtime dependencies | The crate depends on nothing, so nothing is fetched to build it or to run it |
-| A conformance corpus | Every behaviour is pinned by a case in [`conformance/`](conformance/) that argues for its expected result |
-
----
-
-## Using this with an AI agent
-
-Point your agent at **[AGENTS.md](AGENTS.md)**. It follows the
-[AGENTS.md](https://agents.md/) convention and tells an agent the fixed order of
-operations, which commands are read-only, which ones need your explicit
-confirmation, and how to read the output without drawing the wrong conclusion.
-
-## Contributing
-
-Issue and pull request templates are in [`.github/`](.github/). False positives
-and missed detections are the two most useful things you can report. See
-[CONTRIBUTING.md](CONTRIBUTING.md), [HACKING.md](HACKING.md) and
-[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
-
-Security issues in this tool go through [SECURITY.md](SECURITY.md), not a
-public issue.
-
-## Disclaimer
-
-This is an **independent open source tool written by one person**. It is not a
-product, and it is not affiliated with or endorsed by GitHub, Socket, OpenSSF,
-any security vendor, or any employer. The researchers cited in the indicator
-reviews are the public source of the indicators; that is a citation, not a
-partnership.
-
-It is provided **as is, with no warranty and no liability**. You are responsible
-for establishing that you are authorised to scan or modify whatever you point it
-at, which matters most if that is an organization account rather than your own.
-The GitHub fixes push to GitHub and `--apply` moves files on your machine; both
-run with your credentials, at your instruction, and the dry run exists so you
-can read the plan first.
-
-Nothing here is legal or compliance advice.
-
-**Read [DISCLAIMER.md](DISCLAIMER.md) before running this against anything you
-cannot afford to break.**
-
----
-
-## Indicator review
+## Indicator reviews
 
 This campaign rotates its signatures, so the indicator set is reviewed weekly
 against the published sources and every review is written down, including the
@@ -414,3 +430,47 @@ wallet's new server, and nine attacker-owned npm names. The folder check does no
 From 2.3.0, the folder and computer checks read `weak.txt` too (ADR-0047).
 Up to 2.2.0, review-tier indicators reach only the CI scanner and the GitHub
 checks.
+
+## Documentation
+
+The [documentation site](https://polinriderscanner.com/docs/) covers what the
+campaign is, how it hides and every indicator this tool carries, with a guide
+for each kind of cleanup.
+
+## Using it with an agent
+
+Point your agent at **[AGENTS.md](AGENTS.md)**. It follows the
+[AGENTS.md](https://agents.md/) convention and tells an agent the fixed order of
+operations, which commands are read-only, which ones need your explicit
+confirmation, and how to read the output without drawing the wrong conclusion.
+
+## Contributing
+
+Issue and pull request templates are in [`.github/`](.github/). False positives
+and missed detections are the two most useful things you can report. See
+[CONTRIBUTING.md](CONTRIBUTING.md), [HACKING.md](HACKING.md) and
+[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). Security issues in this tool go
+through [SECURITY.md](SECURITY.md), not a public issue.
+
+## Disclaimer
+
+This is an **independent open source tool written by one person**. It is not a
+product, and it is not affiliated with or endorsed by GitHub, Socket, OpenSSF,
+any security vendor or any employer. The researchers cited in the indicator
+reviews are the public source of the indicators; that is a citation, not a
+partnership.
+
+It is provided **as is, with no warranty and no liability**. You are responsible
+for establishing that you are authorised to scan or modify whatever you point it
+at, which matters most if that is an organisation account rather than your own.
+The GitHub fixes push to GitHub and `--apply` moves files on your computer; both
+run with your credentials, at your instruction, and the dry run exists so you
+can read the plan first. Nothing here is legal or compliance advice.
+
+**Read [DISCLAIMER.md](DISCLAIMER.md) before running this against anything you
+cannot afford to break.**
+
+## Licence
+
+[MIT](LICENSE). Built and maintained by
+[Mandeep Singh](https://polinriderscanner.com/about/).

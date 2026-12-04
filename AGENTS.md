@@ -373,7 +373,7 @@ descending. That was the six-hour scan ([ADR-0025](./docs/adr/0025-walk-the-file
 
 **1. Decide the version and set it first.** `version` in `Cargo.toml`, then
 `cargo build` to update `Cargo.lock`, and the example archive names in
-`README.md` ("Run it" and "Verifying this repository"). The Release workflow
+`README.md` ("1. Install it" and "Verifying this repository"). The Release workflow
 refuses a tag that does not match `Cargo.toml`. Check with:
 
 ```bash
