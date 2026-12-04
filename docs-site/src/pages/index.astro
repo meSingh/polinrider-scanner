@@ -143,9 +143,9 @@ const attest = `gh attestation verify \\
 ---
 
 <Base
-  title="Find and remove PolinRider"
-  titleTag="PolinRider Scanner: find and remove PolinRider malware"
-  description="Free, open source scanner for the PolinRider malware: check your computer, a GitHub account or an organization, then clean up infected repositories safely."
+  title="PolinRider malware scanner and cleaner"
+  titleTag="PolinRider malware scanner and cleaner for your computer and GitHub"
+  description="Free, open source scanner and cleaner for PolinRider malware. Find it and remove it safely from your computer, your GitHub account or your GitHub organisation."
   type="website"
   bare
   schema={[software(newest), sourceCode]}
@@ -392,7 +392,7 @@ Type details to see every finding first.
         <p class="ttag"><Icon name="signature" size={15} />Releases</p>
         <h3>Every release is attested</h3>
         <div class="code-block copy-wrap verify"><pre>{attest}</pre></div>
-        <p class="cap">Build provenance and SHA256SUMS on every release. <a href={`${d}/reference/verifying/`}>How to verify</a></p>
+        <p class="cap">SLSA Build Level 2 provenance and SHA256SUMS on every release. <a href={`${d}/reference/verifying/`}>How to verify</a></p>
       </article>
 
       <article class="tile span-3 stat">

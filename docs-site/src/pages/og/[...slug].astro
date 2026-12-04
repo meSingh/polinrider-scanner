@@ -2,10 +2,11 @@
 // A social card, 1200x630, as a bare HTML page. Never published as HTML:
 // the build renders each one to /og/<slug>.jpg and deletes the page
 // (src/markdown/og-images.mjs). The look follows the site's social preview
-// (scripts/brand/social.mjs): white, ink, the teal rule, the logo top
-// left, the domain at the bottom.
+// (scripts/brand/social.mjs) and the site itself: a dark bar with the logo
+// and the Active threat tag, then the title on the cream ground, the domain
+// at the bottom.
 import geist from '../../assets/fonts/geist-variable.woff2?url';
-import logoSvg from '../../assets/brand/logo-light.svg?raw';
+import logoSvg from '../../assets/brand/logo-dark.svg?raw';
 import { cards, type Card } from '../../og';
 import { statChips } from '../../threat-data';
 
@@ -29,7 +30,10 @@ const size = n <= 34 ? 80 : n <= 52 ? 68 : n <= 72 ? 58 : 50;
   </head>
   <body>
     <div class:list={['c', card.kind]}>
-      <p class="brand"><Fragment set:html={logo} /></p>
+      <div class="bar">
+        <Fragment set:html={logo} />
+        <span class="tag"><i></i>Active threat</span>
+      </div>
       <div class="mid">
         <p class="eyebrow">{card.eyebrow}</p>
         <p class="h" style={`font-size:${size}px`}>{card.title}</p>
@@ -47,7 +51,7 @@ const size = n <= 34 ? 80 : n <= 52 ? 68 : n <= 72 ? 58 : 50;
           </ul>
         )
       }
-      <p class="foot"><b>polinriderscanner.com</b><span>Free and open source</span></p>
+      <p class="foot"><b>polinriderscanner.com</b><span>Free, open source scanner and cleaner</span></p>
     </div>
   </body>
 </html>
@@ -62,57 +66,68 @@ const size = n <= 34 ? 80 : n <= 52 ? 68 : n <= 72 ? 58 : 50;
   p {
     margin: 0;
   }
+  /* The site's colours: cream ground, ink, pine, the threat red. */
   .c {
-    position: relative;
     display: flex;
     flex-direction: column;
     width: 1200px;
     height: 630px;
     overflow: hidden;
-    padding: 60px 72px 50px;
-    background: #ffffff;
-    color: #0f1220;
+    background: #f5efe4;
+    color: #1b1714;
     font-family: Geist, system-ui, sans-serif;
   }
-  .c::before {
-    content: '';
-    position: absolute;
-    inset: 0 0 auto 0;
-    height: 12px;
-    background: #0b6a80;
-  }
-  .brand {
+  .bar {
     display: flex;
-    align-items: center;
-    gap: 16px;
-    font-size: 28px;
-    font-weight: 650;
-    letter-spacing: -0.02em;
-  }
-  /* The logo: "PolinRider Scanner" as one drawing. */
-  .brand svg {
     flex: none;
-    width: 382px;
-    height: 48px;
+    align-items: center;
+    justify-content: space-between;
+    height: 96px;
+    padding: 0 72px;
+    background: #1b1714;
+  }
+  .bar svg {
+    flex: none;
+    width: 334px;
+    height: 42px;
+  }
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    color: #f5efe4;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .tag i {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #f2594b;
   }
   .mid {
     display: flex;
     flex: 1;
     flex-direction: column;
     justify-content: center;
-    gap: 14px;
+    gap: 16px;
+    padding: 0 72px;
   }
   .eyebrow {
-    color: #0b6a80;
-    font-size: 26px;
+    color: #1d5a44;
+    font-size: 21px;
     font-weight: 650;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
   }
   .h {
     display: -webkit-box;
     overflow: hidden;
     font-weight: 750;
     letter-spacing: -0.035em;
-    line-height: 1.04;
+    line-height: 1.05;
     text-wrap: balance;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 3;
@@ -121,7 +136,7 @@ const size = n <= 34 ? 80 : n <= 52 ? 68 : n <= 72 ? 58 : 50;
     display: -webkit-box;
     overflow: hidden;
     max-width: 1000px;
-    color: #474c59;
+    color: #675c50;
     font-size: 28px;
     line-height: 1.35;
     -webkit-box-orient: vertical;
@@ -130,43 +145,57 @@ const size = n <= 34 ? 80 : n <= 52 ? 68 : n <= 72 ? 58 : 50;
   .threat .sub {
     -webkit-line-clamp: 3;
   }
+  .threat .mid {
+    gap: 12px;
+  }
+  .threat .h {
+    font-size: 60px !important;
+  }
   .stats {
     display: grid;
+    flex: none;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 12px;
-    margin: 0 0 22px;
+    margin: 0 72px 28px;
     padding: 0;
+    overflow: hidden;
+    border: 1.5px solid #c9bca8;
+    border-radius: 16px;
+    background: #fbf7ef;
     list-style: none;
   }
   .stats li {
-    padding: 10px 14px;
-    border: 1.5px solid #e6e9ee;
-    border-radius: 12px;
-    background: #fafbfc;
+    padding: 14px 20px;
+  }
+  .stats li + li {
+    border-left: 1.5px solid #e0d6c5;
   }
   .stats strong {
     display: block;
-    color: #0b6a80;
-    font-size: 28px;
+    color: #1d5a44;
+    font-size: 32px;
     font-weight: 750;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
   }
   .stats span {
     display: block;
-    color: #474c59;
+    color: #675c50;
     font-size: 17px;
     line-height: 1.25;
   }
   .foot {
     display: flex;
+    flex: none;
     align-items: baseline;
     justify-content: space-between;
-    color: #474c59;
-    font-size: 28px;
+    margin: 0 72px;
+    padding: 22px 0 30px;
+    border-top: 1.5px solid #e0d6c5;
+    color: #675c50;
+    font-size: 24px;
     font-weight: 500;
   }
   .foot b {
-    color: #0f1220;
+    color: #1b1714;
     font-weight: 650;
   }
 </style>

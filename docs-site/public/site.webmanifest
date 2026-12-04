@@ -1,7 +1,7 @@
 {
   "name": "PolinRider Scanner and Cleaner",
   "short_name": "PolinRider Scanner",
-  "description": "Check a machine, a GitHub account or a whole organization for PolinRider malware, and clean it up.",
+  "description": "Free, open source scanner and cleaner for PolinRider malware. Find it and remove it safely from your computer, your GitHub account or your GitHub organisation.",
   "start_url": "./",
   "scope": "./",
   "display": "browser",

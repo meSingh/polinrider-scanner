@@ -139,6 +139,9 @@ export function badges(): Promise<Badge[]> {
       badge('Releases', 'Releases carry build provenance', `${REPO_URL}/releases/latest`, [
         shield('badge/releases-attested%20provenance-success.svg'),
       ]),
+      badge('SLSA', 'SLSA Build Level 2', 'https://slsa.dev/spec/v1.0/levels#build-l2', [
+        'https://slsa.dev/images/gh-badge-level2.svg',
+      ]),
       badge('License', 'License: MIT', `${REPO_URL}/blob/main/LICENSE`, [shield('badge/license-MIT-blue.svg')]),
       badge('Built with', 'One binary, written in Rust', undefined, [shield('badge/built%20with-rust-dea584.svg')]),
       badge('Runtime dependencies', 'Zero runtime dependencies', undefined, [shield('badge/runtime%20deps-0-brightgreen.svg')]),
