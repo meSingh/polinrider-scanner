@@ -112,12 +112,15 @@ export function checks(): Promise<Check[]> {
     const all: (Check | undefined)[] = [
       await run('ci.yml', 'CI'),
       await run('semgrep.yml', 'Semgrep'),
+      // The short licence chip sits third, so the seven chips break into rows
+      // of three, two and two under the hero instead of leaving one alone.
+      { label: 'MIT licence', value: '', ok: true, href: `${REPO_URL}/blob/main/LICENSE` },
       score && /^\d/.test(score)
         ? { label: 'OpenSSF Scorecard', value: score, ok: true, href: `https://scorecard.dev/viewer/?uri=github.com/${repo}` }
         : undefined,
       { label: 'Signed commits', value: '', ok: true, href: `${REPO_URL}/commits/main` },
       { label: 'Attested releases', value: '', ok: true, href: `${REPO_URL}/releases/latest` },
-      { label: 'MIT licence', value: '', ok: true, href: `${REPO_URL}/blob/main/LICENSE` },
+      { label: 'SLSA Build Level 2', value: '', ok: true, href: 'https://slsa.dev/spec/v1.0/levels#build-l2' },
     ];
     return all.filter((c): c is Check => Boolean(c));
   })();
