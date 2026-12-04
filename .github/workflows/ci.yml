@@ -12,10 +12,41 @@ permissions:
   contents: read
 
 jobs:
+  # Whether anything but documentation changed. A change to only top-level
+  # Markdown, docs/ or docs-site/ skips the shell and Rust checks and the
+  # action's test. A skipped job counts as passed for a required check. If
+  # this job fails, everything runs.
+  changes:
+    name: What changed
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Code or documentation only
+        id: diff
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          case "$EVENT" in
+            pull_request) base=HEAD^1 ;;   # the merge commit's first parent is the base
+            push)         base="$BEFORE" ;;
+            *)            base= ;;
+          esac
+          .github/scripts/code-changed.sh "$base" HEAD | tee -a "$GITHUB_OUTPUT"
+
   shell:
     name: Shell lint and self-test
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -107,6 +138,8 @@ jobs:
   # its annotations and job summary are the action's real output.
   action:
     name: Test the action
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

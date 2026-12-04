@@ -21,10 +21,43 @@ permissions:
   contents: read
 
 jobs:
+  # Whether anything but documentation changed. A change to only top-level
+  # Markdown, docs/ or docs-site/ skips every step of the build below. The
+  # jobs still start and pass, because each platform is a required check: a
+  # matrix left out by a job-level `if` never reports under the platforms'
+  # names, and the merge would wait on them. If this job fails, everything
+  # runs.
+  changes:
+    name: What changed
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Code or documentation only
+        id: diff
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          case "$EVENT" in
+            pull_request) base=HEAD^1 ;;   # the merge commit's first parent is the base
+            push)         base="$BEFORE" ;;
+            *)            base= ;;
+          esac
+          .github/scripts/code-changed.sh "$base" HEAD | tee -a "$GITHUB_OUTPUT"
+
   build:
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
+    needs: changes
+    if: ${{ !cancelled() }}
     strategy:
       # One platform failing to build is the result worth having for that
       # platform. It must not hide the others.
@@ -39,20 +72,24 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - if: needs.changes.outputs.code != 'false'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: Rust toolchain
+        if: needs.changes.outputs.code != 'false'
         run: rustup toolchain install --profile minimal 1.98.1
 
       - name: Build
+        if: needs.changes.outputs.code != 'false'
         run: |
           # The commit goes into --version, so a binary on a test machine can
           # say which build it is.
           POLINRIDER_COMMIT="${GITHUB_SHA::7}" cargo build --locked --release
 
       - name: Package
+        if: needs.changes.outputs.code != 'false'
         # The binary with its indicators beside it, which is where it looks
         # for them. A tar archive on purpose: an artifact upload does not keep
         # the executable bit, and a tar inside it does.
@@ -65,6 +102,7 @@ jobs:
           tar -C dist -czf "dist/$dir.tar.gz" "$dir"
 
       - name: The packaged binary runs and finds its indicators
+        if: needs.changes.outputs.code != 'false'
         # From another directory, as an installed copy is run. A binary that
         # cannot find its indicators refuses every scan.
         run: |
@@ -77,7 +115,7 @@ jobs:
       # so a change that breaks them shows on the pull request and not on the
       # day of a release. The runner is disposable, so installing is fine.
       - name: The .deb installs and finds its indicators
-        if: runner.os == 'Linux'
+        if: needs.changes.outputs.code != 'false' && runner.os == 'Linux'
         run: |
           arch="$(dpkg --print-architecture)"
           packaging/deb.sh target/release/polinrider "$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -1)" \
@@ -91,7 +129,7 @@ jobs:
           sudo dpkg -r polinrider-scanner
 
       - name: The flat zip finds its indicators through a link, as winget runs it
-        if: runner.os == 'Windows'
+        if: needs.changes.outputs.code != 'false' && runner.os == 'Windows'
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -111,6 +149,7 @@ jobs:
           if ($out -notmatch 'strong') { throw 'through a link, the binary cannot find its indicators' }
 
       - name: Find, strip and quarantine on this machine
+        if: needs.changes.outputs.code != 'false'
         # The runner is the disposable machine. The sample is the one the
         # sandbox demo uses. It is a full check of the runner itself on every
         # platform, Windows included, and its [review] lines are printed
@@ -162,6 +201,7 @@ jobs:
           echo "found, stripped and quarantined; originals kept"
 
       - name: Upload
+        if: needs.changes.outputs.code != 'false'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: polinrider-beta-${{ matrix.name }}
@@ -174,7 +214,7 @@ jobs:
       # assume Unix paths and have never been run; that is its own piece of
       # work, and the step above is the Windows smoke test for now.
       - name: Unit tests and the conformance corpus, on macOS
-        if: runner.os == 'macOS'
+        if: needs.changes.outputs.code != 'false' && runner.os == 'macOS'
         run: |
           cargo test --locked
           ./conformance/run.sh --impl rust
