@@ -15,15 +15,47 @@ host yourself and the machines the code runs on.
 
 | | |
 |---|---|
-| System | Linux on x86_64 or arm64 |
-| C library | glibc 2.39 or later: Ubuntu 24.04, Debian 13, Fedora 40, RHEL 10 and later. `ldd --version` prints yours |
+| System | Linux on x86_64 or arm64, any distribution |
 | git | To read the history of each repository. Without it the report says the history was not read |
 
-Ubuntu 22.04, Debian 12, RHEL 9 and Amazon Linux 2023 have an older glibc and
-cannot start it. Check those from another machine, as described under
-[A server that cannot run it](#a-server-that-cannot-run-it).
+Older systems are covered too: Debian 11, RHEL 8 and Alpine included.
+Releases before 3.3.3 need glibc 2.39 or later.
 
 ## Install it
+
+```bash
+curl -fsSL https://polinriderscanner.com/install.sh | sh
+```
+
+It installs the latest release into `~/.local`, with no root. It checks the
+download against the release checksums, and against its signed provenance
+when `gh` is installed and signed in.
+
+To install for every user, into `/usr/local`:
+
+```bash
+curl -fsSL https://polinriderscanner.com/install.sh | sudo sh
+```
+
+To read the script before running it:
+
+```bash
+curl -fsSLO https://polinriderscanner.com/install.sh
+less install.sh
+sh install.sh
+```
+
+| Option | |
+|---|---|
+| `--version v3.3.3` | A release other than the latest |
+| `--bin-dir DIR` | Where the `polinrider` link goes |
+| `--dir DIR` | Where the release is unpacked |
+| `--require-provenance` | Stop unless `gh` verifies the provenance |
+
+Pass options after `sh -s --`:
+`curl -fsSL https://polinriderscanner.com/install.sh | sh -s -- --version v3.3.3`.
+
+### Or install the package yourself
 
 Each release carries a `.deb` and a `.tar.gz` for x86_64 and arm64, and a
 `SHA256SUMS` that covers them. The commands below are for x86_64; for arm64,
@@ -32,22 +64,22 @@ put `arm64` in the file name instead.
 On Debian and Ubuntu:
 
 ```bash
-r=https://github.com/meSingh/polinrider-scanner/releases/download/v3.3.2
-curl -fLO $r/polinrider-v3.3.2-linux-x86_64.deb
+r=https://github.com/meSingh/polinrider-scanner/releases/download/v3.3.3
+curl -fLO $r/polinrider-v3.3.3-linux-x86_64.deb
 curl -fLO $r/SHA256SUMS
 sha256sum -c SHA256SUMS --ignore-missing
-sudo apt install ./polinrider-v3.3.2-linux-x86_64.deb
+sudo apt install ./polinrider-v3.3.3-linux-x86_64.deb
 ```
 
 On any other distribution, unpack the archive:
 
 ```bash
-r=https://github.com/meSingh/polinrider-scanner/releases/download/v3.3.2
-curl -fLO $r/polinrider-v3.3.2-linux-x86_64.tar.gz
+r=https://github.com/meSingh/polinrider-scanner/releases/download/v3.3.3
+curl -fLO $r/polinrider-v3.3.3-linux-x86_64.tar.gz
 curl -fLO $r/SHA256SUMS
 sha256sum -c SHA256SUMS --ignore-missing
-sudo tar -xzf polinrider-v3.3.2-linux-x86_64.tar.gz -C /opt
-sudo ln -s /opt/polinrider-v3.3.2-linux-x86_64/polinrider /usr/local/bin/polinrider
+sudo tar -xzf polinrider-v3.3.3-linux-x86_64.tar.gz -C /opt
+sudo ln -s /opt/polinrider-v3.3.3-linux-x86_64/polinrider /usr/local/bin/polinrider
 ```
 
 Keep the `ioc/` folder beside the program. It is the indicator set, and the

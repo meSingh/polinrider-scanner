@@ -121,8 +121,10 @@ def week_of(day):
 
 
 def is_verification(name):
-    """Checksums and attestations: fetched to check a download, not to run it."""
-    return name == "SHA256SUMS" or name.endswith(".intoto.jsonl")
+    """Checksums, attestations and the installer: fetched on the way to a
+    download, not run as polinrider. The archive the installer fetches is
+    counted as the download."""
+    return name in ("SHA256SUMS", "install.sh") or name.endswith(".intoto.jsonl")
 
 
 def platform_of(tag, name):

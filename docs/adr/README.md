@@ -90,6 +90,7 @@ If you disagree with one, open an issue and quote its number.
 | [0074](./0074-total-reach-counts-downloads-and-clones-by-others.md) | Total reach counts release downloads and clones by others | Accepted; amended by [ADR-0075](./0075-reach-counts-unique-cloners.md) |
 | [0075](./0075-reach-counts-unique-cloners.md) | Total reach counts unique cloners, not clones | Accepted |
 | [0076](./0076-fuzz-the-parsers-in-their-own-crate.md) | Fuzz the parsers in their own crate, with ClusterFuzzLite | Proposed |
+| [0077](./0077-build-linux-static-against-musl-and-install-it-with-one-line.md) | Build Linux static against musl, and install it with one line | Proposed |
 
 ## Adding one
 

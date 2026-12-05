@@ -44,6 +44,12 @@ scoop install polinrider-scanner               # Windows
 
 The package managers put the program and its indicator set in place.
 
+On a server without Homebrew:
+
+```bash
+curl -fsSL https://polinriderscanner.com/install.sh | sh
+```
+
 <details>
 <summary><strong>Or download it and verify it yourself</strong></summary>
 
