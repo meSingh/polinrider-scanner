@@ -11,8 +11,8 @@
 // 3. Links to what we read and recommend carry ref=polinriderscanner.com,
 //    so the other site can count the visits even where the referrer is
 //    dropped. That is every outbound link except the hosts in NO_REF: our
-//    own repository and its releases, the badges, the author's site, the
-//    footer's analytics credit, profile links and package registries. Those
+//    own repository and its releases, the badges, the author's site and
+//    support page, the footer's analytics credit, profile links and package registries. Those
 //    are not editorial, and a parameter on a download or an API address
 //    helps nobody. One exception: a link to a pull request of our own
 //    repository (github.com/meSingh/polinrider-scanner/pull/N), such as an
@@ -38,6 +38,7 @@ export const NO_REF = [
   'github.io',
   'scorecard.dev', // the OpenSSF Scorecard badge and viewer
   'msingh.com', // the author
+  'buymeacoffee.com', // the author's support page, linked as Support
   'posthog.com', // the footer's analytics credit
   'linkedin.com', // profile links on About
   'twitter.com',

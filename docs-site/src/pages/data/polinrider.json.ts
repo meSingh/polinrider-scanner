@@ -1,7 +1,7 @@
 // A machine-readable index for agents and scripts: the latest release and
 // its downloads, checksums and attestation, how to install and verify, what
 // each verdict and exit code means, the indicator files and the key pages.
-// Static, built with the site. Described in llms.txt and on the About page.
+// Static, built with the site. Described in llms.txt.
 import type { APIRoute } from 'astro';
 import { facts } from '../../machine';
 

@@ -12,6 +12,7 @@ import Crumbs from '../../components/Crumbs.astro';
 import Icon from '../../components/Icon.astro';
 import Rail from '../../components/Rail.astro';
 import RailCheck from '../../components/RailCheck.astro';
+import RailSupport from '../../components/RailSupport.astro';
 import UpdatesTimeline from '../../components/UpdatesTimeline.astro';
 import { timeline } from '../../news';
 import { categories } from '../../categories.mjs';
@@ -80,6 +81,7 @@ const tabs = [
         <a class="feed" href={`${base}/updates/rss.xml`}><Icon name="rss" size={16} /> Subscribe with RSS</a>
       </div>
       <RailCheck />
+      <RailSupport />
     </Rail>
   </div>
 </Base>

@@ -7,7 +7,8 @@
   <a href="https://polinriderscanner.com/docs/">Docs</a> ·
   <a href="https://polinriderscanner.com/what-is-polinrider/">What is PolinRider?</a> ·
   <a href="https://polinriderscanner.com/github-action/">GitHub action</a> ·
-  <a href="https://github.com/meSingh/polinrider-scanner/releases/latest">Latest release</a>
+  <a href="https://github.com/meSingh/polinrider-scanner/releases/latest">Latest release</a> ·
+  <a href="https://buymeacoffee.com/msingh">Support the project</a>
 </p>
 
 <p align="center">
@@ -21,6 +22,7 @@
   <a href="LICENSE"><img alt="Licence: MIT" src="https://img.shields.io/badge/licence-MIT-blue"></a>
   <img alt="macOS, Linux, Windows" src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-lightgrey">
   <a href="https://slsa.dev/spec/v1.0/levels#build-l2"><img alt="SLSA Build Level 2" src="https://slsa.dev/images/gh-badge-level2.svg"></a>
+  <a href="https://buymeacoffee.com/msingh"><img alt="Buy me a coffee" src="https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?logo=buymeacoffee&amp;logoColor=black"></a>
 </p>
 
 > [!CAUTION]
@@ -141,6 +143,8 @@ Each one shows a dry run of exactly what would change on GitHub before it asks.
 and goes ahead only when you type the organisation's name. The
 [developer's guide](https://polinriderscanner.com/docs/guides/getting-rid-of-polinrider/)
 covers the whole cleanup.
+
+All clean? I keep this tool current on my own. If it saved you a bad day, [buy me a coffee](https://buymeacoffee.com/msingh).
 
 ## Where it cleans
 
@@ -437,6 +441,11 @@ Point your agent at **[AGENTS.md](AGENTS.md)**. It follows the
 [AGENTS.md](https://agents.md/) convention and tells an agent the fixed order of
 operations, which commands are read-only, which ones need your explicit
 confirmation, and how to read the output without drawing the wrong conclusion.
+
+## Support the project
+
+I build and maintain PolinRider Scanner on my own and keep its indicators current as the campaign changes.
+If it saved you a cleanup, [buying me a coffee](https://buymeacoffee.com/msingh) helps me keep at it.
 
 ## Contributing
 

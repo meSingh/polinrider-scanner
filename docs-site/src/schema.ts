@@ -23,7 +23,7 @@ export const person: Node = {
   '@id': ids.person,
   name: 'Mandeep Singh',
   url: `${SITE_URL}/about/`,
-  jobTitle: 'Fractional CTO and AI architect',
+  jobTitle: 'AI architect',
   sameAs: [
     'https://github.com/meSingh',
     'https://msingh.com',

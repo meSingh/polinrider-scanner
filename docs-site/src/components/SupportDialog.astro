@@ -1,0 +1,351 @@
+---
+// The Support dialog, once per page. Every link to Buy Me a Coffee on the
+// site is marked data-support (header, phone menu, footer, About, the "All
+// clean?" panel and the home page's step 6) and opens it in the page instead
+// of leaving. Without JavaScript, or
+// without <dialog>, those links simply go to Buy Me a Coffee.
+//
+// Our details on the left (who is asking and what it pays for), and on the
+// right Buy Me a Coffee's compact support form
+// (buymeacoffee.com/widget/page/msingh, the page their own widget frames):
+// amount, name, message and the Stripe checkout all happen here. Their main
+// page cannot be framed; this one can. The frame is created only when the
+// dialog first opens, so no request goes to them and no cookie is set before
+// someone clicks Support (the Privacy page says so). Their widget script is not used.
+// Their page does not take an amount from the URL, so there is no picker of
+// ours in front of it: it would only make people type the amount twice.
+import Icon from './Icon.astro';
+import BmcButton from './BmcButton.astro';
+import { Image } from 'astro:assets';
+// His portrait from msingh.com (people/mandeep-avatar.png), at 256px with
+// its metadata stripped, served from this site: swap the file to change it.
+import photo from '../assets/mandeep.jpg';
+
+const FRAME_URL = 'https://buymeacoffee.com/widget/page/msingh';
+---
+
+<dialog class="support-dialog no-print" aria-labelledby="support-dialog-title" data-frame={FRAME_URL}>
+  <div class="details">
+    <button type="button" class="close" aria-label="Close"><Icon name="close" size={18} /></button>
+    <p class="title" id="support-dialog-title">Support PolinRider Scanner</p>
+    <div class="author">
+      <Image class="photo" src={photo} alt="" width={192} height={192} />
+      <div>
+        <a class="name" href="https://msingh.com/">Mandeep Singh</a>
+        <p class="bio">
+          AI architect in Delhi. I wrote PolinRider Scanner after cleaning up a real PolinRider incident.
+        </p>
+      </div>
+    </div>
+    <p class="text">
+      PolinRider Scanner is free, and I keep it current on my own. If it saved you a bad day, a coffee helps me keep
+      at it.
+    </p>
+    <div class="points">
+      <p class="label">Your support keeps these going</p>
+      <ul>
+        <li>Weekly indicator reviews as the campaign changes</li>
+        <li>Verified releases for macOS, Windows and Linux</li>
+      </ul>
+    </div>
+    <div class="out">
+      <BmcButton size="lg" support={false} />
+    </div>
+  </div>
+  <div class="frame" aria-busy="true">
+    <p class="loading" role="status"><span class="spinner" aria-hidden="true"></span>Loading Buy Me a Coffee</p>
+  </div>
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('dialog.support-dialog');
+  if (dialog && typeof dialog.showModal === 'function') {
+    const box = dialog.querySelector<HTMLElement>('.frame')!;
+    let opener: HTMLElement | null = null;
+
+    // The frame, made the first time the dialog opens and kept after that, so
+    // closing and reopening does not lose what was typed.
+    const ensureFrame = () => {
+      if (box.querySelector('iframe')) return;
+      const frame = document.createElement('iframe');
+      frame.title = 'Buy Me a Coffee: support PolinRider Scanner';
+      frame.allow = 'payment *; publickey-credentials-get *';
+      frame.addEventListener('load', () => {
+        box.removeAttribute('aria-busy');
+        box.classList.add('ready');
+      });
+      frame.src = dialog.dataset.frame!;
+      box.append(frame);
+    };
+
+    document.addEventListener('click', (e) => {
+      const link = (e.target as HTMLElement).closest<HTMLElement>('a[data-support]');
+      if (!link || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      opener = link;
+      // The phone menu is a <details>; close it so it is not open behind.
+      link.closest('details')?.removeAttribute('open');
+      ensureFrame();
+      dialog.showModal();
+    });
+    dialog.querySelector('.close')!.addEventListener('click', () => dialog.close());
+    // A click on the backdrop lands on the dialog itself, outside its box.
+    dialog.addEventListener('click', (e) => {
+      if (e.target !== dialog) return;
+      const r = dialog.getBoundingClientRect();
+      const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+      if (!inside) dialog.close();
+    });
+    dialog.addEventListener('close', () => {
+      // Back to the button that opened it; in the phone menu that button is
+      // hidden again, so the menu's own button takes focus instead. The
+      // browser restores focus itself after this event, so wait a frame.
+      const target = opener?.checkVisibility() ? opener : document.querySelector<HTMLElement>('.menu summary');
+      opener = null;
+      requestAnimationFrame(() => target?.focus());
+    });
+  }
+</script>
+
+<style>
+  /* Two columns on a wide screen: our details on the left, their form on the
+   * right, filling the height. Only their page scrolls, inside the frame, so
+   * there is never a second scrollbar. On phones the columns stack and the
+   * dialog takes the whole screen. */
+  .support-dialog {
+    width: min(56rem, calc(100vw - 2rem));
+    height: min(33rem, 90vh);
+    max-width: none;
+    max-height: none;
+    margin: auto;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--pr-border-strong);
+    border-radius: var(--pr-radius);
+    background: var(--pr-bg);
+    color: var(--pr-text);
+    box-shadow: 0 24px 60px rgb(0 0 0 / 0.35);
+  }
+  .support-dialog[open] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 27rem);
+  }
+  .support-dialog::backdrop {
+    background: rgb(5 8 12 / 0.55);
+    backdrop-filter: blur(2px);
+  }
+  /* Nothing scrolls behind it. */
+  :global(html:has(dialog.support-dialog[open])) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+  .details {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    min-height: 0;
+    overflow: auto;
+    /* The heading's first line sits level with the close button. */
+    padding: 1rem 1.75rem 1.5rem;
+    border-right: 1px solid var(--pr-border);
+    background: var(--pr-tint);
+  }
+  :global(:root[data-theme='dark']) .details {
+    background: var(--pr-surface);
+  }
+  .title {
+    margin: 0 2.75rem 0 0;
+    color: var(--pr-heading);
+    font-size: 1.375rem;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+  .text {
+    margin: 0.75rem 0 0;
+    line-height: 1.55;
+  }
+  .points {
+    margin-top: 1.25rem;
+  }
+  .label {
+    margin: 0 0 0.6rem;
+    color: var(--pr-accent);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .points ul {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .points li {
+    position: relative;
+    padding-left: 1.1rem;
+    font-size: var(--text-sm);
+    line-height: 1.5;
+  }
+  .points li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.55em;
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 50%;
+    background: var(--pr-accent);
+  }
+  /* Who is asking, under the heading, with his photo. */
+  .author {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 1.25rem;
+  }
+  .photo {
+    flex: none;
+    width: 5.75rem;
+    height: 5.75rem;
+    border: 1px solid var(--pr-border-strong);
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  .name {
+    color: var(--pr-heading);
+    font-weight: 650;
+    text-decoration: none;
+  }
+  .name:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .bio {
+    margin: 0.2rem 0 0;
+    color: var(--pr-muted);
+    font-size: var(--text-sm);
+    line-height: 1.5;
+  }
+  .out {
+    padding-top: 1.25rem;
+  }
+  /* In our details panel, top right, clear of their form. */
+  .close {
+    position: absolute;
+    z-index: 1;
+    top: 0.75rem;
+    right: 0.75rem;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border: 1px solid var(--pr-border-strong);
+    border-radius: 999px;
+    background: var(--pr-bg);
+    color: var(--pr-heading);
+    cursor: pointer;
+  }
+  .close:hover,
+  .close:focus-visible {
+    border-color: var(--pr-heading);
+  }
+  /* Their page is white in both themes; it sits on white so the loading
+   * state and the page meet without a flash. */
+  .frame {
+    position: relative;
+    min-height: 0;
+    background: #fff;
+  }
+  .frame :global(iframe) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .frame.ready :global(iframe) {
+    opacity: 1;
+  }
+  .loading {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    margin: 0;
+    color: #675c50;
+    font-size: var(--text-sm);
+  }
+  .frame.ready .loading {
+    display: none;
+  }
+  .spinner {
+    width: 1rem;
+    height: 1rem;
+    border: 2px solid #e0d6c5;
+    border-top-color: #1d5a44;
+    border-radius: 50%;
+    animation: support-spin 0.8s linear infinite;
+  }
+  @keyframes support-spin {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .spinner {
+      animation: none;
+    }
+  }
+  /* Phones and narrow windows: the whole screen, details first and compact
+   * (the heading, the line and the button), then the form. */
+  @media (max-width: 48rem) {
+    .support-dialog {
+      width: 100vw;
+      height: 100dvh;
+      border: 0;
+      border-radius: 0;
+    }
+    .support-dialog[open] {
+      display: flex;
+      flex-direction: column;
+    }
+    .details {
+      flex: none;
+      justify-content: flex-start;
+      overflow: visible;
+      padding: 1.1rem 3.5rem 1rem 1.25rem;
+      border-right: 0;
+      border-bottom: 1px solid var(--pr-border);
+    }
+    .title {
+      font-size: 1.125rem;
+    }
+    .text {
+      margin-top: 0.4rem;
+      font-size: var(--text-sm);
+      line-height: 1.5;
+    }
+    .author,
+    .points {
+      display: none;
+    }
+    .out {
+      padding-top: 0.75rem;
+    }
+    .out :global(.bmc-button) {
+      font-size: 1.4rem;
+    }
+    .frame {
+      flex: 1 1 auto;
+    }
+  }
+</style>

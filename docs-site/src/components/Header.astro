@@ -1,16 +1,18 @@
 ---
 // The top bar on every page, the same everywhere: the mark and "PolinRider
 // Scanner" (never the bare name, which reads as the malware), What is
-// PolinRider, Docs, GitHub and the theme button. The docs pages add search.
+// PolinRider, Docs, GitHub, Support and the theme button. The docs pages add search.
 // On a phone the links move into a Menu panel; search, the theme button and
 // the menu stay in the bar. The menu is a <details>, so it works without
 // JavaScript.
 import BrandLogo from './BrandLogo.astro';
 import Icon from './Icon.astro';
 import GitHubMark from './GitHubMark.astro';
+import HeroIcon from './HeroIcon.astro';
 import Search from './Search.astro';
+import SupportDialog from './SupportDialog.astro';
 import ThemeToggle from './ThemeToggle.astro';
-import { REPO_URL, SHORT_TITLE, SITE_TITLE } from '../siteConfig.mjs';
+import { REPO_URL, SHORT_TITLE, SITE_TITLE, SUPPORT_URL } from '../siteConfig.mjs';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 // On pages with a sidebar the content sits in the wider .frame; the bar
@@ -24,7 +26,9 @@ const links = [
   { label: 'What is PolinRider?', href: `${base}/what-is-polinrider/`, match: '/what-is-polinrider/' },
   { label: 'Docs', href: `${base}/docs/`, match: '/docs/' },
 ];
-// The repository, the last item in the nav, with the GitHub mark.
+// The repository, with the GitHub mark, then Support: a small outlined
+// button with a coffee cup, the last item in the nav. It opens the Support
+// dialog (SupportDialog.astro); without JavaScript it is a plain link.
 const path = Astro.url.pathname;
 const search = path.startsWith(`${base}/docs/`);
 const bare = !search;
@@ -44,6 +48,7 @@ const current = (match: string) => (path.startsWith(`${base}${match}`) ? 'page' 
     <nav class="nav" aria-label="Main">
       {links.map((l) => <a href={l.href} aria-current={current(l.match)}>{l.label}</a>)}
       <a class="gh" href={REPO_URL}><GitHubMark size={16} />GitHub</a>
+      <a class="support" href={SUPPORT_URL} data-support aria-haspopup="dialog"><HeroIcon name="coffee" size={16} />Support</a>
     </nav>
 
     <div class="tools">
@@ -54,11 +59,13 @@ const current = (match: string) => (path.startsWith(`${base}${match}`) ? 'page' 
           <nav aria-label="Main">
             {links.map((l) => <a href={l.href} aria-current={current(l.match)}>{l.label}</a>)}
             <a href={REPO_URL} class="gh"><GitHubMark size={16} />GitHub</a>
+            <a href={SUPPORT_URL} class="gh" data-support aria-haspopup="dialog"><HeroIcon name="coffee" size={16} />Support</a>
           </nav>
         </div>
       </details>
     </div>
   </div>
+  <SupportDialog />
 </header>
 
 <style>
@@ -136,8 +143,21 @@ const current = (match: string) => (path.startsWith(`${base}${match}`) ? 'page' 
     text-decoration-thickness: 2px;
     text-underline-offset: 0.5em;
   }
-  .gh :global(svg) {
+  .gh :global(svg),
+  .support :global(svg) {
     flex: none;
+  }
+  /* Support: the GitHub link's type in a hairline pill, so it reads as the
+   * one button in the bar without shouting. */
+  .nav a.support {
+    padding: 0.45rem 0.8rem;
+    border: 1px solid var(--pr-border-strong);
+    border-radius: 999px;
+    transition: border-color 0.15s, background-color 0.15s;
+  }
+  .nav a.support:hover {
+    border-color: var(--pr-heading);
+    background: var(--pr-surface);
   }
   .tools {
     display: flex;

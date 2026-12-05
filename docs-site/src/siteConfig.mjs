@@ -27,6 +27,9 @@ export const SITE_DESCRIPTION =
   'and clean it up. Free and open source. Changes nothing until you say yes.';
 // The repository, renamed for 3.0. GitHub redirects the old name.
 export const REPO_URL = 'https://github.com/meSingh/polinrider-scanner';
+// Where the Support links go: the Buy Me a Coffee page that .github/FUNDING.yml
+// also names for the repository's Sponsor button.
+export const SUPPORT_URL = 'https://buymeacoffee.com/msingh';
 export const EDIT_URL = `${REPO_URL}/edit/main/docs-site/`;
 
 // PostHog web analytics, on PostHog's US cloud (ADR-0066, ADR-0067). Nothing is

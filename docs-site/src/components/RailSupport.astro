@@ -1,0 +1,62 @@
+---
+// The rail's quiet support card, under the contents list on docs and article
+// pages and under the Download card on update pages and the Updates list: one line and a small
+// Buy Me a Coffee button that opens the Support dialog (SupportDialog.astro;
+// without JavaScript it goes to Buy Me a Coffee). A
+// hairline above it and no fill, so it stays quieter than the contents list
+// and the Download card.
+import BmcButton from './BmcButton.astro';
+---
+
+<div class="rail-support">
+  <p class="line">PolinRider Scanner is free and kept current by one developer.</p>
+  <p class="bmc"><BmcButton size="sm" /></p>
+</div>
+
+<script>
+  // Every rail this card sits in is sticky with a height cap and its own
+  // scrollbar (Rail.astro, the layouts' .toc-stack), so the contents list
+  // follows the reader. On a short screen the bottom of the rail sat under
+  // the fold with no sign of more; while there is more below, the rail
+  // fades out at its foot, and the fade goes once it is scrolled to the end.
+  const rails = document.querySelectorAll<HTMLElement>('.rail, .toc-stack');
+  const mark = (rail: HTMLElement) =>
+    rail.toggleAttribute('data-more', rail.scrollTop + rail.clientHeight < rail.scrollHeight - 4);
+  let queued = false;
+  const markAll = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      rails.forEach(mark);
+    });
+  };
+  rails.forEach((rail) => rail.addEventListener('scroll', () => mark(rail), { passive: true }));
+  markAll();
+  addEventListener('resize', markAll);
+  addEventListener('load', markAll);
+</script>
+
+<style is:global>
+  .rail[data-more],
+  .toc-stack[data-more] {
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 3rem), transparent);
+  }
+</style>
+
+<style>
+  .rail-support {
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--pr-border);
+    font-size: var(--text-sm);
+  }
+  .line {
+    margin: 0;
+    color: var(--pr-muted);
+    line-height: 1.45;
+  }
+  /* Buy Me a Coffee's own colours, as everywhere else, at its smallest. */
+  .bmc {
+    margin: 0.75rem 0 0;
+  }
+</style>

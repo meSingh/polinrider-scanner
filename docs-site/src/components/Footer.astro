@@ -1,9 +1,11 @@
 ---
-// Below every page: the brand and what the project is, a column of links for
-// each section, the project's own links and a row of trust badges. What
-// the site counts, and how, is said on the About page.
+// Below every page: the brand, what the project is and a Buy me a coffee
+// button (it opens the Support dialog), a column of links for each section,
+// the project's own links, a row of trust badges and one muted line linking
+// the machine-readable files. What the site collects is on /privacy/.
 import Badges from './Badges.astro';
-import { REPO_URL, SITE_TITLE } from '../siteConfig.mjs';
+import BmcButton from './BmcButton.astro';
+import { REPO_URL, SITE_TITLE, SUPPORT_URL } from '../siteConfig.mjs';
 import { releases } from '../releases';
 import { timeline } from '../news';
 import { categories } from '../categories.mjs';
@@ -21,6 +23,7 @@ const columns = [
       ['Quick start', `${base}/docs/quick-start/`],
       ['Order matters', `${base}/docs/guides/order/`],
       ['Check a computer', `${base}/docs/guides/machine/`],
+      ['Check a server', `${base}/docs/guides/server/`],
       ['Check a GitHub account', `${base}/docs/guides/account/`],
       ['Check an organisation', `${base}/docs/guides/organization/`],
       ['GitHub action', `${base}/github-action/`],
@@ -56,9 +59,11 @@ const columns = [
     links: [
       ['About', `${base}/about/`],
       ['GitHub', REPO_URL],
+      ['Support the project', SUPPORT_URL],
       ['Report a vulnerability', `${base}/docs/project/security/`],
       ['Contributing', `${base}/docs/project/contributing/`],
       ['Disclaimer', `${base}/docs/project/disclaimer/`],
+      ['Privacy', `${base}/privacy/`],
       ['Third-party notices', `${base}/third-party-notices.txt`],
     ],
   },
@@ -83,13 +88,17 @@ const { frame = false } = Astro.props as { frame?: boolean };
         <p class="built">
           Built by <a href="https://msingh.com/">Mandeep Singh</a> after cleaning up a real PolinRider incident.
         </p>
+        <p class="built">If it saved you a bad day, buy me a coffee.</p>
+        <p class="bmc"><BmcButton size="sm" /></p>
       </div>
       <nav class="cols" aria-label="Footer">
         {columns.map((c) => (
           <div>
             <p class="col-title">{c.title}</p>
             <ul>
-              {c.links.map(([label, href]) => <li><a href={href}>{label}</a></li>)}
+              {c.links.map(([label, href]) =>
+                <li>{href === SUPPORT_URL ? <a href={href} data-support aria-haspopup="dialog">{label}</a> : <a href={href}>{label}</a>}</li>
+              )}
             </ul>
           </div>
         ))}
@@ -97,6 +106,10 @@ const { frame = false } = Astro.props as { frame?: boolean };
     </div>
     <div class="bottom">
       <Badges size="md" />
+      <p class="machines">
+        For machines: <a href={`${base}/llms.txt`}>llms.txt</a> · <a href={`${base}/llms-full.txt`}>llms-full.txt</a> ·{' '}
+        <a href={`${base}/data/polinrider.json`}>polinrider.json</a> · <a href={`${base}/updates/rss.xml`}>RSS</a>
+      </p>
     </div>
   </div>
 </footer>
@@ -145,6 +158,11 @@ const { frame = false } = Astro.props as { frame?: boolean };
     color: var(--pr-accent);
     font-weight: 600;
   }
+  /* Buy Me a Coffee's own colours, as on the home page's step 6, smaller.
+   * It opens the Support dialog. */
+  .bmc {
+    margin: 0.75rem 0 0;
+  }
   .cols {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -187,5 +205,16 @@ const { frame = false } = Astro.props as { frame?: boolean };
     margin-top: clamp(2.5rem, 5vw, 3rem);
     padding-top: 1.75rem;
     border-top: 1px solid var(--pr-border);
+  }
+  .machines {
+    margin: 0;
+    color: var(--pr-muted);
+    font-size: var(--text-xs);
+  }
+  .machines a {
+    color: inherit;
+  }
+  .machines a:hover {
+    color: var(--pr-heading);
   }
 </style>

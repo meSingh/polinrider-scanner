@@ -6,6 +6,7 @@ import Base from './Base.astro';
 import Crumbs from '../components/Crumbs.astro';
 import Toc from '../components/Toc.astro';
 import PageFoot from '../components/PageFoot.astro';
+import RailSupport from '../components/RailSupport.astro';
 import VersionSwitch from '../components/VersionSwitch.astro';
 import Icon from '../components/Icon.astro';
 import type { MarkdownHeading } from 'astro';
@@ -117,7 +118,10 @@ const schema = version.latest
     </article>
 
     <aside class="toc-col no-print" aria-label="On this page">
-      <Toc headings={headings} />
+      <div class="toc-stack">
+        <Toc headings={headings} />
+        <RailSupport />
+      </div>
     </aside>
   </div>
 </Base>
@@ -166,6 +170,23 @@ const schema = version.latest
   }
   .toc-col {
     display: none;
+  }
+  /* The contents list and the support card share one sticky column; on a
+   * short screen the column scrolls, so the card never covers the list. */
+  .toc-stack {
+    position: sticky;
+    top: calc(var(--nav-height) + 2rem);
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    max-height: calc(100vh - var(--nav-height) - 4rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .toc-stack :global(.toc) {
+    position: static;
+    max-height: none;
+    overflow: visible;
   }
   .sidebar {
     font-size: var(--text-sm);

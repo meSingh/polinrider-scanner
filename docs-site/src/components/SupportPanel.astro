@@ -1,0 +1,125 @@
+---
+// A quiet ask at the end of a page where the reader has just finished a
+// cleanup: Quick start and Order matters. Who is asking (his photo and name)
+// on the left, the ask and a Buy Me a Coffee button on the right; stacked on
+// phones. The link goes to the Buy Me a Coffee page that .github/FUNDING.yml
+// also names; with JavaScript it opens the Support dialog
+// (SupportDialog.astro) instead.
+import { Image } from 'astro:assets';
+import BmcButton from './BmcButton.astro';
+import photo from '../assets/mandeep.jpg';
+---
+
+<aside class="support-panel not-prose" aria-labelledby="support-panel-title">
+  <div class="who">
+    <Image class="photo" src={photo} alt="" width={112} height={112} />
+    <p class="name"><a href="https://msingh.com/">Mandeep Singh</a><span>Maintainer</span></p>
+  </div>
+  <div class="ask">
+    <p class="title" id="support-panel-title">All clean?</p>
+    <p class="text">
+      PolinRider Scanner is free, and I keep it current on my own. If it saved you a bad day, you can buy me a coffee.
+    </p>
+    <p class="bmc"><BmcButton /></p>
+  </div>
+</aside>
+
+<style>
+  .support-panel {
+    display: grid;
+    grid-template-columns: 9rem minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: center;
+    margin-block: 3rem 0;
+    padding: 1.5rem 1.75rem;
+    border: 1px solid var(--pr-border);
+    border-radius: var(--pr-radius);
+    background: linear-gradient(135deg, var(--pr-tint), var(--pr-calm));
+  }
+  /* In dark mode the page's tint is nearly the ground itself; the panel takes
+   * the raised surface instead so it still reads as a panel. */
+  :global(:root[data-theme='dark']) .support-panel {
+    border-color: var(--pr-border-strong);
+    background: var(--pr-surface);
+  }
+  .who {
+    display: grid;
+    justify-items: center;
+    gap: 0.6rem;
+    text-align: center;
+  }
+  .photo {
+    width: 3.5rem;
+    height: 3.5rem;
+    border: 1px solid var(--pr-border-strong);
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  .name {
+    display: grid;
+    gap: 0.15rem;
+    margin: 0;
+    color: var(--pr-heading);
+    font-size: 0.875rem;
+    font-weight: 650;
+    line-height: 1.3;
+  }
+  .name a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .name a:hover {
+    text-decoration: underline;
+  }
+  .name span {
+    color: var(--pr-accent);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .ask {
+    padding-left: 1.5rem;
+    border-left: 1px solid var(--pr-border);
+  }
+  .title {
+    margin: 0;
+    color: var(--pr-heading);
+    font-size: 1.125rem;
+    font-weight: 650;
+  }
+  .text {
+    max-width: 36rem;
+    margin: 0.4rem 0 1rem;
+    color: var(--pr-text);
+    line-height: 1.55;
+  }
+  /* The button itself is BmcButton.astro. */
+  .bmc {
+    margin: 0;
+  }
+  /* Beats the docs' prose link colour and underline. */
+  /* Phones: stacked, the photo and name in a row above the ask. */
+  @media (max-width: 36rem) {
+    .support-panel {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1rem;
+      padding: 1.25rem;
+    }
+    .who {
+      grid-auto-flow: column;
+      justify-content: start;
+      justify-items: start;
+      align-items: center;
+      gap: 0.75rem;
+      text-align: left;
+    }
+    .ask {
+      padding-left: 0;
+      padding-top: 1rem;
+      border-left: 0;
+      border-top: 1px solid var(--pr-border);
+    }
+  }
+</style>

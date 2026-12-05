@@ -29,6 +29,14 @@
   font-style: italic;
   font-display: swap;
 }
+/* Cookie, the script face of the Buy me a coffee button (BmcButton.astro). */
+@font-face {
+  font-family: 'Cookie';
+  src: url('../assets/fonts/cookie/cookie-latin.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
 
 /* Type and layout, the same in both themes. */
 :root {

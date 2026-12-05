@@ -1,0 +1,85 @@
+---
+// What the program, the action and this website collect, who processes it
+// and how to ask for it to be deleted. The scanner facts are from its source:
+// no dependencies and no HTTP client; the only network use is gh and git
+// talking to GitHub with the user's own gh sign-in (src/remote.rs).
+import Base from '../layouts/Base.astro';
+import Crumbs from '../components/Crumbs.astro';
+import PageFoot from '../components/PageFoot.astro';
+import { abs, breadcrumbs } from '../schema';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const url = abs(Astro.url.pathname);
+const schema = [breadcrumbs([], 'Privacy', url)];
+---
+
+<Base
+  title="Privacy"
+  titleTag="Privacy at PolinRider Scanner"
+  description="What PolinRider Scanner and its website collect and who processes it."
+  type="website"
+  schema={schema}
+>
+  <div class="wrap page prose-page">
+    <Crumbs items={[]} />
+    <h1>Privacy</h1>
+    <p class="lead">
+      This page covers polinriderscanner.com and the PolinRider Scanner program. Warranty and liability are covered
+      in the <a href={`${base}/docs/project/disclaimer/`}>Disclaimer</a>.
+    </p>
+
+    <div class="prose">
+      <h2 id="scanner">The scanner</h2>
+      <p>
+        The program runs on your computer and sends nothing to me. It has no telemetry and no update check. When you
+        check a GitHub account or organisation, it talks to GitHub through your own <code>gh</code> sign-in.
+      </p>
+
+      <h2 id="action">The GitHub action</h2>
+      <p>The action runs in your own workflows and sends nothing to me.</p>
+
+      <h2 id="website">This website</h2>
+      <p>The site sets no cookies. Your browser keeps only your theme and the install tab you picked.</p>
+      {/* The live site runs PostHog (ANALYTICS_ON in siteConfig.mjs). If
+        analytics is ever switched off, this sentence must change with it. */}
+      <p>The site uses <a href="https://posthog.com/privacy">PostHog</a> for anonymous analytics that help me improve it.</p>
+      <p>
+        The site is hosted on GitHub Pages behind Cloudflare. Both process your IP address to deliver pages and
+        protect the site, under their own privacy policies
+        (<a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a>,{' '}
+        <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a>).
+      </p>
+
+      <h2 id="support">Supporting the project</h2>
+      <p>
+        The Support button opens Buy Me a Coffee's checkout inside the page, and loads it only when you click.
+        Buy Me a Coffee, Stripe and Google (Buy Me a Coffee's analytics) then set their own cookies and handle your
+        payment under their own privacy policies (<a href="https://buymeacoffee.com/privacy-policy">Buy Me a Coffee</a>,{' '}
+        <a href="https://stripe.com/privacy">Stripe</a>,{' '}
+        <a href="https://policies.google.com/privacy">Google</a>).
+      </p>
+    </div>
+    <PageFoot file="src/pages/privacy.astro" />
+  </div>
+</Base>
+
+<style>
+  /* As on About: the top bar's width, the reading column's measure. */
+  .page {
+    padding-block: 2.5rem 4rem;
+  }
+  .page > :global(*) {
+    max-width: 48rem;
+  }
+  h1 {
+    margin: 0.75rem 0 0;
+    font-size: var(--text-h1);
+    letter-spacing: -0.025em;
+  }
+  .lead {
+    margin: 1rem 0 2rem;
+    color: var(--pr-text);
+    font-size: 1.125rem;
+    line-height: 1.6;
+  }
+</style>

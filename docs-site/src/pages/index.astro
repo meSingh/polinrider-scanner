@@ -4,7 +4,8 @@
 // what this is and the three places it cleans, with the
 // signs of PolinRider beside it, each linking the page that explains it. The
 // cleanup follows straight after as five steps in the fixed order
-// (docs/guides/order), starting with the install, beside a whole
+// (docs/guides/order), starting with the install, and a sixth that asks for
+// support once it is done (it opens the Support dialog), beside a whole
 // real run (the guided flow's whole-computer check on a test home folder).
 // Under it, on a calmer ground, is the scanner itself: what it checks, what
 // its answers mean, why there is no risk in running it, why it can be
@@ -23,6 +24,7 @@ import { longDate } from '../releaseDate';
 import { software, sourceCode } from '../schema';
 import { answer } from '../threat-data';
 import { REPO_URL } from '../siteConfig.mjs';
+import BmcButton from '../components/BmcButton.astro';
 import { existsSync, readFileSync } from 'node:fs';
 import { checks as trustChecks, usage } from '../badges';
 
@@ -275,6 +277,16 @@ const attest = `gh attestation verify \\
               <Icon name="review" size={18} />
               <span>Do this last. A computer that is still infected puts the malware back within minutes.</span>
             </p>
+          </div>
+        </li>
+        <li>
+          <span class="n" aria-hidden="true">6</span>
+          <div class="step">
+            <h3>Support the project</h3>
+            <p>
+              All clean? I keep PolinRider Scanner current on my own. If it saved you a bad day, you can buy me a coffee.
+            </p>
+            <p class="support-btn"><BmcButton size="lg" /></p>
           </div>
         </li>
       </ol>
@@ -989,6 +1001,10 @@ Type details to see every finding first.
   .order-note :global(svg) {
     flex: none;
     margin-top: 0.15rem;
+  }
+  /* Step 6's Buy me a coffee button (BmcButton.astro). */
+  .support-btn {
+    margin: 1rem 0 0;
   }
   /* On the cleanup's light ground the code blocks become cream wells, with
    * a firmer edge, and the chosen tab a light pill on the darker track. */

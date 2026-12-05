@@ -15,6 +15,7 @@ import Crumbs from '../components/Crumbs.astro';
 import Toc from '../components/Toc.astro';
 import Rail from '../components/Rail.astro';
 import RailCheck from '../components/RailCheck.astro';
+import RailSupport from '../components/RailSupport.astro';
 import RailRelated, { type RailItem } from '../components/RailRelated.astro';
 import type { MarkdownHeading } from 'astro';
 import { abs, article, breadcrumbs } from '../schema';
@@ -106,6 +107,7 @@ const shown = headings.filter((h) => body.includes(`id="${h.slug}"`));
   <Rail on="article">
     <Toc headings={shown} />
     <RailCheck />
+    <RailSupport />
     <RailRelated items={more} />
   </Rail>
   </div>

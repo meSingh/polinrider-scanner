@@ -618,9 +618,10 @@ PostHog project key (`phc_...`) fails the build. It runs cookieless, so the
 project's **Settings, Web analytics, Cookieless tracking** must be on, or
 PostHog discards every event from the site and says so only as an ingestion
 warning. Do not turn on autocapture, session recording, surveys or person
-profiles: the footer and the About page say they are off. Anything new the
-site should count is a named event in `analytics.ts`, and a change to what
-is collected changes that wording too.
+profiles: the Privacy page (`docs-site/src/pages/privacy.astro`) promises
+anonymous analytics and nothing more. Anything new the site should count is
+a named event in `analytics.ts`, and a change to what is collected changes
+that wording too.
 
 **GitHub's numbers.** The Traffic log's last step runs
 `.github/scripts/posthog.py`, which reads the branch and sends one event per

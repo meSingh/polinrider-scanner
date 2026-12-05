@@ -1,11 +1,14 @@
 ---
 // Who makes this and how the project works, for a reader deciding whether
-// to trust it. The facts about the maintainer are from his public GitHub
-// profile (github.com/meSingh); the rest is what the site already says.
+// to trust it. The facts about the maintainer are as he gave them; the rest
+// is what the site already says.
 import Base from '../layouts/Base.astro';
 import Crumbs from '../components/Crumbs.astro';
 import PageFoot from '../components/PageFoot.astro';
-import { ANALYTICS_ON, REPO_URL, SITE_TITLE } from '../siteConfig.mjs';
+import BmcButton from '../components/BmcButton.astro';
+import { Image } from 'astro:assets';
+import photo from '../assets/mandeep.jpg';
+import { REPO_URL, SITE_TITLE } from '../siteConfig.mjs';
 import { abs, breadcrumbs, ids } from '../schema';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -35,21 +38,33 @@ const schema = [
     <h1>About {SITE_TITLE}</h1>
     <p class="lead">
       {SITE_TITLE} is a free, open source program that checks a computer, a GitHub account or an organization for
-      the PolinRider malware and cleans up what it finds. It is built and maintained by Mandeep Singh, who wrote it
-      after cleaning up a real PolinRider incident.
+      the PolinRider malware and cleans up what it finds. I built it after cleaning up a real PolinRider incident, and
+      I maintain it on my own.
     </p>
 
     <div class="prose">
       <h2 id="who-builds-it">Who builds it</h2>
+      <div class="who">
+        <Image class="photo" src={photo} alt="" width={192} height={192} />
+        <div>
+          <p>
+            I'm <a href="https://msingh.com/">Mandeep Singh</a>, an AI architect based in Delhi, India, with more than 16 years of experience building
+            software. This is my independent open source project, not a commercial product
+            (<a href={`${base}/docs/project/disclaimer/`}>Disclaimer</a>).
+          </p>
+          <ul class="profiles">
+            {profiles.map(([name, href]) => <li><a href={href} {...ext}>{name}</a></li>)}
+          </ul>
+        </div>
+      </div>
+
+      <h2 id="support">Support the project</h2>
       <p>
-        Mandeep Singh, based in Delhi, India. His <a href="https://github.com/meSingh" {...ext}>GitHub profile</a>
-        describes him as a fractional CTO and AI architect with more than 16 years of experience. This is an
-        independent open source project by one person, not a commercial product
-        (<a href={`${base}/docs/project/disclaimer/`}>Disclaimer</a>).
+        PolinRider Scanner is free, and I keep it current on my own. If it helped you, a coffee helps me keep at it.
       </p>
-      <ul class="profiles">
-        {profiles.map(([name, href]) => <li><a href={href} {...ext}>{name}</a></li>)}
-      </ul>
+      <p>
+        <BmcButton />
+      </p>
 
       <h2 id="how-it-is-checked">How the project is checked</h2>
       <ul>
@@ -66,31 +81,10 @@ const schema = [
           sources every week (<a href={`${base}/indicator-reviews/`}>indicator reviews</a>).
         </li>
         <li>
-          The program changes nothing until you type <code>yes</code>
+          The program changes nothing until you type <code>yes</code>{' '}
           (<a href={`${base}/docs/quick-start/`}>Quick start</a>).
         </li>
       </ul>
-
-      <h2 id="this-site">This site</h2>
-      <p>
-        {ANALYTICS_ON
-          ? 'No cookies, nothing stored on your device and no profile of you. PostHog counts ' +
-            'page visits, how long a page stays open and clicks on the download and GitHub links. It uses your IP ' +
-            'address and browser only to tell visitors apart within a day, and does not keep them. A browser that ' +
-            'sends Do Not Track is not counted.'
-          : 'No cookies and no trackers.'}{' '}
-        Every page shows when it last changed, and links to its source on GitHub so a correction can be proposed.
-      </p>
-
-      <h2 id="using-this-content">Using this content</h2>
-      <p>
-        Everything here is public. People, search engines, AI assistants and agents may read, quote and cite it;
-        please link to the page you quote. For language models there is a summary at
-        <a href={`${base}/llms.txt`}>llms.txt</a> and the full text at <a href={`${base}/llms-full.txt`}>llms-full.txt</a>.
-        For scripts and agents, <a href={`${base}/data/polinrider.json`}>polinrider.json</a> gives the latest release,
-        its downloads and checksums, what each verdict and exit code means and the indicator files, built with the site.
-        The <a href={`${base}/updates/rss.xml`}>Updates feed</a> carries every update and review in full.
-      </p>
 
       <h2 id="contact">Contact</h2>
       <p>
@@ -122,6 +116,29 @@ const schema = [
     color: var(--pr-text);
     font-size: 1.125rem;
     line-height: 1.6;
+  }
+  /* The photo beside the text on a wide screen, above it on a phone. */
+  .who {
+    display: grid;
+    grid-template-columns: 6rem minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+  }
+  .who p {
+    margin-top: 0;
+  }
+  .photo {
+    width: 6rem;
+    height: 6rem;
+    border: 1px solid var(--pr-border-strong);
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  @media (max-width: 36rem) {
+    .who {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1rem;
+    }
   }
   .profiles {
     display: flex;
