@@ -47,6 +47,7 @@ export const groups: { label: string; items: [string, string][] }[] = [
       ['guides/order', 'Order matters'],
       ['guides/getting-rid-of-polinrider', 'The full checklist'],
       ['guides/machine', 'A machine'],
+      ['guides/server', 'A Linux server'],
       ['guides/account', 'A personal GitHub account'],
       ['guides/organization', 'An organization'],
     ],

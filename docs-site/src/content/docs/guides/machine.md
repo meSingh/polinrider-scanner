@@ -6,6 +6,8 @@ description: "Check macOS, Linux or Windows for PolinRider with one read-only pr
 > The machine check is the `polinrider` binary. macOS, Linux and Windows are
 > checked by the same code.
 
+On a server, see [Check a Linux server](/docs/guides/server/).
+
 **Read-only unless you say otherwise.** Check every machine that has touched
 the affected repositories, before you touch GitHub at all.
 

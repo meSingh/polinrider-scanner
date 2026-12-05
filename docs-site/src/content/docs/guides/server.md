@@ -1,0 +1,136 @@
+---
+title: Check a Linux server for PolinRider
+description: "Check a Linux server for PolinRider over SSH: install it without a desktop, run one read-only command and read the result from a script."
+---
+
+A server is checked by the same `polinrider` binary as a laptop. It needs no
+desktop. `polinrider check` asks no questions, except to offer to continue a
+check that stopped, and in a script it never asks.
+
+**Read-only unless you say otherwise.** Check every server that has pulled,
+built or deployed code from an affected repository: build servers, runners you
+host yourself and the machines the code runs on.
+
+## What it needs
+
+| | |
+|---|---|
+| System | Linux on x86_64 or arm64 |
+| C library | glibc 2.39 or later: Ubuntu 24.04, Debian 13, Fedora 40, RHEL 10 and later. `ldd --version` prints yours |
+| git | To read the history of each repository. Without it the report says the history was not read |
+
+Ubuntu 22.04, Debian 12, RHEL 9 and Amazon Linux 2023 have an older glibc and
+cannot start it. Check those from another machine, as described under
+[A server that cannot run it](#a-server-that-cannot-run-it).
+
+## Install it
+
+Each release carries a `.deb` and a `.tar.gz` for x86_64 and arm64, and a
+`SHA256SUMS` that covers them. The commands below are for x86_64; for arm64,
+put `arm64` in the file name instead.
+
+On Debian and Ubuntu:
+
+```bash
+r=https://github.com/meSingh/polinrider-scanner/releases/download/v3.3.2
+curl -fLO $r/polinrider-v3.3.2-linux-x86_64.deb
+curl -fLO $r/SHA256SUMS
+sha256sum -c SHA256SUMS --ignore-missing
+sudo apt install ./polinrider-v3.3.2-linux-x86_64.deb
+```
+
+On any other distribution, unpack the archive:
+
+```bash
+r=https://github.com/meSingh/polinrider-scanner/releases/download/v3.3.2
+curl -fLO $r/polinrider-v3.3.2-linux-x86_64.tar.gz
+curl -fLO $r/SHA256SUMS
+sha256sum -c SHA256SUMS --ignore-missing
+sudo tar -xzf polinrider-v3.3.2-linux-x86_64.tar.gz -C /opt
+sudo ln -s /opt/polinrider-v3.3.2-linux-x86_64/polinrider /usr/local/bin/polinrider
+```
+
+Keep the `ioc/` folder beside the program. It is the indicator set, and the
+program refuses to scan without it. A link on the `PATH`, as above, is
+followed back to it. If `gh` is on the server, check the attestation as well:
+[Verify polinrider before you run it](/docs/reference/verifying/).
+
+## Run it
+
+```bash
+polinrider check /srv/app
+```
+
+A check of this server and of that folder. It moves nothing. Name every folder
+that holds code: `polinrider check /srv /var/www /opt/app`.
+
+The home folder, the user crontab and the user's systemd units are those of
+the user running the check. Run it as each user that builds or deploys code:
+
+```bash
+sudo -u deploy -H polinrider check /srv/app
+```
+
+`--home` names a home folder instead, for a check run as one user of another
+user's files. The report and any quarantine folder then go into that home
+folder too, so pass `--report` to put the report somewhere else.
+
+## What it reads on a server
+
+The same as on any Linux machine, in short:
+
+- systemd units, the user's and the system's, autostart entries, the user
+  crontab and system cron
+- shell startup files and every key in `~/.ssh/authorized_keys`
+- running programs and open connections
+- the git history of each repository it finds
+- npm's own program files and Python startup files
+
+[Check a computer](/docs/guides/machine/) has the detail.
+
+## In a script
+
+The exit code is the answer:
+
+| Code | Meaning |
+|---|---|
+| `0` | Clean against the current indicator set |
+| `1` | Review items only; nothing confirmed |
+| `2` | A confirmed indicator |
+| `3` | The check could not run. It says nothing about whether you are infected |
+
+```bash
+polinrider check --report /var/tmp/polinrider-report.txt /srv/app
+case $? in
+  0) echo "clean" ;;
+  1) echo "needs a look: /var/tmp/polinrider-report.txt" ;;
+  2) echo "PolinRider found: /var/tmp/polinrider-report.txt" ;;
+  *) echo "the check could not run" ;;
+esac
+```
+
+The report is written as the check goes. Until it finishes, its first line
+says it is still in progress. [Exit codes](/docs/reference/exit-codes/) has
+what to do after each.
+
+## If it finds something
+
+Clean the computers before GitHub: a machine that still holds a valid token
+puts the payload back within minutes. [Order matters](/docs/guides/order/)
+says why, and [the full checklist](/docs/guides/getting-rid-of-polinrider/)
+goes step by step. On a server, change every secret it held as well: deploy
+keys, tokens and cloud keys.
+
+## A server that cannot run it
+
+Check its disk from a machine that can. Mount the disk or a copy of it, then:
+
+```bash
+polinrider check --fs-only --home /mnt/server/home/deploy /mnt/server
+```
+
+That reads the files on the disk, the home folder named and the git history.
+It cannot see what was running on the server, and it does not read the
+server's crontab or systemd units as such, so check its processes, crontab and
+units by hand. Pass `--report` here too: without it the report goes into the
+home folder named.
