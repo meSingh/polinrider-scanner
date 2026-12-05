@@ -1,0 +1,1 @@
+{"name": "b", "dependencies": {"server-hemera-mongo": "^0.0.14", "@adminide-stack/forms-core": "^5.1.0"}}

@@ -49,6 +49,15 @@ RUN set -eux; \
     rm -rf /tmp/gh.tgz "/tmp/gh_${GH_VERSION}_linux_${gharch}"; \
     gh --version
 
+# A nightly toolchain and cargo-fuzz, for the fuzz targets in fuzz/ only
+# (ADR-0076). The scanner itself builds with the pinned stable toolchain; the
+# nightly is pinned by date so a fuzz run here matches the one in CI. g++
+# because libfuzzer-sys compiles libFuzzer, which is C++.
+RUN apt-get update && apt-get install -y --no-install-recommends g++ \
+ && rm -rf /var/lib/apt/lists/*
+RUN rustup toolchain install nightly-2026-12-03 --profile minimal --component rust-src \
+ && cargo +nightly-2026-12-03 install cargo-fuzz --version 0.13.2 --locked
+
 # Never root. A test that escapes its temp directory should hit a permission
 # error, not a writable filesystem.
 ARG UID=1000

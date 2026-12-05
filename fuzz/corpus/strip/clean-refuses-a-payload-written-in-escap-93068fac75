@@ -1,0 +1,2 @@
+export default { plugins: {} }
+{{PAD}}global.i='{{STRONG_U}}';

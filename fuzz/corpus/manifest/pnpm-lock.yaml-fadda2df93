@@ -1,0 +1,12 @@
+lockfileVersion: '6.0'
+
+dependencies:
+  '@cdmbase/wiki-browser':
+    specifier: ^12.0.0
+    version: 12.0.18-alpha.53
+
+packages:
+
+  /@cdmbase/wiki-browser@12.0.18-alpha.53:
+    resolution: {integrity: sha512-x}
+    dev: false

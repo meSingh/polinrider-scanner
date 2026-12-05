@@ -1,0 +1,50 @@
+# The fuzz targets, in cargo-fuzz's layout. Their own workspace, so the
+# scanner itself keeps zero dependencies: libfuzzer-sys is a dependency of
+# this crate only, and nothing here is built or shipped with the binary.
+# Build and run them in ./polinrider-sandbox or in CI, never on a workstation.
+# See CONTRIBUTING.md, "Fuzzing", and ADR-0076.
+[package]
+name = "polinrider-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2021"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+
+[dependencies.polinrider]
+path = ".."
+
+# Its own workspace, not a member of the scanner's.
+[workspace]
+
+[[bin]]
+name = "judge"
+path = "fuzz_targets/judge.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "strip"
+path = "fuzz_targets/strip.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "manifest"
+path = "fuzz_targets/manifest.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "unescape"
+path = "fuzz_targets/unescape.rs"
+test = false
+doc = false
+bench = false

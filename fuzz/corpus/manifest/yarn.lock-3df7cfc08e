@@ -1,0 +1,10 @@
+# yarn lockfile v1
+
+
+react@^18.0.0:
+  version "18.2.0"
+  dependencies:
+    {{BADPKG}} "^1.0.0"
+
+{{BADPKG}}@^1.0.0:
+  version "1.0.0"

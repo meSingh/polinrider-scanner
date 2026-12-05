@@ -1,0 +1,44 @@
+# Weekly fuzzing, with ClusterFuzzLite (ADR-0076).
+#
+# The pull request runs (cflite-pr.yml) are five minutes long and only start
+# when the code changes. This one fuzzes main for an hour each week, shared
+# between the targets, so the corpus keeps growing between changes and a
+# crash that needs a long run still turns up.
+name: Fuzzing, weekly
+
+on:
+  schedule:
+    - cron: '41 3 * * 6'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fuzz:
+    name: Fuzz every target
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    # actions: read lets the run fetch the corpus that earlier runs saved
+    # as workflow artifacts.
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Build the fuzz targets
+        id: build
+        uses: google/clusterfuzzlite/actions/build_fuzzers@884713a6c30a92e5e8544c39945cd7cb630abcd1 # v1
+        with:
+          language: rust
+          sanitizer: address
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Run the fuzz targets
+        id: run
+        uses: google/clusterfuzzlite/actions/run_fuzzers@884713a6c30a92e5e8544c39945cd7cb630abcd1 # v1
+        with:
+          language: rust
+          sanitizer: address
+          mode: batch
+          fuzz-seconds: 3600
+          github-token: ${{ secrets.GITHUB_TOKEN }}

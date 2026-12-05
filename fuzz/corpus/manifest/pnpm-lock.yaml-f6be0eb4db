@@ -1,0 +1,6 @@
+lockfileVersion: '9.0'
+
+packages:
+
+  '{{BADPKG}}-utils@2.0.0':
+    resolution: {integrity: sha512-x}

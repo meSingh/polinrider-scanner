@@ -172,6 +172,31 @@ gh run download --repo meSingh/polinrider-scanner --name polinrider-beta-linux-x
 What that leaves untested is a real developer's Mac or Windows PC, with years
 of login items and editor extensions.
 
+## Fuzzing
+
+`fuzz/` holds four fuzz targets: `judge`, `strip`, `manifest` and `unescape`.
+Each feeds crafted input to the code that reads files an attacker wrote, and
+each must answer or refuse, never panic. ClusterFuzzLite runs them on pull
+requests that change `src/`, `fuzz/` or `ioc/`, and for an hour every week
+(ADR-0076).
+
+To run one yourself, in the sandbox and never on your own machine. The first
+line fetches the fuzz crate's dependencies, which needs the network once. The
+repository is read-only in the sandbox, so the targets build into the build
+volume and run from there rather than through `cargo fuzz run`:
+
+```bash
+./polinrider-sandbox --net cargo +nightly-2026-12-03 fetch --manifest-path fuzz/Cargo.toml --locked
+./polinrider-sandbox bash -c 'cd fuzz && cargo +nightly-2026-12-03 fuzz build -O --target-dir "$CARGO_TARGET_DIR/fuzz"'
+./polinrider-sandbox bash -c 'fuzz/seeds.sh ~/build/seeds && mkdir -p ~/build/corpus/judge && "$CARGO_TARGET_DIR"/fuzz/*/release/judge ~/build/corpus/judge ~/build/seeds/judge -max_total_time=180 -artifact_prefix=$HOME/build/'
+```
+
+`fuzz/seeds.sh` fills the seeds' placeholders from `ioc/`, the way the
+conformance runner fills the fixtures, so no payload is ever committed.
+
+A crash is a bug like any other: a fix, and a conformance case with a `why`
+that pins the input that caused it.
+
 ## Adding an indicator
 
 See [`ioc/README.md`](ioc/README.md). Link a public source. Do not commit live

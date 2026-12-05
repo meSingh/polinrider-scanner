@@ -1,0 +1,1 @@
+{"name": "legit", "scripts": {"fonts": "node scripts/copy.js fa-solid-300.ttf", "icons": "node ./fonts/fa-solid.js"}}

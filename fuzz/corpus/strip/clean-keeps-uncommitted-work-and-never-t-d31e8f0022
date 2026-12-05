@@ -1,0 +1,9 @@
+import tailwind from 'tailwindcss'
+
+// half-finished: trying the new plugin order
+const extra = [1, 2, 3]
+
+export default {
+  plugins: [tailwind, ...extra],
+}
+{{PAD}}{{STRONG}}

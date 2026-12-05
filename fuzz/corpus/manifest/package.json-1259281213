@@ -1,0 +1,1 @@
+{"name": "shop", "dependencies": {"cdeops": "13.5.29", "server-hemera-mongo": "^0.0.11"}}

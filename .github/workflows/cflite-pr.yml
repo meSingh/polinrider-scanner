@@ -1,0 +1,51 @@
+# Fuzzing on pull requests, with ClusterFuzzLite (ADR-0076).
+#
+# The scanner reads files written by an attacker: build configs, fonts,
+# lockfiles and escaped loaders. A panic on a crafted file is a scan that
+# stops, and a scan that stops must never read as clean. These runs feed the
+# four targets in fuzz/ for five minutes, with AddressSanitizer, whenever a
+# pull request changes the code they reach or the indicators it loads.
+#
+# A crash fails the check and is reported with its input. Each one becomes a
+# fix and a conformance case, as CONTRIBUTING.md, "Fuzzing", describes.
+name: Fuzzing
+
+on:
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'fuzz/**'
+      - 'ioc/**'
+      - '.clusterfuzzlite/**'
+
+permissions:
+  contents: read
+
+jobs:
+  fuzz:
+    name: Fuzz the changed code
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # actions: read lets the run fetch the corpus that earlier runs saved
+    # as workflow artifacts.
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Build the fuzz targets
+        id: build
+        uses: google/clusterfuzzlite/actions/build_fuzzers@884713a6c30a92e5e8544c39945cd7cb630abcd1 # v1
+        with:
+          language: rust
+          sanitizer: address
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Run the fuzz targets
+        id: run
+        uses: google/clusterfuzzlite/actions/run_fuzzers@884713a6c30a92e5e8544c39945cd7cb630abcd1 # v1
+        with:
+          language: rust
+          sanitizer: address
+          mode: code-change
+          fuzz-seconds: 300
+          github-token: ${{ secrets.GITHUB_TOKEN }}

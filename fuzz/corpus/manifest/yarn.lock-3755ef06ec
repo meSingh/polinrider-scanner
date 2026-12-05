@@ -1,0 +1,7 @@
+__metadata:
+  version: 8
+  cacheKey: 10c0
+
+"server-hemera-mongo@npm:^0.0.14":
+  version: 0.0.15
+  resolution: "server-hemera-mongo@npm:0.0.15"
