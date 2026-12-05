@@ -15,6 +15,8 @@
   <a href="https://github.com/meSingh/polinrider-scanner/actions/workflows/semgrep.yml"><img alt="Semgrep" src="https://img.shields.io/github/actions/workflow/status/meSingh/polinrider-scanner/semgrep.yml?branch=main&label=Semgrep"></a>
   <a href="https://github.com/meSingh/polinrider-scanner/actions/workflows/codeql.yml"><img alt="CodeQL" src="https://img.shields.io/github/actions/workflow/status/meSingh/polinrider-scanner/codeql.yml?branch=main&label=CodeQL"></a>
   <a href="https://scorecard.dev/viewer/?uri=github.com/meSingh/polinrider-scanner"><img alt="OpenSSF Scorecard" src="https://img.shields.io/ossf-scorecard/github.com/meSingh/polinrider-scanner?label=OpenSSF%20Scorecard"></a>
+  <a href="https://www.bestpractices.dev/projects/17497"><img alt="OpenSSF Best Practices" src="https://www.bestpractices.dev/projects/17497/badge"></a>
+  <a href="https://www.bestpractices.dev/projects/17497/baseline-1"><img alt="OpenSSF Baseline level 1" src="https://www.bestpractices.dev/projects/17497/baseline"></a>
   <a href="https://github.com/meSingh/polinrider-scanner/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/meSingh/polinrider-scanner?label=release"></a>
   <a href="LICENSE"><img alt="Licence: MIT" src="https://img.shields.io/badge/licence-MIT-blue"></a>
   <img alt="macOS, Linux, Windows" src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-lightgrey">
@@ -197,8 +199,11 @@ gh attestation verify polinrider-vX.Y.Z-linux-x86_64.tar.gz --repo meSingh/polin
 | Signal | What it actually proves |
 |---|---|
 | [OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/meSingh/polinrider-scanner) | 18 automated checks: branch protection, pinned dependencies, token permissions, dangerous workflow patterns, release signing |
+| [OpenSSF Best Practices](https://www.bestpractices.dev/projects/17497) | The project meets the Linux Foundation's open source security and quality criteria, with every answer and its evidence public |
+| OpenSSF Baseline level 1 | Meets level 1 of the OpenSSF's security baseline, a set of controls mapped to frameworks such as the EU Cyber Resilience Act |
 | Signed commits | Every commit was made by the key holder. This is the direct counter to the campaign's backdated-amend technique |
 | Build provenance on releases | Each binary came from this repository's CI at that tag, unmodified |
+| Immutable releases | Switched on, so from the next release a published release's files and tag cannot be changed, even by the owner |
 | Protected `main` | No force pushes, no deletions, even by the owner |
 | Pinned action SHAs | No workflow here can change under you when a third party moves a tag |
 | Updates wait a week | New releases of the actions the workflows pin are held for 7 days before Dependabot proposes them, the window in which hijacked releases usually get caught. Security fixes arrive at once |

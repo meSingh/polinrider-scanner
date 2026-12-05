@@ -140,6 +140,12 @@ export function badges(): Promise<Badge[]> {
       badge('OpenSSF Scorecard', 'OpenSSF Scorecard score', `https://scorecard.dev/viewer/?uri=github.com/${repo}`, [
         `https://api.scorecard.dev/projects/github.com/${repo}/badge`,
       ]),
+      badge('OpenSSF Best Practices', 'OpenSSF Best Practices: passing', 'https://www.bestpractices.dev/projects/17497', [
+        'https://www.bestpractices.dev/projects/17497/badge',
+      ]),
+      badge('OpenSSF Baseline', 'OpenSSF Baseline level 1', 'https://www.bestpractices.dev/projects/17497/baseline-1', [
+        'https://www.bestpractices.dev/projects/17497/baseline',
+      ]),
       badge('Commits', 'Commits are signed', `${REPO_URL}/commits/main`, [shield('badge/commits-signed-success.svg')]),
       badge('Releases', 'Releases carry build provenance', `${REPO_URL}/releases/latest`, [
         shield('badge/releases-attested%20provenance-success.svg'),

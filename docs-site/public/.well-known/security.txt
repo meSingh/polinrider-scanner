@@ -1,0 +1,6 @@
+Contact: https://github.com/meSingh/polinrider-scanner/security/advisories/new
+Contact: mailto:security@polinrider.com
+Expires: 2027-12-05T00:00:00.000Z
+Policy: https://github.com/meSingh/polinrider-scanner/security/policy
+Preferred-Languages: en
+Canonical: https://polinriderscanner.com/.well-known/security.txt
