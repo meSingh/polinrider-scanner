@@ -12,6 +12,10 @@ path that lets `--apply` delete rather than quarantine, a command injection
 through a crafted filename, or anything that would make running this tool
 worse than not running it.
 
+You get a first reply within 7 days. Fixes go to the 3.x releases; 1.x and 2.x
+get none. Once a fix is released, the advisory is published with a CVE and
+credits you, unless you ask not to be named.
+
 ## If you are reporting an infection
 
 That is not a vulnerability in this tool and does not need to be private.

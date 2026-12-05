@@ -1,11 +1,11 @@
-# CodeQL for GitHub Actions workflows.
+# CodeQL over the scanner's Rust code and over the GitHub Actions workflows.
 #
-# CodeQL has no shell analyser, so it says nothing about the scripts; shellcheck
-# is the linter for those and runs in the CI workflow. What CodeQL does cover is
-# the workflow files themselves: expression injection into run steps,
-# over-permissive tokens, untrusted checkout. That is worth having here, because
-# exactly that class of bug reached this repository once already and was caught
-# by Semgrep rather than by review.
+# Rust: CodeQL's Rust analysis, without a build, with the security-extended
+# queries. Actions: expression injection into run steps, over-permissive
+# tokens, untrusted checkout. That class of bug reached this repository once
+# already and was caught by Semgrep rather than by review.
+#
+# CodeQL has no shell analyser; shellcheck covers the scripts in CI.
 name: CodeQL
 
 on:
@@ -20,13 +20,17 @@ permissions:
 
 jobs:
   analyze:
-    name: Analyse workflows
+    name: Analyse ${{ matrix.language }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       security-events: write
       contents: read
       actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [actions, rust]
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -36,10 +40,11 @@ jobs:
       - name: Initialise CodeQL
         uses: github/codeql-action/init@486fec2a3ea2626afcd8c7e9208b4f515078dd7e # v2.26.4
         with:
-          languages: actions
+          languages: ${{ matrix.language }}
+          build-mode: none
           queries: security-extended
 
       - name: Analyse
         uses: github/codeql-action/analyze@486fec2a3ea2626afcd8c7e9208b4f515078dd7e # v2.26.4
         with:
-          category: /language:actions
+          category: /language:${{ matrix.language }}

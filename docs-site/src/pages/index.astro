@@ -134,7 +134,7 @@ const signs = [
 // requires; the verify command is the verifying page's own.
 const live = (label: string) => verified.find((c) => c.label === label);
 const scorecard = live('OpenSSF Scorecard');
-const runs = [live('CI'), live('Semgrep')].filter((c) => c !== undefined);
+const runs = [live('CI'), live('Semgrep'), live('CodeQL')].filter((c) => c !== undefined);
 const shortDate = (iso: string) =>
   new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 const attest = `gh attestation verify \\
@@ -1343,6 +1343,10 @@ Type details to see every finding first.
   .tile a {
     color: var(--pr-accent);
     font-weight: 600;
+  }
+  /* A check's name and its result stay together on one line. */
+  .stat .cap a {
+    white-space: nowrap;
   }
   /* The figure tiles: one large value where the others have an artefact. */
   .fig {

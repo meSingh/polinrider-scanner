@@ -1,19 +1,5 @@
 <p align="center">
-  <a href="https://polinriderscanner.com/">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs-site/src/assets/brand/logo-dark.svg">
-      <img src="docs-site/src/assets/brand/logo-light.svg" alt="PolinRider Scanner" width="420">
-    </picture>
-  </a>
-</p>
-
-<p align="center"><strong>Free, open source scanner and cleaner</strong></p>
-
-<h1 align="center">Find PolinRider. Remove it safely.</h1>
-
-<p align="center">
-  One program finds the PolinRider malware and removes it. It only reads until
-  you type <code>yes</code>, and nothing is deleted.
+  <a href="https://polinriderscanner.com/"><img src="docs/img/readme-banner.jpg" alt="meSingh/polinrider-scanner. Scanner and cleaner for PolinRider malware, for your computer, your GitHub account and your GitHub organisation. macOS, Windows and Linux."></a>
 </p>
 
 <p align="center">
@@ -27,6 +13,7 @@
 <p align="center">
   <a href="https://github.com/meSingh/polinrider-scanner/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/meSingh/polinrider-scanner/ci.yml?branch=main&label=CI"></a>
   <a href="https://github.com/meSingh/polinrider-scanner/actions/workflows/semgrep.yml"><img alt="Semgrep" src="https://img.shields.io/github/actions/workflow/status/meSingh/polinrider-scanner/semgrep.yml?branch=main&label=Semgrep"></a>
+  <a href="https://github.com/meSingh/polinrider-scanner/actions/workflows/codeql.yml"><img alt="CodeQL" src="https://img.shields.io/github/actions/workflow/status/meSingh/polinrider-scanner/codeql.yml?branch=main&label=CodeQL"></a>
   <a href="https://scorecard.dev/viewer/?uri=github.com/meSingh/polinrider-scanner"><img alt="OpenSSF Scorecard" src="https://img.shields.io/ossf-scorecard/github.com/meSingh/polinrider-scanner?label=OpenSSF%20Scorecard"></a>
   <a href="https://github.com/meSingh/polinrider-scanner/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/meSingh/polinrider-scanner?label=release"></a>
   <a href="LICENSE"><img alt="Licence: MIT" src="https://img.shields.io/badge/licence-MIT-blue"></a>
@@ -214,7 +201,9 @@ gh attestation verify polinrider-vX.Y.Z-linux-x86_64.tar.gz --repo meSingh/polin
 | Build provenance on releases | Each binary came from this repository's CI at that tag, unmodified |
 | Protected `main` | No force pushes, no deletions, even by the owner |
 | Pinned action SHAs | No workflow here can change under you when a third party moves a tag |
+| Updates wait a week | New releases of the actions the workflows pin are held for 7 days before Dependabot proposes them, the window in which hijacked releases usually get caught. Security fixes arrive at once |
 | Zero runtime dependencies | The crate depends on nothing, so nothing is fetched to build it or to run it |
+| No unsafe code | The compiler refuses to build any `unsafe` block (`unsafe_code = "forbid"` in `Cargo.toml`), and there are no dependencies to bring one in |
 | A conformance corpus | Every behaviour is pinned by a case in [`conformance/`](conformance/) that argues for its expected result |
 
 This repository was `meSingh/polinrider-cleaner` until 3.0.0, and releases
