@@ -4,10 +4,11 @@
 // the update written from it, when there is one.
 import { getCollection, render } from 'astro:content';
 import Update from '../../layouts/Update.astro';
-import { humanDates, newsPosts, reviews } from '../../news';
+import { newsPosts, reviews } from '../../news';
 import { longDate } from '../../releaseDate';
 import { citations } from '../../schema';
 import { ogImage } from '../../og';
+import { reviewPullRequests } from '../../review-pull-requests';
 
 export async function getStaticPaths() {
   return (await getCollection('reviews'))
@@ -22,16 +23,19 @@ const day = entry.id.slice(0, 10);
 const description =
   entry.data.description ??
   `Weekly PolinRider indicator review for ${longDate(day)}: the published sources checked again, and what changed in the scanner's indicator set and why.`;
-const title = humanDates(entry.data.title);
+// The page's title is the review's headline from the overview table; the
+// frontmatter title, a date, is what the docs sidebar shows.
+const all = await reviews();
+const title = all.find((r) => r.id === entry.id)!.headline;
 const post = (await newsPosts()).find((p) => p.review === day);
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 // Two related pieces for the rail: the article written from this review,
 // when there is one, then the newest other reviews.
 const more = [
   ...(post ? [{ kicker: post.categoryLabel, title: post.title, href: post.href, date: post.date }] : []),
-  ...(await reviews())
+  ...all
     .filter((r) => r.id !== entry.id)
-    .map((r) => ({ kicker: 'Indicator review', title: r.label, href: r.href, date: r.date })),
+    .map((r) => ({ kicker: 'Indicator review', title: r.headline, href: r.href, date: r.date })),
 ].slice(0, 2);
 ---
 
@@ -48,6 +52,7 @@ const more = [
   headings={headings}
   more={more}
   related={post ? { label: post.title, href: post.href } : undefined}
+  pullRequest={reviewPullRequests[entry.id]}
 >
   <Content />
 </Update>

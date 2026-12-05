@@ -61,7 +61,7 @@ export const GET: APIRoute = async () => {
   for (const r of await reviews()) {
     const url = `${site}/indicator-reviews/${r.id}/`;
     const entry = reviewEntries.find((e) => e.id === r.id)!;
-    const title = `Weekly indicator review, ${longDate(r.date)}${r.outcome ? `: ${r.outcome}` : ''}`;
+    const title = r.headline;
     items.push({
       date: r.date,
       xml: [
@@ -71,7 +71,7 @@ export const GET: APIRoute = async () => {
         `      <guid isPermaLink="true">${url}</guid>`,
         `      <pubDate>${rfc822(r.date)}</pubDate>`,
         '      <category>Indicator review</category>',
-        `      <description>${escape(r.summary?.replace(/`/g, '') ?? title)}</description>`,
+        `      <description>${escape(`Weekly indicator review, ${longDate(r.date)}${r.outcome ? `: ${r.outcome.replace(/`/g, '')}` : ''}. ${r.summary?.replace(/`/g, '') ?? ''}`.trim())}</description>`,
         `      <content:encoded><![CDATA[${await html(entry)}]]></content:encoded>`,
         '    </item>',
       ].join('\n'),

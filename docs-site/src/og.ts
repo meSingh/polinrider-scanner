@@ -4,7 +4,7 @@
 // (src/markdown/og-images.mjs). Pages point their og:image here. New posts,
 // reviews and releases get a card with no change to anything.
 import { getCollection } from 'astro:content';
-import { humanDates, newsPosts, reviews } from './news';
+import { newsPosts, reviews } from './news';
 import { releases } from './releases';
 import { longDate } from './releaseDate';
 import { SITE_URL } from './siteConfig.mjs';
@@ -23,7 +23,6 @@ const plain = (s: string) => s.replace(/`([^`]+)`/g, '$1').replace(/\*\*([^*]+)\
 
 /** The first sentence: a subtitle must end where a sentence ends, never cut. */
 const sentence = (s: string) => (s.match(/^(.+?[.!?])(\s|$)/)?.[1] ?? s).trim();
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export async function cards(): Promise<Card[]> {
   const out: Card[] = [];
@@ -36,7 +35,7 @@ export async function cards(): Promise<Card[]> {
       slug: `indicator-reviews/${r.id}`,
       kind: 'review',
       eyebrow: `Weekly indicator review · ${longDate(r.date)}`,
-      title: r.outcome ? cap(plain(r.outcome)) : humanDates(e?.data.title ?? r.label),
+      title: r.headline,
       subtitle: sentence(plain(r.summary ?? e?.data.description ?? 'Every published source checked again, and what changed in the indicator set and why.')),
     });
   }

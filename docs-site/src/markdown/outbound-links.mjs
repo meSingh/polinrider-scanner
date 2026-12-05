@@ -14,7 +14,9 @@
 //    own repository and its releases, the badges, the author's site, the
 //    footer's analytics credit, profile links and package registries. Those
 //    are not editorial, and a parameter on a download or an API address
-//    helps nobody.
+//    helps nobody. One exception: a link to a pull request of our own
+//    repository (github.com/meSingh/polinrider-scanner/pull/N), such as an
+//    indicator review's, carries ref= like an editorial link.
 //
 // It runs on the built HTML once the build is done, so it covers Markdown,
 // MDX, every component and every redirect page with nothing to remember per
@@ -47,6 +49,13 @@ const OWN = new Set(['polinriderscanner.com', 'www.polinriderscanner.com']);
 
 const noRef = (host) => NO_REF.some((h) => host === h || host.endsWith(`.${h}`));
 
+// The one exception to NO_REF: a pull request of our own repository.
+const OWN_PULL = /^\/meSingh\/polinrider-scanner\/pull\/\d+\/?$/i;
+
+/** Whether an external link, as a URL, should carry ref=. Exported for the check. */
+export const takesRef = (url) =>
+  !OWN.has(url.hostname) && (!noRef(url.hostname) || (url.hostname === 'github.com' && OWN_PULL.test(url.pathname)));
+
 /** Add ref= to one external href, as written in HTML (&amp; for &). */
 function withRef(href) {
   let url;
@@ -69,13 +78,13 @@ export function outbound(html, origin, base) {
   // the ones that may take a ref.
   out = out.replace(/<a\b[^>]*\btarget="_blank"[^>]*>/g, (tag) =>
     tag.replace(/(\shref=")(https?:\/\/[^"]*)(")/i, (m, pre, href, post) => {
-      let host;
+      let url;
       try {
-        host = new URL(href.replace(/&amp;/g, '&')).hostname;
+        url = new URL(href.replace(/&amp;/g, '&'));
       } catch {
         return m;
       }
-      if (OWN.has(host) || noRef(host)) return m;
+      if (!takesRef(url)) return m;
       return `${pre}${withRef(href)}${post}`;
     }),
   );

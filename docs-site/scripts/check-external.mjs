@@ -2,13 +2,14 @@
 // link that leaves the site must open in a new tab with rel="noopener", and
 // must not say "noreferrer" or "nofollow"; every page must carry the
 // referrer meta; every editorial link must carry ref=polinriderscanner.com,
-// and no link to a host in NO_REF may. src/markdown/outbound-links.mjs makes
+// and no link to a host in NO_REF may, except a pull request of our own
+// repository, which must (takesRef). src/markdown/outbound-links.mjs makes
 // it so; this proves it on the HTML that is published. Exits 1 and lists
 // every problem.
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { BASE as base, SITE_ORIGIN } from '../src/siteConfig.mjs';
-import { NO_REF, REFERRER_META } from '../src/markdown/outbound-links.mjs';
+import { REFERRER_META, takesRef } from '../src/markdown/outbound-links.mjs';
 
 const dist = new URL('../dist/', import.meta.url).pathname;
 const site = new URL(SITE_ORIGIN);
@@ -16,7 +17,6 @@ const ownHosts = new Set(['polinriderscanner.com', 'www.polinriderscanner.com'])
 const own = (u) =>
   ownHosts.has(u.hostname) ||
   (u.origin === site.origin && (base === '' || u.pathname === base || u.pathname.startsWith(`${base}/`)));
-const noRef = (host) => NO_REF.some((h) => host === h || host.endsWith(`.${h}`));
 
 const files = [];
 const walk = (dir) => {
@@ -56,7 +56,7 @@ for (const file of files) {
     if (rel.includes('noreferrer')) say('rel="noreferrer"');
     if (rel.includes('nofollow')) say('rel="nofollow"');
     const hasRef = url.searchParams.get('ref') === 'polinriderscanner.com';
-    if (noRef(url.hostname)) {
+    if (!takesRef(url)) {
       exempt++;
       if (hasRef) say('ref= on a link that must not carry it');
     } else if (hasRef) withRef++;

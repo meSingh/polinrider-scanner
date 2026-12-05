@@ -3,7 +3,7 @@
 // headings. Three kinds that look different on purpose:
 //   update   our articles: their category, title, one line and a reading
 //            time; the main weight of the page;
-//   review   a weekly indicator review: one compact line, the outcome;
+//   review   a weekly indicator review: its headline, the outcome in the kicker;
 //   reading  an article published elsewhere: its category with the
 //            publisher, title and a sentence on why it matters; opens in a
 //            new tab.
@@ -40,8 +40,8 @@ for (const i of items) {
               <time datetime={i.date}>{day(i.date)}</time>
               {i.kind === 'review' ? (
                 <a class="review-line" href={i.href}>
-                  <span class="kicker">Indicator review</span>
-                  <span>{i.title} <span aria-hidden="true">→</span></span>
+                  <span class="kicker">Indicator review{i.outcome && <span class="outcome"> · {i.outcome}</span>}</span>
+                  <span class="rl-title">{i.title} <span aria-hidden="true">→</span></span>
                 </a>
               ) : (
                 <div class="entry">
@@ -142,16 +142,23 @@ for (const i of items) {
     padding-top: 0;
   }
   .review-line {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.25rem 0.75rem;
+    display: grid;
+    gap: 0.2rem;
     color: var(--pr-text);
     font-size: var(--text-sm);
     text-decoration: none;
   }
-  .review-line:hover span:last-child {
+  .review-line:hover .rl-title {
     text-decoration: underline;
+  }
+  .rl-title {
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .outcome {
+    font-weight: 500;
+    letter-spacing: normal;
+    text-transform: none;
   }
   .review .kicker {
     color: var(--pr-muted);

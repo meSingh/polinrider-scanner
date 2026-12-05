@@ -5,6 +5,18 @@ sidebar:
   order: -YYYYMMDD
 ---
 
+<!-- The review's headline is not written here. It goes in this review's row of
+the table in indicator-reviews/index.md, in the Headline cell, and the site will
+not build without it. One line in sentence case, under 75 characters, that says
+what happened that week in plain words, like an article title. No date, no
+backticks or code, never a line quoted from ioc/strong.txt. A week with nothing
+new says so plainly: "A quiet week: no new reports and no new indicators".
+
+Once the draft pull request is open, change the Pull request row below to its
+number, linked: [#NNN](https://github.com/meSingh/polinrider-scanner/pull/NNN),
+in a second signed commit on the same branch, before anyone merges.
+Delete this comment. -->
+
 | | |
 |---|---|
 | **Outcome** | one line: `no change`, or `N indicators added` |

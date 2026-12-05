@@ -203,6 +203,10 @@ See [`ioc/README.md`](ioc/README.md). Link a public source. Do not commit live
 payload code, obfuscated or not. An indicator string, a hash, a package name or
 a hostname is enough. The weekly review, and how to add an entry, is on the
 [indicator reviews page](https://polinriderscanner.com/indicator-reviews/).
+Each entry's row in that page's table carries a one-line headline that says
+what happened that week; the site does not build without it. Once its draft
+pull request is open, a second signed commit links the entry's Pull request
+row to it.
 
 ## Conduct
 

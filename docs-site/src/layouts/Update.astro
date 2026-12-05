@@ -21,6 +21,7 @@ import { abs, article, breadcrumbs } from '../schema';
 import { lastUpdated } from '../git';
 import { longDate } from '../releaseDate';
 import { plainArticle } from '../updates-article';
+import { REPO_URL } from '../siteConfig.mjs';
 
 interface Props {
   kind: 'update' | 'review';
@@ -40,8 +41,10 @@ interface Props {
   headings?: MarkdownHeading[];
   /** Two related pieces for the rail. */
   more?: RailItem[];
+  /** A review that names its pull request only by branch: its number, linked in place. */
+  pullRequest?: number;
 }
-const { kind, label, crumb, title, description, date, minutes, file, citations, image, related, headings = [], more = [] } = Astro.props;
+const { kind, label, crumb, title, description, date, minutes, file, citations, image, related, headings = [], more = [], pullRequest } = Astro.props;
 const crumbs = [crumb];
 const url = abs(Astro.url.pathname);
 const schema = [
@@ -59,7 +62,14 @@ const schema = [
   }),
 ];
 (Astro.locals as { plainArticle?: boolean }).plainArticle = true;
-const body = plainArticle(await Astro.slots.render('default'));
+const rendered = plainArticle(await Astro.slots.render('default'));
+// "the <code>ioc/DATE</code> pull request" becomes "#N", linked.
+const body = pullRequest
+  ? rendered.replace(
+      /the <code>ioc\/[^<]+<\/code> pull request/,
+      `<a href="${REPO_URL}/pull/${pullRequest}">#${pullRequest}</a>`,
+    )
+  : rendered;
 // Only headings still in the text: the cut parts take theirs with them.
 const shown = headings.filter((h) => body.includes(`id="${h.slug}"`));
 ---
@@ -68,12 +78,22 @@ const shown = headings.filter((h) => body.includes(`id="${h.slug}"`));
   <div class="wrap reading">
   <article class="update" data-pagefind-body data-pagefind-meta={`section:${crumb.label}`}>
     <Crumbs items={crumbs} />
-    <p class="kicker">{label}</p>
+    {
+      kind === 'review' ? (
+        <p class="kicker"><time datetime={date}>{longDate(date)}</time></p>
+      ) : (
+        <p class="kicker">{label}</p>
+      )
+    }
     <h1 data-pagefind-meta="title">{title}</h1>
-    <p class="meta">
-      <time datetime={date}>{longDate(date)}</time>
-      {minutes && <> · {minutes} min read</>}
-    </p>
+    {
+      kind === 'update' && (
+        <p class="meta">
+          <time datetime={date}>{longDate(date)}</time>
+          {minutes && <> · {minutes} min read</>}
+        </p>
+      )
+    }
     <div class="prose" set:html={body} />
     {
       related && (
@@ -121,6 +141,10 @@ const shown = headings.filter((h) => body.includes(`id="${h.slug}"`));
     font-size: var(--text-h1);
     letter-spacing: -0.025em;
     line-height: 1.12;
+  }
+  /* A review has no meta line under its title; its date is the kicker. */
+  h1:last-of-type:not(:has(+ .meta)) {
+    margin-bottom: 2rem;
   }
   .meta {
     margin: 0.75rem 0 2rem;

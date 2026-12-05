@@ -67,21 +67,32 @@ export interface Review {
   href: string;
   date: string;
   label: string; // "2026-10-26 (Socket)"
+  /** What happened that week, as an article title. Read from the overview table. */
+  headline: string;
   outcome?: string; // "9 indicators added"
   summary?: string;
 }
 
 // Past reviews are never edited, so what each one found is read from the
 // table on the reviews overview (indicator-reviews/index.md), which gains a
-// row every week: | [label](/…/news/indicator-reviews/<id>/) | outcome | summary |
+// row every week:
+// | [label](/…/news/indicator-reviews/<id>/) | headline | outcome | summary |
+// A review with no headline there fails the build, so a weekly entry cannot
+// merge without one.
 export async function reviews(): Promise<Review[]> {
   const all = await getCollection('reviews');
   const overview = all.find((e) => e.id === 'index')?.body ?? '';
-  const rows = new Map<string, { label: string; outcome: string; summary: string }>();
+  const rows = new Map<string, { label: string; headline: string; outcome: string; summary: string }>();
   for (const m of overview.matchAll(
-    /^\|\s*\[([^\]]+)\]\([^)]*\/indicator-reviews\/([^/)]+)\/\)\s*\|\s*([^|]*?)\s*\|\s*([^|]*?)\s*\|\s*$/gm,
+    /^\|\s*\[([^\]]+)\]\([^)]*\/indicator-reviews\/([^/)]+)\/\)\s*\|\s*([^|]*?)\s*\|\s*([^|]*?)\s*\|\s*([^|]*?)\s*\|\s*$/gm,
   )) {
-    rows.set(m[2], { label: m[1], outcome: m[3], summary: m[4] });
+    rows.set(m[2], { label: m[1], headline: m[3], outcome: m[4], summary: m[5] });
+  }
+  for (const { id } of all) {
+    if (id !== 'index' && !rows.get(id)?.headline)
+      throw new Error(
+        `Indicator review ${id} has no headline. Add its row, with a Headline cell, to the table in src/content/docs/indicator-reviews/index.md.`,
+      );
   }
   return all
     .filter((e) => e.id !== 'index')
@@ -90,6 +101,7 @@ export async function reviews(): Promise<Review[]> {
       href: `${base}/indicator-reviews/${id}/`,
       date: id.slice(0, 10),
       label: humanDates(rows.get(id)?.label ?? id),
+      headline: rows.get(id)!.headline,
       outcome: rows.get(id)?.outcome,
       summary: rows.get(id)?.summary,
     }))
@@ -126,13 +138,9 @@ export interface TimelineItem {
   minutes?: number;
   /** Worth reading: the publisher, and it opens in a new tab. */
   source?: string;
+  /** A review: its compact outcome, "15 indicators added". */
+  outcome?: string;
 }
-
-/** A review's compact line: "15 indicators added this week". */
-export const reviewLine = (outcome?: string) => {
-  const o = (outcome ?? 'Reviewed').replace(/`/g, '');
-  return `${o.charAt(0).toUpperCase()}${o.slice(1)} this week`;
-};
 
 /** Everything in Updates, newest first: our articles, the weekly reviews and
  * articles published elsewhere, in one line of time. */
@@ -153,9 +161,10 @@ export async function timeline(): Promise<TimelineItem[]> {
       category: 'indicator-reviews',
       label: 'Indicator review',
       date: r.date,
-      title: reviewLine(r.outcome),
+      title: r.headline,
       summary: '',
       href: r.href,
+      outcome: r.outcome ? r.outcome.replace(/`/g, '') : undefined,
     })),
     ...(await elsewhere()).map((x) => ({
       kind: 'reading' as const,
