@@ -1,6 +1,7 @@
 // The licence notices of what this site ships to a browser: Astro's page
 // scripts, Pagefind's search (its script, WebAssembly and index format),
-// Shiki's code colours, the GitHub mark from Primer Octicons, the Geist
+// Shiki's code colours, the GitHub mark from Primer Octicons, four icons from
+// Phosphor Icons, the Geist
 // typeface and, while analytics is on, PostHog's script. The code is MIT
 // licensed (PostHog's Apache-2.0 and MIT), and both licences ask that the
 // notice travel with copies of the software. Geist
@@ -39,6 +40,15 @@ const octicons = () => {
   return `${head}\n${'-'.repeat(head.length)}\n\n${text}`;
 };
 
+// The four icons under the home hero: bold icons from Phosphor Icons
+// (@phosphor-icons/core 2.1.1), with the licence that came with them, kept in
+// src/assets/phosphor/.
+const phosphor = () => {
+  const text = readFileSync(join(process.cwd(), 'src/assets/phosphor/LICENSE'), 'utf8').trim();
+  const head = 'Phosphor Icons 2.1.1 (four icons on the home page), github.com/phosphor-icons/core';
+  return `${head}\n${'-'.repeat(head.length)}\n\n${text}`;
+};
+
 // Geist, self-hosted from the vercel/geist-font repository at tag v1.8.1
 // (fonts/Geist/webfonts, the two variable-weight files).
 const geist = () => {
@@ -53,7 +63,7 @@ export const GET: APIRoute = () =>
       '=================================\n\n' +
       'This site is built with the following open source software, parts of which\n' +
       'are served with every page. Their licence notices follow.\n\n' +
-      [...packages.map(notice), geist(), octicons()].join('\n\n\n') +
+      [...packages.map(notice), geist(), octicons(), phosphor()].join('\n\n\n') +
       '\n',
     { headers: { 'Content-Type': 'text/plain; charset=utf-8' } },
   );

@@ -5,17 +5,23 @@ import { badges } from '../badges';
 interface Props {
   /** md in the footer, lg where the badges are the point. */
   size?: 'md' | 'lg';
+  /** Times their own size, in place of the size's own. */
+  scale?: number;
+  /** Only these labels, in this order. One that could not be fetched is left out. */
+  include?: string[];
   /** Labels to leave out here, such as License. */
   exclude?: string[];
   center?: boolean;
+  label?: string;
 }
-const { size = 'md', exclude = [], center = false } = Astro.props;
-const list = (await badges()).filter((b) => !exclude.includes(b.label));
+const { size = 'md', include, exclude = [], center = false, label } = Astro.props;
+const all = (await badges()).filter((b) => !exclude.includes(b.label));
+const list = include ? include.flatMap((l) => all.filter((b) => b.label === l)) : all;
 // Drawn a little larger than their own 20px, so the words can be read.
-const scale = size === 'lg' ? 1.4 : 1.2;
+const scale = Astro.props.scale ?? (size === 'lg' ? 1.4 : 1.2);
 ---
 
-<ul class:list={['badges', { center }]}>
+<ul class:list={['badges', { center }]} aria-label={label}>
   {list.map((b) => {
     const img = <img src={b.src} alt={b.alt} width={Math.round(b.width * scale)} height={Math.round(b.height * scale)} />;
     return <li>{b.href ? <a href={b.href}>{img}</a> : img}</li>;

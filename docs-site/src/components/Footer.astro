@@ -1,11 +1,9 @@
 ---
 // Below every page: the brand and what the project is, a column of links for
-// each section, the project's own links and a row of trust badges. The
-// analytics line appears only while PostHog web analytics is switched on,
-// so the footer never claims analytics the page does not load, and never
-// hides analytics it does.
+// each section, the project's own links and a row of trust badges. What
+// the site counts, and how, is said on the About page.
 import Badges from './Badges.astro';
-import { ANALYTICS_ON, REPO_URL, SITE_TITLE } from '../siteConfig.mjs';
+import { REPO_URL, SITE_TITLE } from '../siteConfig.mjs';
 import { releases } from '../releases';
 import { timeline } from '../news';
 import { categories } from '../categories.mjs';
@@ -99,12 +97,6 @@ const { frame = false } = Astro.props as { frame?: boolean };
     </div>
     <div class="bottom">
       <Badges size="md" />
-      {ANALYTICS_ON && (
-        <p class="privacy">
-          No cookies and nothing stored on your device. Anonymous page counts through{' '}
-          <a href="https://posthog.com/">PostHog</a>.
-        </p>
-      )}
     </div>
   </div>
 </footer>
@@ -195,9 +187,5 @@ const { frame = false } = Astro.props as { frame?: boolean };
     margin-top: clamp(2.5rem, 5vw, 3rem);
     padding-top: 1.75rem;
     border-top: 1px solid var(--pr-border);
-  }
-  .privacy {
-    margin: 0;
-    color: var(--pr-muted);
   }
 </style>

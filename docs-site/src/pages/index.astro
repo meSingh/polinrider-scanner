@@ -12,6 +12,8 @@
 // Every fact is from the docs it links to.
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
+import HeroIcon from '../components/HeroIcon.astro';
+import Badges from '../components/Badges.astro';
 import RunBlock from '../components/RunBlock.astro';
 import UpdatesTimeline from '../components/UpdatesTimeline.astro';
 import { Code } from 'astro:components';
@@ -108,14 +110,6 @@ const checks = [
   { icon: 'org', label: 'A GitHub organisation', href: `${d}/guides/organization/`, text: 'Every repository, branch and tag of the organisation.' },
 ] as const;
 
-// The three places it cleans, in the words of its own first question
-// (src/guide.rs).
-const places = [
-  { icon: 'computer', name: 'computer' },
-  { icon: 'user', name: 'GitHub account' },
-  { icon: 'org', name: 'GitHub organisation' },
-] as const;
-
 // The signs someone has usually just found when they arrive, each with the
 // page that explains it. `ev` is the name they would search for.
 const signs = [
@@ -162,18 +156,11 @@ const attest = `gh attestation verify \\
           One program finds the PolinRider malware and removes it. It only reads until you type <strong class="yes">yes</strong>,
           and nothing is deleted.
         </p>
-        <ul class="places" aria-label="Where it cleans">
-          {places.map((p) => (
-            <li>
-              <span class="place-icon"><Icon name={p.icon} size={20} /></span>
-              <span><small>From your</small>{p.name}</span>
-            </li>
-          ))}
-        </ul>
+        <p class="places">Cleans your <span class="place"><HeroIcon name="laptop" />Computer</span>, <span class="place"><HeroIcon name="servers" />Servers</span>, <span class="place"><HeroIcon name="github" />GitHub Personal</span> and <span class="place"><HeroIcon name="buildings" />GitHub Organisation</span>.</p>
       </div>
 
       <aside class="signs" aria-labelledby="signs-h">
-        <h2 id="signs-h">Signs you have it</h2>
+        <h2 id="signs-h">Signs your system may be infected</h2>
         <ul>
           {signs.map((s) => (
             <li>
@@ -189,49 +176,45 @@ const attest = `gh attestation verify \\
         </ul>
       </aside>
     </div>
-  </section>
-
-  <section class="band" aria-label="Usage, version and checks">
-    <div class="wrap band-in">
-      {used && (
-        <p class="count">
-          <strong>{used.total.toLocaleString('en-US')}</strong>
-          <span>times trusted in the last month</span>
-        </p>
-      )}
-      <dl class="fresh">
-        <div>
-          <dt>Version</dt>
-          <dd><a href={newest.href}>{newest.version}</a></dd>
-        </div>
-        <div>
-          <dt>Released</dt>
-          <dd>{longDate(newest.date)}</dd>
-        </div>
-        {review && (
-          <div>
-            <dt>Indicators reviewed</dt>
-            <dd><a href={review.href}>{longDate(review.date)}</a></dd>
-          </div>
+    <div class="band" role="group" aria-label="Usage, version and checks">
+      <div class="wrap band-in">
+        <div class="top">
+        {used && (
+          <p class="count">
+            <strong>{used.total.toLocaleString('en-US')}</strong>
+            <span>times put to work against PolinRider last month</span>
+          </p>
         )}
-      </dl>
-      <div class="verified">
-        <ul>
-          {verified.map((c) => (
-            <li>
-              <a href={c.href} class:list={{ off: !c.ok }}>
-                <Icon name={c.ok ? 'clean' : 'review'} size={18} />
-                {c.label}
-                {c.value && <b>{c.value}</b>}
-              </a>
-            </li>
-          ))}
-        </ul>
+        <dl class="fresh">
+          <div>
+            <dt>Version</dt>
+            <dd><a href={newest.href}>{newest.version}</a></dd>
+          </div>
+          <div>
+            <dt>Latest release</dt>
+            <dd>{longDate(newest.date)}</dd>
+          </div>
+          {review && (
+            <div>
+              <dt>Indicators reviewed</dt>
+              <dd><a href={review.href}>{longDate(review.date)}</a></dd>
+            </div>
+          )}
+        </dl>
+        </div>
+        <div class="verified">
+          <Badges
+            scale={1.25}
+            include={['OpenSSF Scorecard', 'OpenSSF Best Practices', 'SLSA', 'CI', 'Semgrep', 'CodeQL', 'Commits']}
+            label="Checks you can open"
+          />
+        </div>
       </div>
     </div>
   </section>
 
-  <section id="how" class="wrap runbook" aria-labelledby="how-h">
+  <section id="how" class="runbook" aria-labelledby="how-h">
+    <div class="wrap runbook-in">
     <p class="eyebrow">The cleanup</p>
     <h2 id="how-h">Remove PolinRider malware in five steps</h2>
     <div class="run-grid">
@@ -345,6 +328,7 @@ const attest = `gh attestation verify \\
       A clean result covers today's signs. If you had a reason to check, change your keys and passwords anyway.{' '}
       <a href={`${d}/guides/getting-rid-of-polinrider/`}>The full cleanup checklist</a>
     </p>
+    </div>
   </section>
 
   <section class="wrap trust" aria-labelledby="trust-h">
@@ -577,7 +561,7 @@ Type details to see every finding first.
   .hero {
     position: relative;
     isolation: isolate;
-    padding-block: clamp(2.75rem, 5vw, 3.75rem) clamp(2.75rem, 5vw, 3.5rem);
+    padding-block: clamp(2.75rem, 5vw, 3.75rem) clamp(2.75rem, 1.9vw + 2.3rem, 4rem);
   }
   /* A fine dot grid, fading out down the page. */
   .hero::before {
@@ -642,76 +626,49 @@ Type details to see every finding first.
     font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.1875rem);
     line-height: 1.5;
   }
-  /* Where it cleans: one box, three cells. */
+  /* Where it cleans, as a quiet line under the lead, in the words of the
+   * tool's own first question (src/guide.rs). */
   .places {
-    display: grid;
-    margin: 1.5rem 0 0;
-    padding: 0;
-    overflow: hidden;
-    border: 1px solid var(--pr-border-strong);
-    border-radius: 12px;
-    background: var(--pr-calm);
-    list-style: none;
-  }
-  .places li {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 0.75rem 1rem;
+    /* Wide enough for one line where the hero column allows it; where it
+     * wraps, the two lines are kept even. */
+    max-width: 44rem;
+    text-wrap: balance;
+    margin: 1.25rem 0 0;
     color: var(--pr-heading);
     font-size: 0.9375rem;
-    font-weight: 650;
-    line-height: 1.25;
+    font-weight: 550;
+    line-height: 1.45;
   }
-  .places li + li {
-    border-top: 1px solid var(--pr-border);
+  /* Each icon stays with its word, so a line never breaks between them. */
+  .place {
+    white-space: nowrap;
   }
-  .places small {
-    display: block;
-    color: var(--pr-muted);
-    font-size: 0.75rem;
-    font-weight: 500;
-  }
-  .place-icon {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 2.25rem;
-    height: 2.25rem;
-    border-radius: var(--pr-radius-sm);
-    background: var(--pr-heading);
-    color: var(--pr-bg);
-  }
-  @media (min-width: 40rem) {
-    .places {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-    .places li + li {
-      border-top: 0;
-      border-inline-start: 1px solid var(--pr-border);
-    }
+  .place :global(svg) {
+    display: inline-block;
+    margin-inline-end: 0.3em;
+    color: var(--pr-accent);
+    vertical-align: -0.17em;
   }
 
-  /* Under the hero: how much it is used, how fresh it is, what checks it. */
+  /* The foot of the hero: how much it is used, how fresh it is, what checks
+   * it. On the hero's own ground, under a hairline. */
   .band {
-    border-block: 1px solid var(--pr-border);
-    background: var(--pr-calm);
+    /* The same space as under the badges, so the stats sit evenly. */
+    margin-top: clamp(2.75rem, 1.9vw + 2.3rem, 4rem);
   }
+  /* Two rows across the whole width: the count and the three facts, then
+   * the badges under a hairline. Where all seven badges fit on one line they
+   * spread from edge to edge, in line with the facts above; where they do
+   * not, they are held to four and three, so none is left alone. */
   .band-in {
     display: grid;
-    gap: 1.25rem 2.5rem;
-    align-items: center;
-    padding-block: 1.25rem;
+    gap: 1.1rem;
   }
-  @media (min-width: 62rem) {
-    .band-in {
-      grid-template-columns: auto auto minmax(0, 1fr);
-    }
-    .fresh,
-    .verified {
-      padding-inline-start: 2.5rem;
-      border-inline-start: 1px solid var(--pr-border-strong);
-    }
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem 3rem;
+    align-items: center;
   }
   .count {
     display: grid;
@@ -733,6 +690,7 @@ Type details to see every finding first.
   }
   .fresh {
     display: grid;
+    flex: 1 1 100%;
     gap: 0.35rem;
     margin: 0;
   }
@@ -756,44 +714,43 @@ Type details to see every finding first.
     font-size: var(--text-sm);
     font-weight: 650;
   }
+  .verified {
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--pr-border);
+  }
+  @media (min-width: 44rem) {
+    .count {
+      display: flex;
+      gap: 0.9rem;
+      align-items: baseline;
+    }
+    .fresh {
+      display: flex;
+      flex: 0 1 auto;
+      flex-wrap: wrap;
+      gap: 0.6rem 2.75rem;
+    }
+    .fresh div {
+      display: grid;
+      gap: 0.2rem;
+    }
+    .verified :global(.badges) {
+      max-width: 45rem;
+    }
+  }
+  @media (min-width: 64rem) {
+    .fresh {
+      margin-inline-start: auto;
+    }
+  }
+  @media (min-width: 74rem) {
+    .verified :global(.badges) {
+      max-width: none;
+      justify-content: space-between;
+    }
+  }
   .fresh a {
     color: inherit;
-  }
-  .verified ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .verified li a {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.45rem 0.9rem 0.45rem 0.65rem;
-    border: 1px solid var(--pr-border-strong);
-    border-radius: 999px;
-    background: var(--pr-bg);
-    color: var(--pr-heading);
-    font-size: 0.9375rem;
-    font-weight: 600;
-    line-height: 1.3;
-    text-decoration: none;
-  }
-  .verified li a:hover {
-    border-color: var(--pr-accent);
-  }
-  .verified li :global(svg) {
-    color: var(--pr-clean);
-  }
-  .verified li b {
-    color: var(--pr-clean);
-    font-weight: 700;
-  }
-  .verified .off :global(svg),
-  .verified .off b {
-    color: var(--pr-bad);
   }
   .yes {
     border: 0;
@@ -848,14 +805,30 @@ Type details to see every finding first.
   .signs a:hover > :global(svg:last-child) {
     color: var(--pr-accent);
   }
+  /* The names inside a sign: highlighted in the box's red, not set as code. */
   .signs code {
+    padding: 0.08em 0.38em;
+    border: 0;
+    border-radius: 4px;
+    box-shadow: none;
+    background: color-mix(in srgb, var(--pr-bad) 9%, transparent);
+    color: var(--pr-bad);
+    font-family: inherit;
+    font-size: inherit;
     font-weight: 600;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+  :global([data-theme='dark']) .signs code {
+    background: color-mix(in srgb, var(--pr-bad) 14%, transparent);
   }
 
   /* The cleanup: five steps from the install, beside a real run. */
+  /* The cleanup, on the light ground, edge to edge. */
   .runbook {
-    margin-top: clamp(2rem, 4vw, 2.5rem);
-    padding-bottom: clamp(3rem, 7vw, 5rem);
+    padding-block: clamp(3rem, 7vw, 5rem);
+    border-block: 1px solid var(--pr-border);
+    background: var(--pr-calm);
     scroll-margin-top: calc(var(--nav-height) + 1rem);
   }
   /* Every section label on this page in the same mono face. */
@@ -863,7 +836,7 @@ Type details to see every finding first.
     font-family: var(--font-mono);
     letter-spacing: 0.08em;
   }
-  .runbook > h2 {
+  .runbook-in > h2 {
     font-size: clamp(1.625rem, 1.3rem + 1.3vw, 2.125rem);
     letter-spacing: -0.03em;
   }
@@ -1017,6 +990,25 @@ Type details to see every finding first.
     flex: none;
     margin-top: 0.15rem;
   }
+  /* On the cleanup's light ground the code blocks become cream wells, with
+   * a firmer edge, and the chosen tab a light pill on the darker track. */
+  .runbook :global(.run-block pre),
+  .runbook .step .code-block :global(pre) {
+    border: 1px solid var(--pr-border-strong);
+    background: var(--pr-bg) !important;
+  }
+  .runbook :global([role='tab'][aria-selected='true']) {
+    background: var(--pr-code-bg);
+  }
+  .runbook .step :global(p code),
+  .runbook .step :global(li code) {
+    border: 1px solid var(--pr-border);
+    background: var(--pr-bg);
+  }
+  .runbook :global(.copy-btn) {
+    border-color: var(--pr-border-strong);
+    background: var(--pr-code-bg);
+  }
   /* The closing note under the steps and the run, across the full width. */
   .after {
     margin: 2rem 0 0;
@@ -1163,9 +1155,9 @@ Type details to see every finding first.
   /* Check it before you run it: proof tiles on the page's own ground. Every
    * tile has the same anatomy (tag, heading or figure, artefact, caption), so
    * a row lines up across its tiles. */
+  /* No line of its own on top: the cleanup above ends with one. */
   .trust {
     padding-block: clamp(3rem, 7vw, 5rem);
-    border-top: 1px solid var(--pr-border);
   }
   .trust h2 {
     font-size: clamp(1.625rem, 1.3rem + 1.3vw, 2.125rem);
@@ -1508,9 +1500,17 @@ Type details to see every finding first.
 
   /* Latest updates: a section of its own at the end. */
   /* The last section: the footer's own top margin gives the space below. */
+  /* The last section, on the light ground like the cleanup, running straight
+   * into the footer's top line. */
   .updates {
-    padding-block: clamp(3rem, 7vw, 5rem) 0;
+    padding-block: clamp(3rem, 7vw, 5rem);
     border-top: 1px solid var(--pr-border);
+    background: var(--pr-calm);
+  }
+  /* This page's styles load on this page only, so the footer elsewhere keeps
+   * its space above. */
+  :global(#main + .site-footer) {
+    margin-top: 0;
   }
   .latest-lead {
     margin: 0.5rem 0 0;
