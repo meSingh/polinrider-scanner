@@ -11,6 +11,48 @@
 #
 # First filled on 2026-11-04 from a read of each page that day.
 
+- id: safedep-io-blog-polinrider-python-loader-ethereum-calldata
+  url: https://safedep.io/blog/polinrider-python-loader-ethereum-calldata/
+  source: SafeDep
+  title: "PolinRider Moves to Python with an Ethereum Calldata Loader"
+  date: "2026-11-24"
+  summary: "PolinRider now ships a Python loader that reads its server address from Ethereum transaction data."
+
+- id: stepsecurity-io-blog-polinrider-malware-open-source-pull-requests
+  url: https://www.stepsecurity.io/blog/polinrider-malware-open-source-pull-requests
+  source: StepSecurity
+  title: "PolinRider Malware Force-Pushed Into AsyncAPI, CircuitVerse and Open Food Facts Pull Requests"
+  date: "2026-11-26"
+  summary: "The loader was force-pushed into pull requests on three open source projects, and CircuitVerse's CI ran it and published 40 installers."
+
+- id: stepsecurity-io-blog-accurasofthire-fake-interview-developer-machines
+  url: https://www.stepsecurity.io/blog/accurasofthire-fake-interview-developer-machines
+  source: StepSecurity
+  title: "The Take-Home Test That Runs on Your Work Laptop"
+  date: "2026-11-13"
+  summary: "A fake hiring company sends developers a take-home test that runs the loader, and the loader's server history is decoded."
+
+- id: abnormal-ai-blog-polinrider-fake-coding-assignments
+  url: https://abnormal.ai/blog/polinrider-fake-coding-assignments
+  source: Abnormal AI
+  title: "PolinRider: How Malicious Coding Assignments Steal Developer Secrets and Backdoor Their Tools"
+  date: "2026-11-12"
+  summary: "Two fake coding-assignment repositories deliver PolinRider to job seekers, with the same persistence as earlier builds."
+
+- id: sonatype-com-blog-polinrider-loader-reappears-in-hijacked-npm-packages
+  url: https://www.sonatype.com/blog/polinrider-loader-reappears-in-hijacked-npm-packages
+  source: Sonatype
+  title: "PolinRider Loader Reappears in Hijacked npm Packages"
+  date: "2026-11-04"
+  summary: "Twelve releases of ten hijacked npm packages carry the PolinRider loader again."
+
+- id: blog-gitguardian-com-ghostaction-x-polinrider
+  url: https://blog.gitguardian.com/ghostaction-x-polinrider/
+  source: GitGuardian
+  title: "GhostAction Crosses Paths With PolinRider: Inside the October Escalation"
+  date: "2026-10-27"
+  summary: "PolinRider loaders were force-pushed over GhostAction commits between 22 and 26 October, with a new wallet, a fallback server and new font names."
+
 - id: opensourcemalware-com-blog-polinrider-malware-found-in-2025-npm-packages
   url: https://opensourcemalware.com/blog/polinrider-malware-found-in-2025-npm-packages
   source: OpenSourceMalware
