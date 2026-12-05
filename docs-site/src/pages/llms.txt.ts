@@ -23,7 +23,7 @@ export const GET: APIRoute = async () => {
     `Content policy: ${policy}`,
     '',
     '## Start here',
-    link('The PolinRider threat', f.pages.threat.url, 'what it is, how it spreads, the signs, key facts with sources, questions people ask'),
+    link('The PolinRider threat', f.pages.threat.url, 'what it is, how it spreads, the signs, a timeline of outside reports and who is behind it'),
     link('Quick start', `${SITE_URL}/docs/quick-start/`, 'install, verify and run the scanner'),
     link('Is it PolinRider or a false alarm?', f.pages.updates.find((u) => u.url.endsWith('/polinrider-or-false-alarm/'))!.url, 'how to read a result'),
     link('Removing PolinRider: do it in this order', `${SITE_URL}/docs/guides/order/`, 'why it comes back, and the order that stops it'),

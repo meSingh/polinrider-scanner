@@ -2,11 +2,11 @@
 // What is PolinRider? (/what-is-polinrider/), an explainer designed as a
 // page rather than a document, in the home page's design. The hero answers
 // the question with an at-a-glance card beside it; the key figures follow,
-// then who is at risk. The middle of the page is one attack chain: how it
-// gets in, what it does, how it spreads and why Git history looks clean,
-// each stage beside a real artefact from the site's own pages. Then the
-// signs, and quieter reference material: related malware, attribution, key
-// facts, the timeline and the sources. Written for a person, not a
+// then the signs. The middle of the page is one attack chain: how it gets
+// in, what it does, how it spreads and why Git history looks clean, each
+// stage beside a real artefact from the site's own pages. Then who is at
+// risk, and quieter reference material: the timeline, read from Updates,
+// then related malware and attribution. Written for a person, not a
 // researcher. Every figure and claim keeps its source and its qualifier
 // ("about", "reports name", "researchers link").
 import Base from '../../layouts/Base.astro';
@@ -20,7 +20,8 @@ import { lastUpdated } from '../../git';
 import { firstCommitDay } from '../../sources.mjs';
 import { ogImage } from '../../og';
 import { answer } from '../../threat-data';
-import { newsPosts } from '../../news';
+import { inline, newsPosts, timeline } from '../../news';
+import { longDate } from '../../releaseDate';
 const articleUrl = Object.fromEntries((await newsPosts()).map((p) => [p.id, p.href]));
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -50,40 +51,37 @@ const takes = [
   'Cryptocurrency wallets and their recovery phrases',
 ];
 
-const timeline = [
-  { when: 'May 2025', text: 'The earliest known PolinRider code, found later in nine npm versions published after an account takeover.', source: 'OpenSourceMalware, 30 October 2026', href: src.osm2025 },
-  { when: '8 March 2026', text: 'First public report: hidden JavaScript added to config files in hundreds of GitHub repositories.', source: 'OpenSourceMalware', href: src.osmMarch },
-  { when: '31 March 2026', text: 'The editor task that runs on folder open, and the history rewriting, described as part of the same operation.', source: 'OpenSourceMalware', href: src.osmTasks },
-  { when: '12 April 2026', text: 'About 1,951 infected repositories across 1,047 owners. Fake font files become part of the kit.', source: 'OpenSourceMalware', href: src.osmApril },
-  { when: '4 July 2026', text: '108 malicious packages and extensions across npm, Packagist, Go and Chrome.', source: 'The Hacker News', href: src.thn },
-  { when: '15 July 2026', text: 'About 4,367 infected repositories across 2,152 owners.', source: 'OpenSourceMalware', href: src.osmBlast },
-  { when: '9 September 2026', text: 'An operator seen working by hand on a decoy network, installing a stealer and a clipboard monitor.', source: 'Deception.Pro', href: src.dp },
-  { when: '26 September 2026', text: 'Fake font files renamed and moved, to get past detection.', source: 'OpenSourceMalware', href: src.osmAb },
-  { when: '30 September 2026', text: 'A loader that reads its server addresses from Ethereum, found in 35 GitHub repositories.', source: 'SafeDep', href: src.safedepEth },
-];
+// The timeline: everything on Updates (our articles, the weekly indicator
+// reviews and outside articles), newest first. The three latest, then the
+// middle as a blurred block with a link to Updates, then the two that
+// started it. Six or fewer are all shown. One row shape for every kind: an
+// article of ours by its title, a review by its headline, an outside
+// article by our summary; each ends in "Read more", whose accessible name
+// carries the title, and the publisher for an outside article.
+const entries = (await timeline()).map((t) => ({
+  when: longDate(t.date),
+  date: t.date,
+  text:
+    t.kind === 'review'
+      ? inline(t.title)
+      : t.kind === 'reading'
+        ? t.summary
+        : inline(t.title),
+  name: t.source ? `${t.title}, ${t.source}` : t.title,
+  href: t.href,
+  external: t.kind === 'reading',
+}));
+const squeeze = entries.length > 6;
+const tlTop = squeeze ? entries.slice(0, 3) : entries;
+const tlHidden = squeeze ? entries.slice(3, -2) : [];
+const tlBlur = tlHidden.slice(0, 3);
+const tlStart = squeeze ? entries.slice(-2) : [];
+const monthYear = (d: string) => longDate(d).replace(/^\d+ /, '');
+const between = tlHidden.length
+  ? `between ${monthYear(tlHidden.at(-1)!.date)} and ${monthYear(tlHidden[0].date)}`
+  : '';
 
 
-const sources = [
-  ['OpenSourceMalware', "Hundreds of GitHub Repos Compromised By DPRK's PolinRider Campaign", src.osmMarch, '8 March 2026'],
-  ['OpenSourceMalware', 'PolinRider Confirmed Footprint Grows 6.5x Since March', src.osmBlast, '15 July 2026'],
-  ['OpenSourceMalware', 'PolinRider is A/B Testing its Way Past Your Detections', src.osmAb, '26 September 2026'],
-  ['OpenSourceMalware', "How to Investigate a GitHub Repo's Real History", src.osmHistory, '6 October 2026'],
-  ['The Hacker News', 'North Korean Hackers Publish 108 Malicious Packages and Extensions in PolinRider Campaign', src.thn, '4 July 2026'],
-  ['SafeDep', 'PolinRider Switches to Ethereum C2 in 30+ Repositories', src.safedepEth, '30 September 2026'],
-  ['SafeDep', 'Inside MicrosoftSystem64: A Supply Chain RAT Exfiltrating to HuggingFace', src.safedepMs64, '28 May 2026'],
-  ['Deception.Pro', 'Hands-on-Keyboard Activity from the DPRK "PolinRider" Supply Chain Attack', src.dp, '9 September 2026'],
-] as const;
-
-// Key facts: short statements a reader (or an answer engine) can quote,
-// each with the source that says it. Restated from the sections below.
-const facts = [
-  { text: 'PolinRider is malware that hides inside software projects, steals developers\u2019 logins and spreads by pushing infected code with their own accounts.', source: 'OpenSourceMalware', href: src.osmMarch },
-  { text: 'Security researchers link it to North Korea.', source: 'The Hacker News', href: src.thn },
-  { text: 'Opening an infected folder in the editor is enough to run it.', source: 'OpenSourceMalware', href: src.osmMarch },
-  { text: 'It hides its loader in fake .woff2 font files and in code added after the end of config files.', source: 'OpenSourceMalware', href: src.osmAb },
-  { text: 'temp_auto_push.bat rewrites your last commit with the original date, so git log looks clean; GitHub\u2019s push record does not.', source: 'OpenSourceMalware', href: src.osmHistory },
-  { text: 'Reports name the DEV#POPPER remote access tool and the OmniStealer password stealer as its payloads.', source: 'The Hacker News', href: src.thn },
-];
 // At a glance: one line each, restated from the sections below.
 const glance = [
   { icon: 'codefile', label: 'What', text: 'Malware that hides inside software projects' },
@@ -157,29 +155,67 @@ const schema = [
       </ul>
     </section>
 
-    <section class="wrap risk" aria-labelledby="am-i-at-risk">
-      <div class="risk-tile">
-        <div class="risk-head">
-          <p class="eyebrow warn">Risk</p>
-          <h2 id="am-i-at-risk">Am I at risk?</h2>
-          <p>You could be if you write code and, in the last year or so, you did any of these:</p>
+    <section class="wrap signs-sec" aria-labelledby="signs-to-look-for">
+      <div class="signs-card">
+        <div class="signs-head">
+          <p class="eyebrow warn">Signs you have it</p>
+          <h2 id="signs-to-look-for">Signs you might be infected with PolinRider malware</h2>
+          <p>Each of these is something you can see in a project or on your computer.</p>
         </div>
-        <ul class="checklist">
-          <li>installed an npm, Go or Composer package;</li>
-          <li>installed a VS Code or Cursor extension;</li>
-          <li>opened someone else's project in your editor, including one you cloned to review;</li>
-          <li>did a "take-home" coding test for a job interview.</li>
+        <ul class="signs">
+          <li>
+            <span class="chip"><Icon name="font" size={18} /></span>
+            <div>
+              <h3>A font file that is really code</h3>
+              <p>A file such as <PathCode path="public/fonts/fa-solid-400.woff2" /> that holds JavaScript instead of a font. A real <code>.woff2</code> font starts with the letters <code>wOF2</code>. The names keep changing.</p>
+              <a class="more" href={articleUrl['2026-11-04-fake-font-javascript']}>Read more<span class="sr-only">: fake font files</span> <Icon name="arrow" size={15} /></a>
+            </div>
+          </li>
+          <li>
+            <span class="chip"><Icon name="folder" size={18} /></span>
+            <div>
+              <h3>An editor task that runs when you open the folder</h3>
+              <p>A <PathCode path=".vscode/tasks.json" /> with <code>"runOn": "folderOpen"</code>, often labelled like a normal tool such as <code>eslint-check</code>, with its output hidden.</p>
+            </div>
+          </li>
+          <li>
+            <span class="chip"><Icon name="codefile" size={18} /></span>
+            <div>
+              <h3>Code after the end of a config file</h3>
+              <p>In <code>postcss.config.mjs</code>, <code>tailwind.config.js</code>, <code>eslint.config.mjs</code> and similar, extra code after the real end of the file, often pushed far to the right by a long run of spaces.</p>
+            </div>
+          </li>
+          <li>
+            <span class="chip"><Icon name="terminal" size={18} /></span>
+            <div>
+              <h3>temp_auto_push.bat</h3>
+              <p>In a project or listed in a <code>.gitignore</code> nobody on your team wrote. It means a computer that pushes to that project is infected.</p>
+              <a class="more" href={articleUrl['2026-11-04-temp-auto-push-bat']}>Read more<span class="sr-only">: temp_auto_push.bat</span> <Icon name="arrow" size={15} /></a>
+            </div>
+          </li>
+          <li>
+            <span class="chip"><Icon name="undo" size={18} /></span>
+            <div>
+              <h3>It keeps coming back</h3>
+              <p>Your antivirus removes it and it is back the next time you run <code>npm run dev</code>. Something that starts it has not been found yet.</p>
+              <a class="more" href={articleUrl['2026-11-04-polinrider-keeps-coming-back']}>Read more<span class="sr-only">: when it keeps coming back</span> <Icon name="arrow" size={15} /></a>
+            </div>
+          </li>
+          <li>
+            <span class="chip"><Icon name="computer" size={18} /></span>
+            <div>
+              <h3>MicrosoftSystem64</h3>
+              <p>Running on your computer, or folders named <code>.pcl-data</code> and <code>.pcl-state</code> in your home folder. That is related malware, below.</p>
+              <a class="more" href={articleUrl['2026-11-04-microsoftsystem64']}>Read more<span class="sr-only">: MicrosoftSystem64</span> <Icon name="arrow" size={15} /></a>
+            </div>
+          </li>
         </ul>
-        <p class="risk-foot">
-          None of these is unusual, which is the point. A check takes a few minutes:{' '}
-          <a href={`${base}/docs/quick-start/`}>install and run polinrider</a>.
-        </p>
       </div>
     </section>
 
     <section class="wrap chain-sec" aria-labelledby="unfolds-h">
       <p class="eyebrow">The attack</p>
-      <h2 id="unfolds-h">How an infection unfolds</h2>
+      <h2 id="unfolds-h">How a PolinRider infection starts</h2>
 
       <ol class="chain">
         <li class="stage">
@@ -314,67 +350,79 @@ const schema = [
       </ol>
     </section>
 
-    <section class="wrap signs-sec" aria-labelledby="signs-to-look-for">
-      <div class="signs-card">
-        <div class="signs-head">
-          <p class="eyebrow warn">Signs you have it</p>
-          <h2 id="signs-to-look-for">Signs you might be infected</h2>
-          <p>Each of these is something you can see in a project or on your computer.</p>
+    <section class="wrap risk" aria-labelledby="am-i-at-risk">
+      <div class="risk-tile">
+        <div class="risk-head">
+          <p class="eyebrow warn">Risk</p>
+          <h2 id="am-i-at-risk">Am I at risk?</h2>
+          <p>You could be if you write code and, in the last year or so, you did any of these:</p>
         </div>
-        <ul class="signs">
-          <li>
-            <span class="chip"><Icon name="font" size={18} /></span>
-            <div>
-              <h3>A font file that is really code</h3>
-              <p>A file such as <PathCode path="public/fonts/fa-solid-400.woff2" /> that holds JavaScript instead of a font. A real <code>.woff2</code> font starts with the letters <code>wOF2</code>. The names keep changing.</p>
-              <a class="more" href={articleUrl['2026-11-04-fake-font-javascript']}>Read more<span class="sr-only">: fake font files</span> <Icon name="arrow" size={15} /></a>
-            </div>
-          </li>
-          <li>
-            <span class="chip"><Icon name="folder" size={18} /></span>
-            <div>
-              <h3>An editor task that runs when you open the folder</h3>
-              <p>A <PathCode path=".vscode/tasks.json" /> with <code>"runOn": "folderOpen"</code>, often labelled like a normal tool such as <code>eslint-check</code>, with its output hidden.</p>
-            </div>
-          </li>
-          <li>
-            <span class="chip"><Icon name="codefile" size={18} /></span>
-            <div>
-              <h3>Code after the end of a config file</h3>
-              <p>In <code>postcss.config.mjs</code>, <code>tailwind.config.js</code>, <code>eslint.config.mjs</code> and similar, extra code after the real end of the file, often pushed far to the right by a long run of spaces.</p>
-            </div>
-          </li>
-          <li>
-            <span class="chip"><Icon name="terminal" size={18} /></span>
-            <div>
-              <h3>temp_auto_push.bat</h3>
-              <p>In a project or listed in a <code>.gitignore</code> nobody on your team wrote. It means a computer that pushes to that project is infected.</p>
-              <a class="more" href={articleUrl['2026-11-04-temp-auto-push-bat']}>Read more<span class="sr-only">: temp_auto_push.bat</span> <Icon name="arrow" size={15} /></a>
-            </div>
-          </li>
-          <li>
-            <span class="chip"><Icon name="undo" size={18} /></span>
-            <div>
-              <h3>It keeps coming back</h3>
-              <p>Your antivirus removes it and it is back the next time you run <code>npm run dev</code>. Something that starts it has not been found yet.</p>
-              <a class="more" href={articleUrl['2026-11-04-polinrider-keeps-coming-back']}>Read more<span class="sr-only">: when it keeps coming back</span> <Icon name="arrow" size={15} /></a>
-            </div>
-          </li>
-          <li>
-            <span class="chip"><Icon name="computer" size={18} /></span>
-            <div>
-              <h3>MicrosoftSystem64</h3>
-              <p>Running on your computer, or folders named <code>.pcl-data</code> and <code>.pcl-state</code> in your home folder. That is related malware, below.</p>
-              <a class="more" href={articleUrl['2026-11-04-microsoftsystem64']}>Read more<span class="sr-only">: MicrosoftSystem64</span> <Icon name="arrow" size={15} /></a>
-            </div>
-          </li>
+        <ul class="checklist">
+          <li>installed an npm, Go or Composer package;</li>
+          <li>installed a VS Code or Cursor extension;</li>
+          <li>opened someone else's project in your editor, including one you cloned to review;</li>
+          <li>did a "take-home" coding test for a job interview.</li>
         </ul>
+        <p class="risk-foot">
+          None of these is unusual, which is the point. A check takes a few minutes:{' '}
+          <a href={`${base}/docs/quick-start/`}>install and run polinrider</a>.
+        </p>
       </div>
     </section>
 
     <div class="wrap reference">
-      <p class="eyebrow">Reference</p>
-      <div class="ref-grid">
+      <section class="ref-block" aria-labelledby="timeline">
+        <h2 id="timeline">Timeline</h2>
+        <ol class="tl">
+          {tlTop.map((t) => (
+            <li>
+              <span class="when">{t.when}</span>
+              <span class="dot" aria-hidden="true"></span>
+              <span class="what">
+                <Fragment set:html={t.text} />{' '}
+                {t.external ? (
+                  <a class="tl-read" href={t.href} aria-label={`Read more: ${t.name} (opens in a new tab)`} {...ext}>Read more</a>
+                ) : (
+                  <a class="tl-read" href={t.href} aria-label={`Read more: ${t.name}`}>Read more</a>
+                )}
+              </span>
+            </li>
+          ))}
+          {squeeze && (
+            <li class="tl-more">
+              <div class="tl-blur" aria-hidden="true" inert>
+                {tlBlur.map((t) => (
+                  <div class="tl-row">
+                    <span class="when">{t.when}</span>
+                    <span class="dot"></span>
+                    <span class="what"><Fragment set:html={t.text} /> Read more</span>
+                  </div>
+                ))}
+              </div>
+              <p class="tl-link">
+                <a class="textlink" href={`${base}/updates/`}>See the complete timeline <Icon name="arrow" size={16} /></a>
+                <span class="tl-count">{tlHidden.length} more updates {between}</span>
+              </p>
+            </li>
+          )}
+          {tlStart.map((t) => (
+            <li>
+              <span class="when">{t.when}</span>
+              <span class="dot" aria-hidden="true"></span>
+              <span class="what">
+                <Fragment set:html={t.text} />{' '}
+                {t.external ? (
+                  <a class="tl-read" href={t.href} aria-label={`Read more: ${t.name} (opens in a new tab)`} {...ext}>Read more</a>
+                ) : (
+                  <a class="tl-read" href={t.href} aria-label={`Read more: ${t.name}`}>Read more</a>
+                )}
+              </span>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <div class="ref-grid ref-after">
         <section class="ref" aria-labelledby="related-malware-microsoftsystem64">
           <h2 id="related-malware-microsoftsystem64">Related malware: MicrosoftSystem64</h2>
           <p>
@@ -400,40 +448,6 @@ const schema = [
           </p>
         </section>
       </div>
-
-      <section class="ref-block" aria-labelledby="key-facts">
-        <h2 id="key-facts">Key facts</h2>
-        <ul class="facts">
-          {facts.map((f) => (
-            <li>
-              {f.text}{' '}
-              <a class="source" href={f.href} {...ext}>{f.source}<span class="sr-only"> (opens in a new tab)</span></a>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section class="ref-block" aria-labelledby="timeline">
-        <h2 id="timeline">Timeline</h2>
-        <ol class="tl">
-          {timeline.map((t) => (
-            <li>
-              <span class="when">{t.when}</span>
-              <span class="dot" aria-hidden="true"></span>
-              <span class="what">{t.text} <a href={t.href} {...ext}>{t.source}<span class="sr-only"> (opens in a new tab)</span></a></span>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section class="ref-block" aria-labelledby="sources">
-        <h2 id="sources">Sources</h2>
-        <ol class="sources">
-          {sources.map(([pub, title, href, date]) => (
-            <li><span class="src-pub">{pub} · {date}</span><a href={href} {...ext}>{title}</a></li>
-          ))}
-        </ol>
-      </section>
     </div>
   </div>
 
@@ -681,7 +695,7 @@ const schema = [
 
   /* Am I at risk? One checklist tile. */
   .risk {
-    margin-top: clamp(2.5rem, 6vw, 4rem);
+    margin-top: clamp(3.5rem, 8vw, 5.5rem);
   }
   .risk-tile {
     display: grid;
@@ -1086,7 +1100,7 @@ const schema = [
 
   /* Signs: one card, like the signs card in the home hero. */
   .signs-sec {
-    margin-top: clamp(3.5rem, 8vw, 5.5rem);
+    margin-top: clamp(2.5rem, 6vw, 4rem);
   }
   .signs-card {
     padding: clamp(1.5rem, 3vw, 2rem);
@@ -1176,29 +1190,10 @@ const schema = [
     margin-bottom: 0;
   }
   .ref-block {
+    margin-top: 0;
+  }
+  .ref-after {
     margin-top: 2.5rem;
-  }
-  .facts {
-    display: grid;
-    gap: 0.6rem 2.5rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  @media (min-width: 52rem) {
-    .facts {
-      grid-template-columns: 1fr 1fr;
-    }
-  }
-  .facts li {
-    padding-inline-start: 0.9rem;
-    border-inline-start: 2px solid var(--pr-border-strong);
-    line-height: 1.55;
-  }
-  .facts .source {
-    color: var(--pr-muted);
-    font-size: var(--text-sm);
-    white-space: nowrap;
   }
   .tl {
     position: relative;
@@ -1234,15 +1229,15 @@ const schema = [
   }
   @media (min-width: 50rem) {
     .tl::before {
-      left: 9.4rem;
+      left: 10.9rem;
     }
     .tl li {
-      grid-template-columns: 8rem minmax(0, 1fr);
+      grid-template-columns: 9.5rem minmax(0, 1fr);
       gap: 0 2.4rem;
       padding-left: 0;
     }
     .tl .dot {
-      left: 9rem;
+      left: 10.5rem;
     }
     .tl .when {
       text-align: end;
@@ -1257,28 +1252,81 @@ const schema = [
     color: var(--pr-muted);
     font-size: var(--text-sm);
   }
-  .sources {
-    display: grid;
-    gap: 0.9rem 2.5rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
+  .tl .what a.tl-read {
+    white-space: nowrap;
   }
-  @media (min-width: 52rem) {
-    .sources {
-      grid-template-columns: 1fr 1fr;
+  /* The compressed middle: real rows as texture only, blurred and faded at
+   * both ends, with the link to the whole list over them. */
+  .tl li.tl-more {
+    display: block;
+    padding-bottom: 1.1rem;
+  }
+  .tl-blur {
+    display: grid;
+    align-content: space-evenly;
+    gap: 1.1rem;
+    min-height: 8rem;
+    filter: blur(4px);
+    opacity: 0.5;
+    pointer-events: none;
+    user-select: none;
+    mask-image: linear-gradient(to bottom, transparent, #000 30%, #000 70%, transparent);
+  }
+  .tl-row {
+    position: relative;
+    display: grid;
+    gap: 0.2rem;
+  }
+  .tl-row .dot {
+    left: -1.9rem;
+  }
+  .tl-link {
+    position: absolute;
+    inset: 0 0 1.1rem 1.9rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    margin: 0;
+    text-align: center;
+  }
+  .tl-link .textlink {
+    padding: 0.35rem 0.9rem;
+    border: 1px solid var(--pr-border-strong);
+    border-radius: 999px;
+    background: var(--pr-bg);
+  }
+  .tl-count {
+    padding: 0.05rem 0.5rem;
+    border-radius: 6px;
+    background: var(--pr-bg);
+    color: var(--pr-muted);
+    font-size: var(--text-sm);
+  }
+  @media (min-width: 50rem) {
+    .tl-row {
+      grid-template-columns: 9.5rem minmax(0, 1fr);
+      gap: 0 2.4rem;
+    }
+    .tl-row .dot {
+      left: 10.5rem;
+    }
+    .tl-row .when {
+      text-align: end;
+    }
+    .tl-link {
+      inset: 0 0 1.1rem 11.9rem;
     }
   }
-  .sources li {
-    display: grid;
-    gap: 0.15rem;
-    line-height: 1.45;
-  }
-  .src-pub {
-    color: var(--pr-muted);
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    letter-spacing: 0.02em;
+  @media print {
+    .tl-blur {
+      display: none;
+    }
+    .tl-link {
+      position: static;
+      align-items: flex-start;
+    }
   }
 
   /* The next step. */
