@@ -24,3 +24,10 @@ the download log began, which have no month. Clones are logged from the
 first day of clones.json; GitHub keeps no clone counts older than 14 days,
 so none exist before it. A day of the scanner's or the action's clones is
 added only once its checkouts are counted, two days after it.
+
+`last-30-days.json`: release downloads, clones by others and their total in
+the last 30 logged days. The total is the number on the site's home page.
+`from` and `to` are the first and last day counted and `days` how many that
+is: fewer than 30 while the download log is younger than that, because
+downloads from before the log have no day. Clones are counted over the same
+days.
