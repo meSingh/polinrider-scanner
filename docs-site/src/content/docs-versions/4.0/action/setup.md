@@ -28,7 +28,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: meSingh/polinrider-action@7bec41bde77d8299e3c3960de4ad518570fa9922 # v1.1.3
+      - uses: meSingh/polinrider-action@98417c240b6c2fda83ffc30a17ce725b9da6f1e7 # v1.1.4
 ```
 
 What each part does:
@@ -55,11 +55,11 @@ GitHub guarantees cannot change. The
 each release. To read a release's SHA from the command line:
 
 ```bash
-gh api repos/meSingh/polinrider-action/commits/v1.1.3 --jq .sha
+gh api repos/meSingh/polinrider-action/commits/v1.1.4 --jq .sha
 ```
 
 The release notes of each version name the polinrider version it runs.
-v1.1.3 runs polinrider 3.3.3.
+v1.1.4 runs polinrider 4.0.0.
 
 ## Let Dependabot move the pin
 
