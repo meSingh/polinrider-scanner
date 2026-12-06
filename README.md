@@ -209,8 +209,8 @@ gh attestation verify polinrider-vX.Y.Z-linux-x86_64.tar.gz --repo meSingh/polin
 | OpenSSF Baseline level 1 | Meets level 1 of the OpenSSF's security baseline, a set of controls mapped to frameworks such as the EU Cyber Resilience Act |
 | Signed commits | Every commit was made by the key holder. This is the direct counter to the campaign's backdated-amend technique |
 | Build provenance on releases | Each binary came from this repository's CI at that tag, unmodified |
-| Immutable releases | From 3.3.3 on, a published release's files and tag cannot be changed, even by the owner |
-| Protected `main` | No force pushes, no deletions, even by the owner |
+| Immutable releases | From 3.3.3 on, a published release's files and tag cannot be changed |
+| Protected `main` | No force pushes, no deletions |
 | Pinned action SHAs | No workflow here can change under you when a third party moves a tag |
 | Updates wait a week | New releases of the actions the workflows pin are held for 7 days before Dependabot proposes them, the window in which hijacked releases usually get caught. Security fixes arrive at once |
 | Zero runtime dependencies | The crate depends on nothing, so nothing is fetched to build it or to run it |
