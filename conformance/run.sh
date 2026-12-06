@@ -94,6 +94,11 @@ NETIP="$(sed -e '/^#/d' -e '/^$/d' "$ROOT/ioc/network.txt" | grep -E '^[0-9]+(\.
 # first entry ever stops being, fail here rather than pass a case that proves
 # nothing.
 [[ ${#IMPLANT} -gt 15 ]] || { echo "the first implant name is not longer than 15 bytes; the kernel-truncation case needs one that is" >&2; exit 3; }
+# An address written base64-encoded, the way the TypeScript loader of
+# 2026-11-28 carries its wallet: the first strong.txt line that is base64 of
+# "0x...". Picked from ioc/ like the rest. ADR-0080.
+STRONG_B64="$(sed -e '/^#/d' -e '/^$/d' "$ROOT/ioc/strong.txt" | grep -m1 '^MHh')"
+[[ -n "$STRONG_B64" ]] || { echo "strong.txt holds no base64-encoded address" >&2; exit 3; }
 # The campaign hides the payload behind roughly 280 spaces of padding.
 PAD="$(printf '%280s' '')"
 
@@ -200,6 +205,7 @@ snapshot() {
 
 subst() { printf '%s' "$1" \
   | sed -e "s|{{STRONG_U}}|$STRONG_U_SED|g" \
+        -e "s|{{STRONG_B64}}|$STRONG_B64|g" \
         -e "s|{{STRONG}}|$STRONG|g" -e "s|{{WEAK}}|$WEAK|g" \
         -e "s|{{BADPKG}}|$BADPKG|g" -e "s|{{PAD}}|$PAD|g" \
         -e "s|{{IMPLANT_CUT}}|$IMPLANT_CUT|g" -e "s|{{IMPLANT}}|$IMPLANT|g" \
@@ -445,7 +451,10 @@ run_case() {
     FORGE_STATE="$tmp/forge"
     build_forge "$cf" "$FORGE_STATE"
   fi
-  IOC_DIR=""
+  # Always named: the binary looks beside itself for ioc/ and no longer in
+  # the current folder (ADR-0080), and a build under $CARGO_TARGET_DIR has
+  # none beside it. A case with known hashes points at its own copy instead.
+  IOC_DIR="$ROOT/ioc"
   if [[ "$(jq -r 'has("known_hashes")' "$cf")" == "true" ]]; then
     IOC_DIR="$tmp/ioc"
     cp -R "$ROOT/ioc" "$IOC_DIR"
@@ -871,7 +880,7 @@ refusals() {
   }
   mkdir -p "$tmp/empty"
   check_closed_pipe "--version, nobody reading"       0 --version
-  check_closed_pipe "a clean scan, nobody reading"    0 check --fs-only "$tmp/empty"
+  check_closed_pipe "a clean scan, nobody reading"    0 check --fs-only --ioc "$ROOT/ioc" "$tmp/empty"
 
   # The ask for support (ADR-0079) is for a person at a terminal. A pipe, a
   # log or CI never sees it: not the line under the banner, not the closing
@@ -890,8 +899,8 @@ refusals() {
     fi
   }
   check_no_support "--version into a pipe"            "" --version
-  check_no_support "a clean check into a pipe"        "" check --fs-only "$tmp/empty"
-  check_no_support "a clean guide into a pipe"        "folder\n$tmp/empty\n\ndone\nyes\n" guide
+  check_no_support "a clean check into a pipe"        "" check --fs-only --ioc "$ROOT/ioc" "$tmp/empty"
+  check_no_support "a clean guide into a pipe"        "folder\n$tmp/empty\n\ndone\nyes\n" guide --ioc "$ROOT/ioc"
   check_refusal "clean handed host state"            clean --host-state "$tmp" "$tmp"
   check_refusal "clean handed --fs-only"             clean --fs-only "$tmp"
   rm -rf "$tmp"

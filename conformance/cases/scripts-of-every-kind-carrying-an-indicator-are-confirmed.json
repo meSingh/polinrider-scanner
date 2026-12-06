@@ -1,0 +1,53 @@
+{
+  "why": "The Gradle launcher runs an extensionless android/service, a package.json hook can run an extensionless init, and shell, PowerShell, batch and workflow files are where a loader is started from. Each carrying a confirmed indicator is confirmed, as the GitHub check already confirms them. Documentation that quotes the indicator is set aside, as the GitHub check sets it aside, so a write-up in docs/ is not the payload.",
+  "roots": [
+    "code"
+  ],
+  "files": {
+    "code/app/android/build.gradle.kts": "// {{STRONG}}\n",
+    "code/app/android/service": "{{STRONG}}\n",
+    "code/app/init": "{{STRONG}}\n",
+    "code/app/scripts/deploy.sh": "#!/bin/sh\necho {{STRONG}}\n",
+    "code/app/scripts/setup.ps1": "Write-Host {{STRONG}}\n",
+    "code/app/.github/workflows/build.yml": "on: push\n# {{STRONG}}\n",
+    "code/app/docs/notes.md": "The loader reads {{STRONG}}.\n"
+  },
+  "expect": {
+    "exit": 2,
+    "findings": [
+      {
+        "level": "HIT",
+        "match": "script file contains an indicator",
+        "path": "android/build.gradle.kts"
+      },
+      {
+        "level": "HIT",
+        "match": "script file contains an indicator",
+        "path": "android/service"
+      },
+      {
+        "level": "HIT",
+        "match": "script file contains an indicator",
+        "path": "app/init"
+      },
+      {
+        "level": "HIT",
+        "match": "script file contains an indicator",
+        "path": "scripts/deploy.sh"
+      },
+      {
+        "level": "HIT",
+        "match": "script file contains an indicator",
+        "path": "scripts/setup.ps1"
+      },
+      {
+        "level": "HIT",
+        "match": "script file contains an indicator",
+        "path": ".github/workflows/build.yml"
+      }
+    ],
+    "must_not_report": [
+      "docs/notes.md"
+    ]
+  }
+}

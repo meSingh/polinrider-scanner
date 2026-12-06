@@ -20,7 +20,16 @@
 # Detections", September 2026; recorded in the 2026-09-14 and 2026-09-28
 # indicator reviews. GitGuardian, "GhostAction Crosses Paths With PolinRider:
 # Inside the October Escalation", 2026-10-27 (the .ttf and .lkf forms).
-node +[^ "']*fa-solid(-[0-9]{3})?\.(woff2?|ttf|otf|eot|lkf|llf)
+# From 4.0 also .lfk, .fml and .orc: the file names fa-solid.lfk and
+# fa-solid-700.fml are carried in filenames.txt, and StepSecurity's hunt for
+# the November loaders lists .orc beside them, but node running one from a
+# package.json script matched nothing confirmed. See the 2026-11-30 review.
+# Sources: StepSecurity, "PolinRider Malware Force-Pushed Into AsyncAPI,
+# CircuitVerse and Open Food Facts Pull Requests", 2026-11-26 (the find
+# command over .lkf, .lfk, .fml, .orc, .llf); Abnormal AI, "PolinRider: How
+# Malicious Coding Assignments Steal Developer Secrets and Backdoor Their
+# Tools", 2026-11-12 (.orc).
+node +[^ "']*fa-solid(-[0-9]{3})?\.(woff2?|ttf|otf|eot|lkf|lfk|llf|fml|orc)
 
 # The var z campaign tag, behind the padding: the first statement of the hex
 # blob and var NX table payloads, appended to the last line of a config or
@@ -65,3 +74,37 @@ var z ?= ?'-[^']{1,16}';[^!-~]{0,8}var NX ?= ?\[[0-9]+(, ?[0-9]+){5}\]
 # Switches to Ethereum C2 in 30+ Repositories", September 2026, whose hunt
 # includes global\.i="A. ADR-0058.
 global\.i ?= ?['"]A[0-9]{1,2}(-|'|")
+
+# The string table every 2026 loader variant opens straight after its
+# campaign marker, behind the padding: ;var _$_ and four hex digits, then
+# =(function. The four digits change with every build (46e0, b229, 376e;
+# strong.txt carries two such names as fixed strings). On its own the table
+# is a public obfuscator's output, so the padding and a marker of up to 64
+# characters before it are required: nothing legitimate pushes an obfuscated
+# string table 64 blank characters off-screen. The bracket holds a space and
+# a real tab character.
+# Sources: SafeDep, "PolinRider Switches to Ethereum C2 in 30+ Repositories",
+# September 2026, whose hunt is _\$_[0-9a-f]{4}=\(function; the 2026-11-23
+# indicator review (three 2026 variants read at the commits OpenSourceMalware,
+# "Earliest Known PolinRider Malware Found in 2025 npm Packages", 2026-10-30,
+# lists).
+[ 	]{64,}.{1,64};var _\$_[0-9a-f]{4}=\(function
+
+# The 5- campaign tag on global.i or global.o, in either quote style and with
+# or without spaces. strong.txt carries global.i='5- and global.o='5- in the
+# one spelling the files read so far use; this takes the others.
+# Source: OpenSourceMalware, "Earliest Known PolinRider Malware Found in 2025
+# npm Packages", 2026-10-30 (variants B and B2: ten infected files in four
+# repositories); the 2026-11-23 indicator review, New techniques, item 1.
+global\.[io] ?= ?['"]5-
+
+# The _V version tag written with a dot, set to an A-numbered build: the A6
+# loaders and the A9 stage write global._V = 'A6-...' where earlier builds
+# wrote global['_V']. weak.txt keeps global._V= at review for any value; this
+# confirms the campaign's own numbering, the same shape as the global.i
+# pattern above.
+# Sources: OpenSSF malicious-packages MAL-2026-5634, MAL-2026-6477,
+# MAL-2026-6874, MAL-2026-6476 (Amazon Inspector); SafeDep, "PolinRider Moves
+# to Python with an Ethereum Calldata Loader", 2026-11-24 (the decoded
+# stage); the 2026-11-30 indicator review, New techniques, item 3.
+global\._V ?= ?['"]A[0-9]{1,2}-

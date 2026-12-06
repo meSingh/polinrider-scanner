@@ -427,10 +427,11 @@ weeks that found nothing. Each review keeps its own dated entry, and entries are
 never edited or removed:
 [the indicator reviews](https://polinriderscanner.com/indicator-reviews/).
 
-**Last reviewed: [30 November 2026](https://polinriderscanner.com/indicator-reviews/2026-11-30/).**
+**Last reviewed: [6 December 2026](https://polinriderscanner.com/indicator-reviews/2026-12-06/).**
 
-33 indicators added: the wallets of a new Python loader and a new TypeScript loader, the 0x1eef
-wallet's new server, and nine attacker-owned npm names. The folder check does not read Python files yet.
+8 indicators added and 1 widened for 4.0.0: the Gradle launcher at review, and four patterns that
+close gaps from earlier reviews. From 4.0.0 the folder check reads Python, Gradle, shell and workflow
+files, so the Python loader is found on disk.
 
 From 2.3.0, the folder and computer checks read `weak.txt` too (ADR-0047).
 Up to 2.2.0, review-tier indicators reach only the CI scanner and the GitHub

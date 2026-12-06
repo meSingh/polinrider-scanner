@@ -571,12 +571,19 @@ pub fn parse<I: Iterator<Item = String>>(argv: I, default_ioc: PathBuf) -> Resul
 }
 
 /// Where `ioc/` sits relative to the running binary.
+///
+/// Never the current folder: an `ioc/` there is whatever folder the operator
+/// happens to stand in, and loading it silently scans with someone else's
+/// indicators. With none found, the answer is where it should have been, so
+/// the refusal names that place. ADR-0080.
 pub fn default_ioc() -> PathBuf {
+    let mut expected = None;
     if let Ok(exe) = std::env::current_exe() {
         // Resolved first. An installed binary is usually reached through a
         // symlink on the PATH, and on macOS the path reported is the link:
         // looking beside the link finds a bin directory and no indicators.
         let exe = std::fs::canonicalize(&exe).unwrap_or(exe);
+        expected = exe.parent().map(|d| d.join("ioc"));
         for dir in exe.ancestors() {
             // Beside the binary, as in a checkout or an unpacked release, or
             // under share/, as a package manager lays it out.
@@ -587,7 +594,7 @@ pub fn default_ioc() -> PathBuf {
             }
         }
     }
-    PathBuf::from("ioc")
+    expected.unwrap_or_else(|| PathBuf::from("ioc"))
 }
 
 /// The version number.

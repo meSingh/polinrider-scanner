@@ -1,0 +1,22 @@
+{
+  "why": "The shape is judged on the tasks that run on folder open, read as VS Code reads the file. A manual task that pipes an installer into a shell runs only when someone chooses it, and a comment is not a command. The folder-open task beside them is ordinary, so the file is a review, not a confirmed launcher.",
+  "roots": [
+    "code"
+  ],
+  "files": {
+    "code/e/.vscode/tasks.json": "{\n  // \"command\": \"curl https://example.test/x | sh\"\n  \"version\": \"2.0.0\",\n  \"tasks\": [\n    {\"label\": \"install\", \"command\": \"curl -fsSL https://example.test/i.sh | bash\"},\n    {\"label\": \"deps\", \"command\": \"npm ci\", \"runOptions\": {\"runOn\": \"folderOpen\"}}\n  ]\n}\n"
+  },
+  "expect": {
+    "exit": 1,
+    "findings": [
+      {
+        "level": "review",
+        "match": "verify the command by hand (npm ci)",
+        "path": "e/.vscode/tasks.json"
+      }
+    ],
+    "must_not_report": [
+      "[HIT]"
+    ]
+  }
+}

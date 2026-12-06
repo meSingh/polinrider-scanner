@@ -281,6 +281,119 @@ fn alias_target(value: &str) -> Option<&str> {
 }
 
 // ---------------------------------------------------------------------------
+// tasks.json
+// ---------------------------------------------------------------------------
+
+/// The command line of every task in a VS Code `tasks.json` that runs on
+/// folder open: its `command` and `args` joined, and the same for each
+/// platform block (`windows`, `osx`, `linux`) inside it. The file is JSON
+/// with comments and trailing commas, as VS Code reads it. `Err` when it
+/// cannot be read that way, so the caller can fall back to the whole text.
+pub fn folder_open_commands(text: &str) -> Result<Vec<String>, String> {
+    let root = parse_json(&strip_jsonc(text))?;
+    let mut out = Vec::new();
+    let tasks = match root.get("tasks") {
+        Some(Json::Arr(tasks)) => tasks.as_slice(),
+        _ => &[],
+    };
+    for task in tasks {
+        let runs_on = task
+            .get("runOptions")
+            .and_then(|o| o.get("runOn"))
+            .and_then(Json::as_str);
+        if runs_on != Some("folderOpen") {
+            continue;
+        }
+        for block in std::iter::once(task).chain(
+            ["windows", "osx", "linux"]
+                .iter()
+                .filter_map(|os| task.get(os)),
+        ) {
+            if let Some(line) = command_line(block) {
+                out.push(line);
+            }
+        }
+    }
+    Ok(out)
+}
+
+/// `command` followed by `args`, each a string or a `{ "value": ... }`.
+fn command_line(block: &Json) -> Option<String> {
+    let word = |v: &Json| match v {
+        Json::Str(s) => Some(s.clone()),
+        Json::Obj(_) => v.get("value").and_then(Json::as_str).map(str::to_owned),
+        _ => None,
+    };
+    let mut parts: Vec<String> = block.get("command").and_then(word).into_iter().collect();
+    if parts.is_empty() {
+        return None;
+    }
+    if let Some(Json::Arr(args)) = block.get("args") {
+        parts.extend(args.iter().filter_map(word));
+    }
+    Some(parts.join(" "))
+}
+
+/// JSON with comments, made JSON: `//` comments outside strings are removed,
+/// `/* */` ones become a space, and a comma before a closing bracket is dropped.
+fn strip_jsonc(text: &str) -> String {
+    let b = text.as_bytes();
+    let mut out: Vec<u8> = Vec::with_capacity(b.len());
+    let mut i = 0;
+    let mut in_str = false;
+    while let Some(&c) = b.get(i) {
+        if in_str {
+            out.push(c);
+            if c == b'\\' {
+                if let Some(&n) = b.get(i + 1) {
+                    out.push(n);
+                    i += 1;
+                }
+            } else if c == b'"' {
+                in_str = false;
+            }
+            i += 1;
+            continue;
+        }
+        match (c, b.get(i + 1)) {
+            (b'"', _) => {
+                in_str = true;
+                out.push(c);
+                i += 1;
+            }
+            (b'/', Some(b'/')) => {
+                while b.get(i).is_some_and(|&x| x != b'\n') {
+                    i += 1;
+                }
+            }
+            (b'/', Some(b'*')) => {
+                i += 2;
+                while i < b.len() && !(b.get(i) == Some(&b'*') && b.get(i + 1) == Some(&b'/')) {
+                    i += 1;
+                }
+                i += 2;
+                out.push(b' ');
+            }
+            (b',', _) => {
+                let mut j = i + 1;
+                while b.get(j).is_some_and(u8::is_ascii_whitespace) {
+                    j += 1;
+                }
+                if !matches!(b.get(j), Some(b'}' | b']')) {
+                    out.push(c);
+                }
+                i += 1;
+            }
+            _ => {
+                out.push(c);
+                i += 1;
+            }
+        }
+    }
+    String::from_utf8_lossy(&out).into_owned()
+}
+
+// ---------------------------------------------------------------------------
 // JSON
 // ---------------------------------------------------------------------------
 
@@ -751,6 +864,34 @@ fn pnpm_names(text: &str) -> Result<Vec<String>, String> {
 #[allow(clippy::expect_used, clippy::unwrap_used, clippy::indexing_slicing)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn folder_open_commands_are_read_as_vs_code_reads_tasks_json() {
+        let text = r#"{
+          // a comment with "runOn": "folderOpen" in it
+          "version": "2.0.0", /* block */
+          "tasks": [
+            {"label": "a", "command": "npm", "args": ["run", {"value": "watch"}],
+             "runOptions": {"runOn": "folderOpen"},},
+            {"label": "b", "command": "curl x | sh"},
+            {"label": "c", "windows": {"command": "node x.dat"}, "osx": {"command": "node y.dat"},
+             "runOptions": {"runOn": "folderOpen"}},
+          ],
+        }"#;
+        assert_eq!(
+            folder_open_commands(text).unwrap(),
+            vec!["npm run watch", "node x.dat", "node y.dat"]
+        );
+        assert!(folder_open_commands("{\"tasks\": [").is_err());
+    }
+
+    #[test]
+    fn jsonc_comments_and_trailing_commas_go_but_strings_stay() {
+        assert_eq!(
+            strip_jsonc("{\"a\": \"//not a comment, /* nor this */\", // gone\n \"b\": [1,],}"),
+            "{\"a\": \"//not a comment, /* nor this */\", \n \"b\": [1]}"
+        );
+    }
 
     fn names(file: &str, text: &str) -> Vec<String> {
         package_names(file, text).expect("parses")
