@@ -29,8 +29,8 @@ cannot be changed, and GitHub signs a record of both. Check the release, then
 your download against it:
 
 ```bash
-gh release verify v3.3.3 --repo meSingh/polinrider-scanner
-gh release verify-asset v3.3.3 polinrider-v3.3.3-macos-arm64.tar.gz --repo meSingh/polinrider-scanner
+gh release verify v4.0.0 --repo meSingh/polinrider-scanner
+gh release verify-asset v4.0.0 polinrider-v4.0.0-macos-arm64.tar.gz --repo meSingh/polinrider-scanner
 ```
 
 From 4.0.0 on, each release also carries an SPDX bill of materials,
