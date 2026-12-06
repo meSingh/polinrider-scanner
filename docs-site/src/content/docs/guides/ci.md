@@ -37,15 +37,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: meSingh/polinrider-action@3476a5c67662149409f5d9db02bcd8bd26879f89 # v1.1.2
+      - uses: meSingh/polinrider-action@7bec41bde77d8299e3c3960de4ad518570fa9922 # v1.1.3
 ```
 
 Then make `scan` a required check and let Dependabot move the pin.
 
 It runs the released `polinrider` binary on the checkout and fails the check
 on a confirmed finding. `mode: fix` opens a pull request that removes the
-payload; it never commits to the branch it scanned. Linux runners need
-`ubuntu-24.04` or later.
+payload; it never commits to the branch it scanned.
 
 - [Set up the GitHub action](/docs/action/setup/): the pin, Dependabot, a
   required check, the weekly scan

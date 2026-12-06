@@ -28,7 +28,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: meSingh/polinrider-action@3476a5c67662149409f5d9db02bcd8bd26879f89 # v1.1.2
+      - uses: meSingh/polinrider-action@7bec41bde77d8299e3c3960de4ad518570fa9922 # v1.1.3
 ```
 
 What each part does:
@@ -55,11 +55,11 @@ GitHub guarantees cannot change. The
 each release. To read a release's SHA from the command line:
 
 ```bash
-gh api repos/meSingh/polinrider-action/commits/v1.1.2 --jq .sha
+gh api repos/meSingh/polinrider-action/commits/v1.1.3 --jq .sha
 ```
 
 The release notes of each version name the polinrider version it runs.
-v1.1.2 runs polinrider 3.3.3.
+v1.1.3 runs polinrider 3.3.3.
 
 ## Let Dependabot move the pin
 
@@ -105,7 +105,7 @@ and then.
 
 | Runner | |
 | --- | --- |
-| `ubuntu-latest`, `ubuntu-24.04` and their arm64 runners | Supported. The Linux binaries need glibc 2.39 or later, so `ubuntu-22.04` cannot start them and the step says so |
+| `ubuntu-latest`, `ubuntu-24.04`, `ubuntu-22.04` and their arm64 runners | Supported. The Linux binaries are static, so any Linux runner can start them |
 | `macos-latest` and the other macOS runners | Supported, with less mileage than Linux so far |
 | Windows | Not yet. The step fails and says so |
 

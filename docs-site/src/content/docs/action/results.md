@@ -86,7 +86,7 @@ The reason is also an error note on the run:
 | ... does not match the SHA-256 this action pins, so it was not run | Do not work around it. Report it on the action's issues page |
 | Could not download ... | GitHub's downloads were unreachable. Run it again |
 | ... does not hold polinrider and its indicators. It was not run. | Report it |
-| polinrider 3.3.3 did not start on this runner ... On Linux it needs glibc 2.39 or later, as on ubuntu-24.04. | Use `ubuntu-24.04` or `ubuntu-latest` |
+| polinrider 3.3.3 did not start on this runner: ... | Report it |
 | The archive ... reports version ... It was not run. | Report it |
 | This runner is Windows ... | Use a Linux or macOS runner |
 | action.yml has no SHA-256 for ..., so nothing was downloaded. | That runner is not supported yet |
@@ -131,7 +131,7 @@ puts them in the repository's Security tab:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: meSingh/polinrider-action@3476a5c67662149409f5d9db02bcd8bd26879f89 # v1.1.2
+      - uses: meSingh/polinrider-action@7bec41bde77d8299e3c3960de4ad518570fa9922 # v1.1.3
         with:
           comment: true
           sarif-file: polinrider.sarif
