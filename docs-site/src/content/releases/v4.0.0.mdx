@@ -1,0 +1,77 @@
+---
+title: PolinRider Scanner and Cleaner 4.0.0
+description: The folder check finds the loaders hidden in Python, Gradle, shell and workflow files, judges folder-open tasks by what they launch, and attaches a bill of materials to every release.
+version: "4.0.0"
+# The expected release day. Once the tag exists the site shows the tag's date
+# instead, so this never needs correcting after the release.
+date: "2026-12-06"
+# Only when something breaks; shown in red on the Releases list. Delete otherwise.
+breaking: The indicator set is no longer read from ./ioc in the current folder. Keep ioc/ beside the binary, as every release and package does, or pass --ioc.
+---
+
+import Downloads from '~/components/Downloads.astro';
+import Released from '~/components/Released.astro';
+import RunBlock from '~/components/RunBlock.astro';
+
+<Released version="4.0.0" date="2026-12-06" /> One breaking change, for
+anyone who runs the binary away from its own `ioc/` folder.
+
+## New
+
+- **The folder check reads scripts.** Python, Gradle, shell, PowerShell and
+  batch scripts, GitHub workflows and files with no extension, up to 1 MiB
+  each. The November loaders live there: the Python loader in
+  `tests/conftest.py` or a utils package, and the Gradle launcher's
+  `android/service`. Until now the GitHub check found them and the folder
+  check called the same project clean.
+- **A task that runs when a folder opens is judged by what it launches.** A
+  `tasks.json` task that starts `node` on a file that is not a script, or
+  pipes a download into a shell, is reported as infected whatever file sits
+  behind it. Any other task that runs on folder open is listed for review,
+  with the command it runs.
+- **Code hidden after a long run of blanks is listed for review.** The
+  campaign pushes its code off the right edge of the screen; 80 or more
+  blanks before code on one line is now a review line.
+- **The indicators of the [6 December review](/indicator-reviews/2026-12-06/).**
+  8 added and 1 widened, closing gaps from the last five reviews and adding
+  the Gradle launcher.
+- **A bill of materials on every release.** An SPDX file,
+  `polinrider-v4.0.0.spdx.json`, lists what the release is made of and is
+  attested against every package. See [Verifying](/docs/reference/verifying/).
+- **A short line about support, at the terminal only.** It sits under the
+  banner, and once a guided check comes back fully clear you are asked once
+  whether to open the support page. Nothing opens unless you type yes. Pipes,
+  CI, the GitHub action and `--version` never show it.
+
+## Changed
+
+- Local git history is judged by the same rules, so it reads scripts and
+  folder-open launchers too.
+- A folder that 3.3.3 called clean, or listed for review, can now come back
+  as infected, with exit code 2, or listed for review, with exit code 1.
+- Your own Python or shell detection script that lists the campaign's wallets
+  is reported as infected if it sits outside the usual tooling folders. A
+  string match cannot tell it from the Python loader, which is a file holding
+  a wallet.
+
+## Breaking changes
+
+- **The indicator set is found beside the binary only.** Earlier releases
+  also looked for `ioc/` in the current folder, which let a folder being
+  checked supply its own indicators. Releases, Homebrew, Scoop, winget, the
+  `.deb` packages and the one-line install all keep `ioc/` beside the binary,
+  so they are unaffected. If you run a binary you built yourself, pass
+  `--ioc DIR`; without an indicator set the run stops with exit code 3.
+
+Exit codes, commands and the other flags are as in the previous release.
+
+## Download
+
+<Downloads version="4.0.0" packages />
+
+Or use a package manager. Choose your system, then run only its commands:
+
+<RunBlock />
+
+[Verify what you downloaded](/docs/reference/verifying/) before
+you run it.

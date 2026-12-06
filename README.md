@@ -64,14 +64,14 @@ Verify it before you run it:
 
 ```bash
 sha256sum -c SHA256SUMS --ignore-missing
-gh attestation verify polinrider-v3.3.3-macos-arm64.tar.gz --repo meSingh/polinrider-scanner
+gh attestation verify polinrider-v4.0.0-macos-arm64.tar.gz --repo meSingh/polinrider-scanner
 ```
 
 Then unpack it and run it with no arguments:
 
 ```bash
-tar -xzf polinrider-v3.3.3-macos-arm64.tar.gz
-cd polinrider-v3.3.3-macos-arm64
+tar -xzf polinrider-v4.0.0-macos-arm64.tar.gz
+cd polinrider-v4.0.0-macos-arm64
 ./polinrider
 ```
 

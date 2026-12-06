@@ -64,22 +64,22 @@ put `arm64` in the file name instead.
 On Debian and Ubuntu:
 
 ```bash
-r=https://github.com/meSingh/polinrider-scanner/releases/download/v3.3.3
-curl -fLO $r/polinrider-v3.3.3-linux-x86_64.deb
+r=https://github.com/meSingh/polinrider-scanner/releases/download/v4.0.0
+curl -fLO $r/polinrider-v4.0.0-linux-x86_64.deb
 curl -fLO $r/SHA256SUMS
 sha256sum -c SHA256SUMS --ignore-missing
-sudo apt install ./polinrider-v3.3.3-linux-x86_64.deb
+sudo apt install ./polinrider-v4.0.0-linux-x86_64.deb
 ```
 
 On any other distribution, unpack the archive:
 
 ```bash
-r=https://github.com/meSingh/polinrider-scanner/releases/download/v3.3.3
-curl -fLO $r/polinrider-v3.3.3-linux-x86_64.tar.gz
+r=https://github.com/meSingh/polinrider-scanner/releases/download/v4.0.0
+curl -fLO $r/polinrider-v4.0.0-linux-x86_64.tar.gz
 curl -fLO $r/SHA256SUMS
 sha256sum -c SHA256SUMS --ignore-missing
-sudo tar -xzf polinrider-v3.3.3-linux-x86_64.tar.gz -C /opt
-sudo ln -s /opt/polinrider-v3.3.3-linux-x86_64/polinrider /usr/local/bin/polinrider
+sudo tar -xzf polinrider-v4.0.0-linux-x86_64.tar.gz -C /opt
+sudo ln -s /opt/polinrider-v4.0.0-linux-x86_64/polinrider /usr/local/bin/polinrider
 ```
 
 Keep the `ioc/` folder beside the program. It is the indicator set, and the
