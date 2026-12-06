@@ -213,6 +213,16 @@ impl Ui {
         out
     }
 
+    /// The one quiet line under the banner that says who keeps this going.
+    /// Printed only when a person is at a terminal: never into a pipe, a log,
+    /// CI or `--version`, which the release workflows read.
+    pub fn support(&self) -> String {
+        format!(
+            "  {}\n",
+            self.dim("Free, and kept current by one developer. buymeacoffee.com/msingh")
+        )
+    }
+
     /// One labelled fact, for `--version`: the label quiet, the value loud.
     pub fn fact(&self, label: &str, value: &str) -> String {
         format!("  {}  {value}\n", self.dim(&format!("{label:<10}")))
@@ -411,6 +421,22 @@ mod tests {
             BANNER_WIDTH,
             "right-aligned to the wordmark"
         );
+    }
+
+    #[test]
+    fn the_support_line_is_quiet_and_says_who_keeps_it_going() {
+        assert_eq!(
+            Ui::plain().support(),
+            "  Free, and kept current by one developer. buymeacoffee.com/msingh\n"
+        );
+        let painted = COLOUR.support();
+        assert!(
+            painted.starts_with(&format!("  {DIM}")),
+            "dim, never loud: {painted:?}"
+        );
+        assert_eq!(strip(&painted), Ui::plain().support());
+        // Not part of the banner, which --version prints and the workflows read.
+        assert!(!strip(&COLOUR.banner("2.0.0")).contains("buymeacoffee"));
     }
 
     #[test]

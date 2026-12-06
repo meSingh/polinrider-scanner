@@ -55,7 +55,19 @@ pub trait Console {
     fn live(&self) -> bool {
         false
     }
+    /// Is a person at the keyboard: a terminal on both ends and not CI? Only
+    /// then does the closing ask for support. A pipe, a log and a test, no.
+    fn interactive(&self) -> bool {
+        false
+    }
+    /// Open `url` in the default browser. False when it could not.
+    fn open(&mut self, _url: &str) -> bool {
+        false
+    }
 }
+
+/// Where the closing of a clean session points, when someone is there to see it.
+pub const SUPPORT_URL: &str = "https://buymeacoffee.com/msingh";
 
 /// Everything a session needs that was decided before it started.
 pub struct Session<'a> {
@@ -97,6 +109,9 @@ pub(crate) struct Finished {
     pub(crate) left: usize,
     /// What its report lists: "every finding".
     pub(crate) listed: &'static str,
+    /// Did it end with nothing found or nothing left infected? A review, a
+    /// declined fix or anything still on the list is not clear.
+    pub(crate) clear: bool,
 }
 
 /// Why a step did not produce a value.
@@ -314,7 +329,12 @@ pub fn run(session: &Session, io: &mut dyn Console) -> Outcome {
     let mut worst: Option<ExitCode> = None;
     let mut finished: Vec<Finished> = Vec::new();
     match steps(session, io, &mut report, &mut worst, &mut finished) {
-        Ok(()) => closing(session, io, &finished),
+        Ok(()) => {
+            closing(session, io, &finished);
+            if io.interactive() && all_clean(&finished, worst) {
+                support(io);
+            }
+        }
         Err(Stop::Quit) => {
             blank(io, 2);
             line(io, "  Stopped. Nothing further was changed.");
@@ -478,6 +498,32 @@ fn offer_next(
 
 /// The end of a session that ran to its end: what it all came to, what is
 /// left, and where the list is. It ends on a sentence, not on a prompt.
+/// Did the session end with nothing left to do? Every check clear, the last
+/// with an empty list, and at least one check that ran. Only then does the
+/// closing ask for support: never over a review, a declined fix or a failure.
+fn all_clean(finished: &[Finished], worst: Option<ExitCode>) -> bool {
+    finished.last().is_some_and(|l| l.left == 0)
+        && finished.iter().all(|f| f.clear)
+        && worst.is_some_and(|c| c != ExitCode::CouldNotRun)
+}
+
+/// The one ask for support, after a clean session with someone at the
+/// keyboard. Anything but yes exits; the exit code is the session's either way.
+fn support(io: &mut dyn Console) {
+    blank(io, 2);
+    line(io, "  All clean. I keep this tool current on my own.");
+    line(io, "  If it saved you a bad day, you can buy me a coffee.");
+    blank(io, 1);
+    io.say(&[
+        p("  Type "),
+        word("yes"),
+        p(" to open buymeacoffee.com/msingh, or press Enter to exit."),
+    ]);
+    if matches!(read(io).as_deref(), Ok("yes" | "y")) && !io.open(SUPPORT_URL) {
+        line(io, &format!("  Open {SUPPORT_URL} in your browser."));
+    }
+}
+
 fn closing(session: &Session, io: &mut dyn Console, finished: &[Finished]) {
     let Some(last) = finished.last() else {
         return;
@@ -1342,6 +1388,7 @@ fn what_now(
                     said,
                     left: 0,
                     listed,
+                    clear: true,
                 },
             );
         }
@@ -1383,6 +1430,7 @@ fn what_now(
                 said,
                 left: todos.len(),
                 listed,
+                clear: false,
             },
         );
     }
@@ -1588,7 +1636,18 @@ fn what_now(
     out.push(still_yours(todos.len()));
     numbered(&mut out, &todos);
     let left = todos.len();
-    (out, Finished { said, left, listed })
+    // Clear when the fix left nothing behind: the steps above are still
+    // owed, but the closing only asks once the last check has none.
+    let clear = current.is_empty() && declined == 0;
+    (
+        out,
+        Finished {
+            said,
+            left,
+            listed,
+            clear,
+        },
+    )
 }
 
 pub(crate) fn blank_lines(out: &mut Vec<Vec<Span>>, n: usize) {
@@ -1627,6 +1686,12 @@ mod tests {
     struct Script {
         answers: VecDeque<String>,
         said: String,
+        /// Stand in for a person at a terminal.
+        interactive: bool,
+        /// Whether opening a page works.
+        opens: bool,
+        /// Every page it was asked to open.
+        opened: Vec<String>,
     }
 
     impl Script {
@@ -1634,6 +1699,9 @@ mod tests {
             Self {
                 answers: answers.iter().map(|a| (*a).to_string()).collect(),
                 said: String::new(),
+                interactive: false,
+                opens: true,
+                opened: Vec::new(),
             }
         }
     }
@@ -1654,6 +1722,13 @@ mod tests {
                     self.say(line);
                 }
             }
+        }
+        fn interactive(&self) -> bool {
+            self.interactive
+        }
+        fn open(&mut self, url: &str) -> bool {
+            self.opened.push(url.to_string());
+            self.opens
         }
     }
 
@@ -1709,6 +1784,30 @@ mod tests {
                 stamp: "20261003T120000Z",
             };
             let mut io = Script::new(answers);
+            let outcome = run(&session, &mut io);
+            (outcome, io)
+        }
+
+        /// As `run`, with a person at the keyboard and an opener that
+        /// works or does not.
+        fn run_at_terminal(&self, opens: bool, answers: &[&str]) -> (Outcome, Script) {
+            let ind = ind();
+            let session = Session {
+                ind: &ind,
+                ioc_dir: &self.dir.join("ioc"),
+                home: &self.dir.join("home"),
+                host: None,
+                quarantine: &self.quarantine,
+                report: &self.dir.join("home/polinrider-report.txt"),
+                system: "Linux",
+                unicode: false,
+                forge: &crate::remote::Supplied::new(self.dir.join("forge")),
+                evidence: &self.dir.join("evidence"),
+                stamp: "20261003T120000Z",
+            };
+            let mut io = Script::new(answers);
+            io.interactive = true;
+            io.opens = opens;
             let outcome = run(&session, &mut io);
             (outcome, io)
         }
@@ -1826,6 +1925,126 @@ mod tests {
         let (outcome, io) = w.run(&["q"]);
         assert_eq!(outcome.exit, ExitCode::CouldNotRun);
         assert!(io.said.contains("Nothing was checked"));
+    }
+
+    const ASK: &str = "  All clean. I keep this tool current on my own.\n  If it saved you a bad day, you can buy me a coffee.\n\n  Type yes to open buymeacoffee.com/msingh, or press Enter to exit.\n";
+
+    #[test]
+    fn a_clean_session_at_a_terminal_asks_once_for_support_and_yes_opens_the_page() {
+        let w = World::new(
+            "support-yes",
+            &[("repo/postcss.config.mjs", "export default {}\n")],
+        );
+        let (outcome, io) = w.run_at_terminal(true, &["folder", &w.repo(), "", "done", "yes"]);
+        assert_eq!(outcome.exit, ExitCode::Clean);
+        assert!(io.said.contains(ASK), "{}", io.said);
+        assert_eq!(io.said.matches("buy me a coffee").count(), 1);
+        // It comes after the report is named, as the last thing said.
+        let report = io.said.find("The report:").expect("report named");
+        assert!(io.said.find(ASK).expect("asked") > report);
+        assert_eq!(io.opened, [SUPPORT_URL]);
+        assert!(!io.said.contains("in your browser"), "{}", io.said);
+    }
+
+    #[test]
+    fn enter_or_anything_else_at_the_support_ask_just_exits() {
+        for answer in ["", "no", "later"] {
+            let w = World::new(
+                "support-enter",
+                &[("repo/postcss.config.mjs", "export default {}\n")],
+            );
+            let (outcome, io) = w.run_at_terminal(true, &["folder", &w.repo(), "", "done", answer]);
+            assert_eq!(outcome.exit, ExitCode::Clean, "{answer:?}");
+            assert!(io.said.contains(ASK), "{}", io.said);
+            assert!(io.opened.is_empty(), "{answer:?}");
+            assert!(!io.said.contains("in your browser"));
+        }
+        // Input that ends at the ask is not a yes either, and not a failure.
+        let w = World::new(
+            "support-eof",
+            &[("repo/postcss.config.mjs", "export default {}\n")],
+        );
+        let (outcome, io) = w.run_at_terminal(true, &["folder", &w.repo(), "", "done"]);
+        assert_eq!(outcome.exit, ExitCode::Clean);
+        assert!(io.opened.is_empty());
+        assert!(!io.said.contains("Stopped"), "{}", io.said);
+    }
+
+    #[test]
+    fn when_the_browser_cannot_be_opened_the_address_is_printed() {
+        let w = World::new(
+            "support-fail",
+            &[("repo/postcss.config.mjs", "export default {}\n")],
+        );
+        let (outcome, io) = w.run_at_terminal(false, &["folder", &w.repo(), "", "done", "yes"]);
+        assert_eq!(outcome.exit, ExitCode::Clean);
+        assert_eq!(io.opened, [SUPPORT_URL]);
+        assert!(
+            io.said
+                .contains("  Open https://buymeacoffee.com/msingh in your browser."),
+            "{}",
+            io.said
+        );
+    }
+
+    #[test]
+    fn nobody_at_a_terminal_is_never_asked_for_support() {
+        let w = World::new(
+            "support-pipe",
+            &[("repo/postcss.config.mjs", "export default {}\n")],
+        );
+        let (outcome, io) = w.run(&["folder", &w.repo(), "", "done"]);
+        assert_eq!(outcome.exit, ExitCode::Clean);
+        assert!(!io.said.contains("coffee"), "{}", io.said);
+        assert!(!io.said.contains("buymeacoffee"), "{}", io.said);
+        assert!(io.opened.is_empty());
+    }
+
+    #[test]
+    fn a_session_that_found_something_never_asks_for_support() {
+        // Fixed, with steps still the operator's.
+        let w = World::new("support-fixed", &[("repo/postcss.config.mjs", &infected())]);
+        let (outcome, io) = w.run_at_terminal(true, &["folder", &w.repo(), "", "yes", "", "yes"]);
+        assert_ne!(outcome.exit, ExitCode::Clean, "{}", io.said);
+        assert!(!io.said.contains("coffee"), "{}", io.said);
+        assert!(io.opened.is_empty());
+        // Declined, so still infected.
+        let w = World::new(
+            "support-declined",
+            &[("repo/postcss.config.mjs", &infected())],
+        );
+        let (outcome, io) =
+            w.run_at_terminal(true, &["folder", &w.repo(), "", "no", "done", "yes"]);
+        assert_eq!(outcome.exit, ExitCode::Confirmed, "{}", io.said);
+        assert!(!io.said.contains("coffee"), "{}", io.said);
+        assert!(io.opened.is_empty());
+        // Stopped before anything was checked.
+        let w = World::new("support-quit", &[]);
+        let (outcome, io) = w.run_at_terminal(true, &["q", "yes"]);
+        assert_eq!(outcome.exit, ExitCode::CouldNotRun);
+        assert!(!io.said.contains("coffee"), "{}", io.said);
+    }
+
+    #[test]
+    fn all_clean_needs_every_check_clear_and_nothing_left() {
+        let f = |left, clear| Finished {
+            said: p("x"),
+            left,
+            listed: "x",
+            clear,
+        };
+        let ok = Some(ExitCode::Clean);
+        assert!(all_clean(&[f(0, true)], ok));
+        assert!(all_clean(
+            &[f(5, true), f(0, true)],
+            Some(ExitCode::Confirmed)
+        ));
+        assert!(!all_clean(&[], ok));
+        assert!(!all_clean(&[f(0, true)], None));
+        assert!(!all_clean(&[f(0, true)], Some(ExitCode::CouldNotRun)));
+        assert!(!all_clean(&[f(1, true)], ok));
+        assert!(!all_clean(&[f(0, false)], ok));
+        assert!(!all_clean(&[f(3, false), f(0, true)], ok));
     }
 
     #[test]
