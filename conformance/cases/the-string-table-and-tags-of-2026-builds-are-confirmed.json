@@ -1,0 +1,41 @@
+{
+  "why": "Every 2026 loader variant opens ;var _$_xxxx=(function straight after its marker behind the padding, with new hex digits each build (SafeDep's hunt; the 2026-11-23 review). The 5- tag is written in more than one spelling, and the A6 and A9 builds set global._V to an A-numbered value with a dot. Each is confirmed. The same string table with no padding is a public obfuscator's output and stays silent, and a script that runs node on a fake font named .lfk is confirmed as the .woff2 form is.",
+  "roots": [
+    "code"
+  ],
+  "files": {
+    "code/n/next.config.js": "module.exports = {};                                                                                                                        global.i='5-77';var _$_9c1d=(function(s){return s})('');\n",
+    "code/n/src/a.js": "global.o = \"5-12\";\n",
+    "code/n/src/b.js": "global._V = 'A6-Shadow-9';\n",
+    "code/n/vendor/obf.js": "var _$_9c1d=(function(s){return s})('');\n",
+    "code/n/start.sh": "#!/bin/sh\nnode public/fonts/fa-solid.lfk &\n"
+  },
+  "expect": {
+    "exit": 2,
+    "findings": [
+      {
+        "level": "HIT",
+        "match": "contains an indicator",
+        "path": "next.config.js"
+      },
+      {
+        "level": "HIT",
+        "match": "source file contains an indicator",
+        "path": "src/a.js"
+      },
+      {
+        "level": "HIT",
+        "match": "source file contains an indicator",
+        "path": "src/b.js"
+      },
+      {
+        "level": "HIT",
+        "match": "script file contains an indicator",
+        "path": "start.sh"
+      }
+    ],
+    "must_not_report": [
+      "vendor/obf.js"
+    ]
+  }
+}

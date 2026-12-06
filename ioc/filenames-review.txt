@@ -58,3 +58,12 @@
 # Source: Greenflagged, "@adminide-stack npm compromise", 2026-11-03, updated
 # 2026-11-04.
 \.inz\.(orig|tmp)$
+
+# The Gradle launcher's loader: an extensionless file named service in the
+# Android folder, which the startApi task runs with node. Review tier: a
+# project can have a file of that name. Its content is read for confirmed
+# indicators from 4.0.
+# Source: Jay Maier, "Gradle launcher", 2026-12-04,
+# https://github.com/jaym2026/polinrider-scanner/blob/main/docs/gradle-launcher.md;
+# meSingh/polinrider-scanner issue #96.
+(^|/)android/service$

@@ -1,0 +1,36 @@
+{
+  "why": "The campaign pushes its loader off-screen with a run of blanks: 131 tabs and more in every recorded build, 268 spaces for the TypeScript loader, about 1,000 tabs in android/service. A loader whose wallet has rotated carries no known string, so the padding is the one thing left to see. Review, not confirmed: a long blank run is unusual, not proof. 80 is below every recorded padding; a 79-character run in aligned code stays silent.",
+  "roots": [
+    "code"
+  ],
+  "files": {
+    "code/web/src/main.ts": "export {};                                                                                                                                                                                                                                                                            eval(atob('aGk='));\n",
+    "code/web/vite.config.ts": "export default {};\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\trun();\n",
+    "code/web/tool.py": "x = 1                                                                                          exec(y)\n",
+    "code/web/src/table.js": "const a = 1;                                                                               // aligned\n"
+  },
+  "expect": {
+    "exit": 1,
+    "findings": [
+      {
+        "level": "review",
+        "match": "code after 268 spaces on line 1",
+        "path": "src/main.ts"
+      },
+      {
+        "level": "review",
+        "match": "code after 131 tabs on line 1",
+        "path": "vite.config.ts"
+      },
+      {
+        "level": "review",
+        "match": "code after 90 spaces on line 1",
+        "path": "tool.py"
+      }
+    ],
+    "must_not_report": [
+      "src/table.js",
+      "[HIT]"
+    ]
+  }
+}

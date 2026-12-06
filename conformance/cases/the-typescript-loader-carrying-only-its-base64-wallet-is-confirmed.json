@@ -1,0 +1,19 @@
+{
+  "why": "The real TypeScript loader (SafeDep, 2026-11-28; 528 repositories) sits on the last line of server.ts after 268 spaces, about 1,460 to 1,520 characters long, and carries its wallet only base64-encoded. A synthetic case with the plain wallet would not prove this shape is caught. The line is far short of the 4,000-character rule, so only the base64 string in strong.txt confirms it.",
+  "roots": [
+    "code"
+  ],
+  "files": {
+    "code/api/src/server.ts": "void startServer();                                                                                                                                                                                                                                                                            var d=require('https'),src=Buffer.from('{{STRONG_B64}}','base64').toString(),api=Buffer.from('aGVsbG8=','base64').toString();var d=require('https'),src=Buffer.from('{{STRONG_B64}}','base64').toString(),api=Buffer.from('aGVsbG8=','base64').toString();var d=require('https'),src=Buffer.from('{{STRONG_B64}}','base64').toString(),api=Buffer.from('aGVsbG8=','base64').toString();var d=require('https'),src=Buffer.from('{{STRONG_B64}}','base64').toString(),api=Buffer.from('aGVsbG8=','base64').toString();var d=require('https'),src=Buffer.from('{{STRONG_B64}}','base64').toString(),api=Buffer.from('aGVsbG8=','base64').toString();var d=require('https'),src=Buffer.from('{{STRONG_B64}}','base64').toString(),api=Buffer.from('aGVsbG8=','base64').toString();var d=require('https'),src=Buffer.from('{{STRONG_B64}}','base64').toString(),api=Buffer.from('aGVsbG8=','base64').toString();var d=require('https'),src=Buffer.from('{{STRONG_B64}}','base64').toString(),api=Buffer.from('aGVsbG8=','base64').toString();\n"
+  },
+  "expect": {
+    "exit": 2,
+    "findings": [
+      {
+        "level": "HIT",
+        "match": "source file contains an indicator",
+        "path": "src/server.ts"
+      }
+    ]
+  }
+}

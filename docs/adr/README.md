@@ -92,6 +92,7 @@ If you disagree with one, open an issue and quote its number.
 | [0076](./0076-fuzz-the-parsers-in-their-own-crate.md) | Fuzz the parsers in their own crate, with ClusterFuzzLite | Proposed |
 | [0077](./0077-build-linux-static-against-musl-and-install-it-with-one-line.md) | Build Linux static against musl, and install it with one line | Proposed |
 | [0078](./0078-ask-for-support-in-a-dialog-that-frames-buy-me-a-coffee.md) | Ask for support in a dialog that frames Buy Me a Coffee | Accepted |
+| [0080](./0080-read-scripts-judge-launchers-by-shape-and-review-padding.md) | Read scripts, judge folder-open launchers by shape, and review padding | Proposed |
 
 ## Adding one
 

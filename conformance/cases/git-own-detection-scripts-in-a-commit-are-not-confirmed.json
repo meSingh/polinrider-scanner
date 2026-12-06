@@ -1,5 +1,5 @@
 {
-  "why": "The field drive's owner kept detection scripts and notes that carry the campaign's strings, and the disk check leaves them alone: it reads the strings in JavaScript, TypeScript and build configs, and sets detection tooling and documentation aside. Git is judged by the same rules, file kind by file kind, so the same files committed are not malware either. A real payload in the same commit is still confirmed, so the rule is shown to be the file kind and not a blind spot (ADR-0068).",
+  "why": "The field drive's owner kept detection scripts and notes that carry the campaign's strings. The disk check sets detection tooling and documentation aside, and git is judged by the same rules, file kind by file kind, so the same files committed are not malware either. A real payload in the same commit is still confirmed, so the rule is shown to be the file kind and not a blind spot (ADR-0068). From 4.0.0 a Python file is read like JavaScript (ADR-0080): a .py holding a wallet is confirmed, on disk and in git alike, because the November 2026 Python loader is exactly that and a string match cannot tell it from a list of signs. A .js list of signs outside the tooling paths was already confirmed.",
   "roots": [
     "code"
   ],
@@ -39,10 +39,22 @@
         "level": "HIT",
         "match": "the payload is in this repository's git history",
         "path": "app"
+      },
+      {
+        "level": "HIT",
+        "match": "script file contains an indicator",
+        "path": "tools/find-payload.py"
+      },
+      {
+        "level": "HIT",
+        "match": "the payload is in this repository's git history",
+        "path": "tools"
       }
     ],
     "must_not_report": [
-      "/tools"
+      "docs/sample.js",
+      "polinrider-scan.sh",
+      "incident.md"
     ]
   }
 }

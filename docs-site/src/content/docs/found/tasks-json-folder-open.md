@@ -75,9 +75,10 @@ page.
 
 polinrider is a free, open source scanner and cleanup tool for this
 campaign, made by the maintainer of this site. It reports a folder-open task
-that carries a known PolinRider command, or a fake font, as confirmed. Any
-other folder-open task is listed for you to read, because teams use them
-for real work. Install it from the [quick start](/docs/quick-start/), run
+as confirmed when it carries a known PolinRider command, starts `node` on a
+file that is not a script, or pipes a download into a shell. Any other
+folder-open task is listed with its command for you to read, because teams
+use them for real work. Install it from the [quick start](/docs/quick-start/), run
 it with no arguments and answer `computer` to check every project on this
 computer at once. It changes nothing until you type `yes`.
 

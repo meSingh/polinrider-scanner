@@ -690,7 +690,7 @@ pub fn next_steps(v: &Verdict, run: &Run) -> String {
             &mut out,
             &format!(
                 "{} could not be stripped safely. Delete those clones and clone again once the remote is clean.",
-                plural(not_strippable, "config file", "config files")
+                plural(not_strippable, "file", "files")
             ),
             None,
         );
@@ -955,7 +955,7 @@ mod tests {
             &["/home/x/code"],
         );
         assert!(
-            text.contains("1 config file could not be stripped safely"),
+            text.contains("1 file could not be stripped safely"),
             "{text}"
         );
         assert!(
