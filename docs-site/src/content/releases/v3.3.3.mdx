@@ -1,0 +1,55 @@
+---
+title: PolinRider Scanner and Cleaner 3.3.3
+description: Linux builds that start on any distribution, a one-line install for servers, and the indicators of the 30 November review.
+version: "3.3.3"
+# The expected release day. Once the tag exists the site shows the tag's date
+# instead, so this never needs correcting after the release.
+date: "2026-12-06"
+---
+
+import Downloads from '~/components/Downloads.astro';
+import Released from '~/components/Released.astro';
+import RunBlock from '~/components/RunBlock.astro';
+
+<Released version="3.3.3" date="2026-12-06" /> No breaking changes.
+
+## New
+
+- **Install on a server with one line.**
+  `curl -fsSL https://polinriderscanner.com/install.sh | sh` installs the
+  latest release into `~/.local`, with no root, and checks it against the
+  release checksums. With `gh` signed in, it checks the signed provenance
+  too. See [Check a Linux server](/docs/guides/server/).
+- **The Linux build starts on any distribution.** Debian 11 and 12, Ubuntu
+  22.04, RHEL 8 and 9, Amazon Linux 2023 and Alpine included. The binary is
+  static and needs no system C library.
+- **The indicators of the [30 November review](/indicator-reviews/2026-11-30/).**
+  33 added, including the campaign's newest wallets, its current server,
+  the domains of the HuntRole fake recruiter, nine attacker-owned npm
+  packages and two more fake-font file names.
+- **Releases cannot be changed once published.** Check a release and your
+  download against it with `gh release verify` and `gh release
+  verify-asset`. See [Verifying](/docs/reference/verifying/).
+
+## Changed
+
+- The Linux archives and `.deb` packages carry the static build. Their names
+  are unchanged, so Homebrew, the action and scripts that download by name
+  keep working.
+- A folder that 3.3.2 called clean, or listed for review, can now come back
+  as infected, with exit code 2, because of these indicators.
+
+## Breaking changes
+
+None. Exit codes, commands and flags are as in the previous release.
+
+## Download
+
+<Downloads version="3.3.3" packages />
+
+Or use a package manager. Choose your system, then run only its commands:
+
+<RunBlock />
+
+[Verify what you downloaded](/docs/reference/verifying/) before
+you run it.
