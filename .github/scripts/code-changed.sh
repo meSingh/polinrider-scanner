@@ -9,7 +9,8 @@
 # branch, a manual run), a base not in the clone, or an empty diff.
 #
 # docs-site's options page is compiled into a test in src/cli.rs, which
-# checks it against the man page, so it counts as code.
+# checks it against the man page, so it counts as code. So does the installer,
+# docs-site/public/install.sh, which CI runs.
 #
 # Usage: code-changed.sh BASE HEAD
 set -euo pipefail
@@ -30,6 +31,7 @@ fi
 
 code="$(grep -Ev '^([^/]+\.md$|docs/|docs-site/)' <<<"$files" || true)"
 code+="$(grep -Ex 'docs-site/src/content/docs/reference/options\.md' <<<"$files" || true)"
+code+="$(grep -Ex 'docs-site/public/install\.sh' <<<"$files" || true)"
 
 if [[ -n "$code" ]]; then
   echo "code=true"

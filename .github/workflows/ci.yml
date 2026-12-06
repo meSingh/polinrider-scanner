@@ -105,6 +105,43 @@ jobs:
           cargo build --locked --release
           ./conformance/run.sh
 
+  # docs-site/public/install.sh, served at polinriderscanner.com/install.sh,
+  # run the way the site tells people to run it, against the latest release.
+  # ShellCheck reads it with the rest of the shell above.
+  installer:
+    name: Installer on ${{ matrix.os }}
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install as a user, provenance required
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          home="$RUNNER_TEMP/home"
+          mkdir -p "$home"
+          HOME="$home" sh docs-site/public/install.sh --require-provenance
+          link="$home/.local/bin/polinrider"
+          [ -L "$link" ] || { echo "no link at $link"; exit 1; }
+          cd "$RUNNER_TEMP"
+          "$link" --version | tee version.txt
+          grep -q 'strong' version.txt || { echo "the installed copy cannot find its indicators"; exit 1; }
+
+      - name: A bad option and an unknown version stop it
+        run: |
+          if sh docs-site/public/install.sh --bogus; then exit 1; fi
+          if HOME="$RUNNER_TEMP/h2" sh docs-site/public/install.sh --version v0.0.0; then exit 1; fi
+          [ ! -e "$RUNNER_TEMP/h2/.local/bin/polinrider" ]
+
   self-scan:
     name: Scan this repository
     runs-on: ubuntu-latest

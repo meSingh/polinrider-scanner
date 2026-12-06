@@ -35,11 +35,11 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     debouncedSearch: (q: string, o?: object, ms?: number) => Promise<{ results: { data: () => Promise<Result> }[] } | null>;
   };
 
-  // Pagefind's script exists only in the built site, so it is loaded by
-  // address at run time. Written this way so the bundler leaves the import
-  // alone: it rewrites a plain import() into a helper that does not exist in
-  // an inlined script.
-  const load = new Function('url', 'return import(url)') as (url: string) => Promise<Pagefind>;
+  // Pagefind's script exists only in the built site, so its address is known
+  // only at run time. The vite-ignore comment keeps the bundler from
+  // rewriting this import into a preload helper, and since nothing is built
+  // from a string (no eval), a strict script policy allows it.
+  const load = (url: string) => import(/* @vite-ignore */ url) as Promise<Pagefind>;
 
   class Search extends HTMLElement {
     pagefind?: Promise<Pagefind | null>;

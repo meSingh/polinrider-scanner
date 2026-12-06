@@ -1,7 +1,7 @@
 # Cuts a release from a signed tag: the polinrider binary for each platform,
 # each with its indicators beside it, a Windows .zip for winget and Scoop, a
-# .deb for each Linux architecture, a source archive, one SHA-256 file over
-# all of them, and a build-provenance attestation proving every one was
+# .deb for each Linux architecture, a source archive, the installer script,
+# one SHA-256 file over all of them, and a build-provenance attestation proving every one was
 # produced by this workflow, from this repository, at that commit. After it
 # publishes, it opens pull requests moving the Homebrew tap and the Scoop
 # bucket to the release, and writes the winget manifests for submission.
@@ -83,8 +83,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: linux-x86_64,   os: ubuntu-latest,    target: x86_64-unknown-linux-gnu,  exe: polinrider,     deb: amd64 }
-          - { name: linux-arm64,    os: ubuntu-24.04-arm, target: aarch64-unknown-linux-gnu, exe: polinrider,     deb: arm64 }
+          # Linux is static against musl (ADR-0077): a binary linked against
+          # the runner's glibc needs that glibc or newer, which most servers
+          # do not have.
+          - { name: linux-x86_64,   os: ubuntu-latest,    target: x86_64-unknown-linux-musl,  exe: polinrider,     deb: amd64 }
+          - { name: linux-arm64,    os: ubuntu-24.04-arm, target: aarch64-unknown-linux-musl, exe: polinrider,     deb: arm64 }
           - { name: macos-arm64,    os: macos-latest,     target: aarch64-apple-darwin,      exe: polinrider,     deb: '' }
           - { name: macos-x86_64,   os: macos-latest,     target: x86_64-apple-darwin,       exe: polinrider,     deb: '' }
           - { name: windows-x86_64, os: windows-latest,   target: x86_64-pc-windows-msvc,    exe: polinrider.exe, deb: '' }
@@ -179,6 +182,21 @@ jobs:
           if grep -q 'NOT USABLE' version.txt; then
             echo "the binary cannot use its indicators"; exit 1
           fi
+
+      - name: It starts on old and musl distributions
+        if: runner.os == 'Linux'
+        env:
+          TAG: ${{ needs.check.outputs.tag }}
+          NAME: ${{ matrix.name }}
+        run: |
+          pkg="$PWD/dist/polinrider-${TAG}-${NAME}"
+          file "$pkg/polinrider" | tee file.txt
+          grep -q 'static' file.txt || { echo "the Linux binary is not static"; exit 1; }
+          for image in debian:11 rockylinux:8 alpine:3; do
+            echo "== $image"
+            docker run --rm -v "$pkg:/p:ro" -w /tmp "$image" /p/polinrider --version > "$RUNNER_TEMP/v.txt"
+            grep -q "${TAG#v}" "$RUNNER_TEMP/v.txt" || { echo "polinrider does not start on $image"; exit 1; }
+          done
 
       - name: The zip runs and finds its indicators, through a link
         # The way winget installs it: unpacked into a folder of its own, with a
@@ -298,7 +316,11 @@ jobs:
           assets=(polinrider-"${TAG}"-*)
           [[ "${#assets[@]}" -eq "${#expected[@]}" ]] \
             || { echo "expected exactly ${#expected[@]} assets, got:"; ls; exit 1; }
-          sha256sum polinrider-"${TAG}"-* > SHA256SUMS
+          # The installer served at polinriderscanner.com/install.sh, as of
+          # this tag, so a pinned copy is covered by the checksums and the
+          # attestation like everything else.
+          cp ../docs-site/public/install.sh install.sh
+          sha256sum polinrider-"${TAG}"-* install.sh > SHA256SUMS
           cat SHA256SUMS
 
       - name: Attest build provenance
@@ -309,6 +331,7 @@ jobs:
             dist/polinrider-*.tar.gz
             dist/polinrider-*.zip
             dist/polinrider-*.deb
+            dist/install.sh
 
       # `gh attestation verify` reads the attestation from GitHub's API, which
       # means it needs network access and it means anything scanning the release
@@ -350,7 +373,7 @@ jobs:
             awk '/__CHANGES__/ { sub(/__CHANGES__/, ""); printf "%s", ENVIRON["CHANGES"] }
                  { print }' > notes.md
           gh release create "$TAG" dist/polinrider-"${TAG}"-* \
-            "dist/polinrider-${TAG}.intoto.jsonl" dist/SHA256SUMS \
+            "dist/polinrider-${TAG}.intoto.jsonl" dist/install.sh dist/SHA256SUMS \
             --title "$TAG" \
             --notes-file notes.md \
             --verify-tag
