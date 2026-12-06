@@ -72,6 +72,20 @@ jobs:
       - name: Traffic log scripts
         run: python3 -m unittest discover -s .github/scripts -p 'test_*.py'
 
+      # The release's bill of materials, written over a stand-in release, so
+      # a broken packaging/sbom.sh fails here and not in a release, which is
+      # immutable once published.
+      - name: Bill of materials over a stand-in release
+        run: |
+          d=$(mktemp -d)
+          for f in polinrider-v0.0.0-linux-x86_64.tar.gz polinrider-v0.0.0-windows-x86_64.zip install.sh; do
+            echo "$f" > "$d/$f"
+          done
+          (cd "$d" && sha256sum -- * > SHA256SUMS)
+          packaging/sbom.sh 0.0.0 "$d/SHA256SUMS" 2026-01-01T00:00:00Z "$d/out.spdx.json"
+          python3 -m json.tool "$d/out.spdx.json" > /dev/null
+          python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d["spdxVersion"] == "SPDX-2.3"; assert len(d["files"]) == 3, d["files"]' "$d/out.spdx.json"
+
       # Dependabot only reads .github/workflows, so the pin in the template that
       # users vendor into their own repositories drifts silently. Fail here
       # instead of shipping them a stale action.

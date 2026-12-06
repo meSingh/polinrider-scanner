@@ -11,6 +11,7 @@ compromised. That deserves more than a promise.
 | GPG-signed commits | Every commit was made by the key holder. This is the direct counter to the campaign's own backdated-amend technique |
 | Attested releases | Each release carries a sigstore `.intoto.jsonl` provenance attestation covering every archive, the Windows zip and the `.deb` packages, so you can verify the file came from this repository's CI and not from someone's laptop |
 | `SHA256SUMS` on every release | The file you downloaded is the file that was built |
+| A bill of materials on every release | From 4.0.0 on, an SPDX `.spdx.json` lists what each release is made of and is attested against every package |
 | OpenSSF Scorecard | 18 automated checks on the repository's security posture, published so the badge resolves |
 | CodeQL and Semgrep in CI | Static analysis on every push |
 
@@ -30,6 +31,14 @@ your download against it:
 ```bash
 gh release verify v3.3.3 --repo meSingh/polinrider-scanner
 gh release verify-asset v3.3.3 polinrider-v3.3.3-macos-arm64.tar.gz --repo meSingh/polinrider-scanner
+```
+
+From 4.0.0 on, each release also carries an SPDX bill of materials,
+`polinrider-v4.0.0.spdx.json`, attested against every package:
+
+```bash
+gh attestation verify polinrider-v4.0.0-linux-x86_64.tar.gz --repo meSingh/polinrider-scanner \
+  --predicate-type https://spdx.dev/Document/v2.3
 ```
 
 The Homebrew formula and the Scoop manifest carry the checksums from that same

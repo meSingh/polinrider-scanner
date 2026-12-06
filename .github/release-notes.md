@@ -40,6 +40,11 @@ sha256sum -c SHA256SUMS --ignore-missing
 gh attestation verify polinrider-__TAG__-macos-arm64.tar.gz \
   --repo meSingh/polinrider-scanner
 
+# 3. the bill of materials, polinrider-__TAG__.spdx.json, is attested too
+gh attestation verify polinrider-__TAG__-macos-arm64.tar.gz \
+  --repo meSingh/polinrider-scanner \
+  --predicate-type https://spdx.dev/Document/v2.3
+
 # ...or offline, against the bundle attached here, with no network call
 gh attestation verify polinrider-__TAG__-macos-arm64.tar.gz \
   --bundle polinrider-__TAG__.intoto.jsonl \

@@ -1,8 +1,10 @@
 # Cuts a release from a signed tag: the polinrider binary for each platform,
 # each with its indicators beside it, a Windows .zip for winget and Scoop, a
 # .deb for each Linux architecture, a source archive, the installer script,
-# one SHA-256 file over all of them, and a build-provenance attestation proving every one was
-# produced by this workflow, from this repository, at that commit. After it
+# one SHA-256 file over all of them, an SPDX software bill of materials, and a
+# build-provenance attestation proving every one was produced by this
+# workflow, from this repository, at that commit, with the bill of materials
+# attested against the packages as well. After it
 # publishes, it opens pull requests moving the Homebrew tap and the Scoop
 # bucket to the release, and writes the winget manifests for submission.
 #
@@ -323,6 +325,18 @@ jobs:
           sha256sum polinrider-"${TAG}"-* install.sh > SHA256SUMS
           cat SHA256SUMS
 
+      # Written by packaging/sbom.sh from SHA256SUMS, dated by the signed tag
+      # so the same tag always gives the same document.
+      - name: Software bill of materials
+        env:
+          TAG: ${{ needs.check.outputs.tag }}
+        run: |
+          created=$(TZ=UTC git for-each-ref --format='%(taggerdate:format-local:%Y-%m-%dT%H:%M:%SZ)' "refs/tags/$TAG")
+          [ -n "$created" ] || { echo "tag $TAG has no tagger date (not annotated?)"; exit 1; }
+          packaging/sbom.sh "${TAG#v}" dist/SHA256SUMS "$created" "dist/polinrider-${TAG}.spdx.json"
+          cd dist
+          sha256sum "polinrider-${TAG}.spdx.json" >> SHA256SUMS
+
       - name: Attest build provenance
         id: attest
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
@@ -331,7 +345,17 @@ jobs:
             dist/polinrider-*.tar.gz
             dist/polinrider-*.zip
             dist/polinrider-*.deb
+            dist/polinrider-*.spdx.json
             dist/install.sh
+
+      - name: Attest the SBOM
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: |
+            dist/polinrider-*.tar.gz
+            dist/polinrider-*.zip
+            dist/polinrider-*.deb
+          sbom-path: dist/polinrider-${{ needs.check.outputs.tag }}.spdx.json
 
       # `gh attestation verify` reads the attestation from GitHub's API, which
       # means it needs network access and it means anything scanning the release
@@ -373,7 +397,8 @@ jobs:
             awk '/__CHANGES__/ { sub(/__CHANGES__/, ""); printf "%s", ENVIRON["CHANGES"] }
                  { print }' > notes.md
           gh release create "$TAG" dist/polinrider-"${TAG}"-* \
-            "dist/polinrider-${TAG}.intoto.jsonl" dist/install.sh dist/SHA256SUMS \
+            "dist/polinrider-${TAG}.intoto.jsonl" "dist/polinrider-${TAG}.spdx.json" \
+            dist/install.sh dist/SHA256SUMS \
             --title "$TAG" \
             --notes-file notes.md \
             --verify-tag
