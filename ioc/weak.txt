@@ -185,3 +185,22 @@ runtimekit
 typedecode
 safe-validate
 postcss-initialize-provider
+# The Gradle launcher: a hidden Exec task, startApi, that starts node on the
+# extensionless android/service in the background, and the hook that makes
+# preBuild depend on it, so every Android or Flutter build runs the loader.
+# Review tier: startApi and node service are ordinary on their own, and a
+# project can start its own service this way. The loader file itself is read
+# for confirmed indicators from 4.0 (android/service opens on about 1,000
+# tabs and the var z tag, which strong-patterns.txt confirms). The forms are
+# the POSIX one, the Windows one in the planted copy read for the issue #96
+# review, the Windows one in the write-up, and the hook.
+# Sources: Jay Maier, "Gradle launcher", 2026-12-04,
+# https://github.com/jaym2026/polinrider-scanner/blob/main/docs/gradle-launcher.md,
+# and meSingh/polinrider-scanner issue #96, comment of 2026-12-04 (705
+# repositories under 327 accounts on 2026-12-02); confirmed by code search on
+# 2026-12-06 (about 430 Gradle files with nohup node service, about 717 with
+# the hook).
+nohup node service
+cmd /k node service
+-ArgumentList 'service'
+rootProject.tasks.named("startApi")

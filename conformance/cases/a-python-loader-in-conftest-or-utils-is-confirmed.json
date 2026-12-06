@@ -1,0 +1,29 @@
+{
+  "why": "The November 2026 Python loader is planted as tests/conftest.py, which pytest imports by itself, or as a utils package an entry file imports (SafeDep, 375 repositories; a second victim's tests/conftest.py on issue #96). Before 4.0.0 the folder check read no .py file for a confirmed indicator: the file holding the loader's wallet exited 0 while the GitHub check, which greps every file, confirmed it. A confirmed indicator in a script is the same evidence as in JavaScript. It is never stripped, because the loader is the whole file. An ordinary Python file beside it stays silent.",
+  "roots": [
+    "code"
+  ],
+  "files": {
+    "code/api/tests/conftest.py": "import json\nW = \"{{STRONG}}\"\n",
+    "code/api/utils/net.py": "import urllib.request\nADDR = \"{{STRONG}}\"\n",
+    "code/api/app/main.py": "import utils.net\nprint('hello')\n"
+  },
+  "expect": {
+    "exit": 2,
+    "findings": [
+      {
+        "level": "HIT",
+        "match": "script file contains an indicator",
+        "path": "tests/conftest.py"
+      },
+      {
+        "level": "HIT",
+        "match": "script file contains an indicator",
+        "path": "utils/net.py"
+      }
+    ],
+    "must_not_report": [
+      "app/main.py"
+    ]
+  }
+}

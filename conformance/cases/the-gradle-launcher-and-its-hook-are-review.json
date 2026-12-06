@@ -1,0 +1,34 @@
+{
+  "why": "The Gradle launcher (Jay Maier, issue #96; about 705 repositories) is a hidden startApi task that starts node on android/service in the background, and a hook that makes preBuild depend on it, so every Android build runs the loader. The task's command and the hook each give a review line, also where clean-up left the hook without its task. Review, not confirmed: startApi and node service are ordinary on their own. A service file carrying no indicator is review by its name; one carrying the loader is confirmed by the script check.",
+  "roots": [
+    "code"
+  ],
+  "files": {
+    "code/m/android/build.gradle.kts": "tasks.register<Exec>(\"startApi\") {\n    commandLine(\"sh\", \"-c\", \"nohup node service >/dev/null 2>&1 &\")\n}\n",
+    "code/m/android/app/build.gradle.kts": "tasks.named(\"preBuild\") { dependsOn(rootProject.tasks.named(\"startApi\")) }\n",
+    "code/m/android/service": "console.log('service')\n"
+  },
+  "expect": {
+    "exit": 1,
+    "findings": [
+      {
+        "level": "review",
+        "match": "(nohup node service)",
+        "path": "android/build.gradle.kts"
+      },
+      {
+        "level": "review",
+        "match": "(rootProject.tasks.named(\"startApi\"))",
+        "path": "app/build.gradle.kts"
+      },
+      {
+        "level": "review",
+        "match": "file name the campaign also uses",
+        "path": "android/service"
+      }
+    ],
+    "must_not_report": [
+      "[HIT]"
+    ]
+  }
+}

@@ -250,6 +250,7 @@ fn plain(kind: Kind, message: &str) -> String {
         Kind::Config { .. } if message.starts_with("source file") => {
             "a source file carries the payload"
         }
+        Kind::Config { .. } if message.starts_with("script file") => "a script carries the loader",
         Kind::Config { .. } => "a build config carries the payload",
         Kind::TasksJson => "an editor task runs the payload when the folder opens",
         Kind::FakeFont => "a font file is really a script",

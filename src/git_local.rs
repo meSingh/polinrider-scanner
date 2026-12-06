@@ -14,7 +14,9 @@
 //! file kind ([`judge`]): so the operator's own detection scripts, which carry
 //! the indicator strings and are left alone on disk, are left alone in git.
 
-use crate::checks::{is_build_config, is_js_source, is_truetype_name};
+use crate::checks::{
+    folder_open_shape, is_build_config, is_js_source, is_script_source, is_truetype_name,
+};
 use crate::indicators::{Indicators, ManifestMatch};
 use crate::manifest;
 use crate::remote::{fake_font_magic, is_detection_tooling, is_hash_candidate};
@@ -71,7 +73,8 @@ pub fn judge(path: &str, bytes: &[u8], ind: &Indicators) -> bool {
             return true;
         }
         let body = String::from_utf8_lossy(bytes);
-        return crate::unescape::contains_decoded(&body, "folderOpen") && ind.has_strong(&body);
+        return crate::unescape::contains_decoded(&body, "folderOpen")
+            && (ind.has_strong(&body) || folder_open_shape(&body).1.is_some());
     }
     if is_build_config(name) {
         return crate::strip::plan(bytes, ind).is_some() || ind.known_file(bytes).is_some();
@@ -92,6 +95,16 @@ pub fn judge(path: &str, bytes: &[u8], ind: &Indicators) -> bool {
         };
         return named || !ind.manifest_releases(name, &text).is_empty();
     }
+    // A script is read as on disk: whole, never cut, up to the same size,
+    // detection tooling and binaries set aside. ADR-0080.
+    if is_script_source(Path::new(path), name)
+        && !is_detection_tooling(path)
+        && bytes.len() as u64 <= crate::checks::SCRIPT_MAX
+        && !bytes.iter().take(8192).any(|b| *b == 0)
+        && ind.has_strong(&String::from_utf8_lossy(bytes))
+    {
+        return true;
+    }
     is_hash_candidate(path) && ind.known_file(bytes).is_some()
 }
 
@@ -105,6 +118,7 @@ fn needs_reading(path: &str) -> bool {
         || is_build_config(name)
         || is_js_source(name)
         || manifest::is_manifest(name)
+        || is_script_source(Path::new(path), name)
         || is_hash_candidate(path)
 }
 
@@ -1155,6 +1169,15 @@ mod tests {
                 b"{\"runOn\": \"folderOpen\", \"command\": \"npm i\"}".to_vec(),
                 false,
             ),
+            (
+                ".vscode/tasks.json",
+                b"{\"tasks\":[{\"command\":\"node public/x.dat\",\"runOptions\":{\"runOn\":\"folderOpen\"}}]}".to_vec(),
+                true,
+            ),
+            ("tests/conftest.py", format!("W = '{STRONG}'\n").into_bytes(), true),
+            ("android/service", format!("{STRONG}\n").into_bytes(), true),
+            ("docs/find.py", format!("W = '{STRONG}'\n").into_bytes(), false),
+            ("app/main.py", b"print(1)\n".to_vec(), false),
             ("notes/readme.txt", infected().into_bytes(), false),
             ("src/plain.js", b"export const a = 1\n".to_vec(), false),
         ] {
