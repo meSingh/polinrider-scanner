@@ -48,16 +48,21 @@ command -v objdump >/dev/null || die "objdump is needed to read the binary's lib
 # newer glibc cannot quietly install on a system that cannot run it. A Rust
 # binary links libc and, for unwinding, libgcc_s. Anything else is unexpected
 # and stops the build rather than shipping a package with a missing dependency.
-glibc=$(objdump -T "$bin" | grep -o 'GLIBC_[0-9][0-9.]*' | sed 's/^GLIBC_//' | sort -uV | tail -1)
-[[ -n "$glibc" ]] || die "could not read the glibc version $bin needs"
-depends="libc6 (>= ${glibc})"
-while read -r lib; do
-  case "$lib" in
-    libc.so.6 | libm.so.6 | libpthread.so.0 | libdl.so.2 | librt.so.1 | ld-linux-*.so.*) ;;
-    libgcc_s.so.1) depends="${depends}, libgcc-s1" ;;
-    *) die "$bin needs $lib, which this script does not know the package for" ;;
-  esac
-done < <(objdump -p "$bin" | awk '$1 == "NEEDED" { print $2 }')
+# The release builds Linux static against musl (ADR-0077): such a binary needs
+# no library, so the package has no Depends at all.
+depends=""
+if objdump -p "$bin" | awk '$1 == "NEEDED" { found = 1 } END { exit !found }'; then
+  glibc=$(objdump -T "$bin" | grep -o 'GLIBC_[0-9][0-9.]*' | sed 's/^GLIBC_//' | sort -uV | tail -1)
+  [[ -n "$glibc" ]] || die "could not read the glibc version $bin needs"
+  depends="libc6 (>= ${glibc})"
+  while read -r lib; do
+    case "$lib" in
+      libc.so.6 | libm.so.6 | libpthread.so.0 | libdl.so.2 | librt.so.1 | ld-linux-*.so.*) ;;
+      libgcc_s.so.1) depends="${depends}, libgcc-s1" ;;
+      *) die "$bin needs $lib, which this script does not know the package for" ;;
+    esac
+  done < <(objdump -p "$bin" | awk '$1 == "NEEDED" { print $2 }')
+fi
 
 root=$(mktemp -d)
 trap 'rm -rf "$root"' EXIT
@@ -90,8 +95,8 @@ Version: ${version}
 Architecture: ${arch}
 Maintainer: Mandeep Singh <2369397+meSingh@users.noreply.github.com>
 Installed-Size: ${size}
-Depends: ${depends}
-Conflicts: polinrider-cleaner
+${depends:+Depends: ${depends}
+}Conflicts: polinrider-cleaner
 Replaces: polinrider-cleaner
 Provides: polinrider-cleaner
 Recommends: git
@@ -112,4 +117,4 @@ chmod 0644 "$root/DEBIAN/control"
 # xz rather than the zstd newer Ubuntu defaults to, which dpkg on Debian 11
 # and older cannot read.
 dpkg-deb --root-owner-group -Zxz --build "$root" "$out" >/dev/null
-echo "built $out (Depends: $depends)"
+echo "built $out (Depends: ${depends:-none, static})"
