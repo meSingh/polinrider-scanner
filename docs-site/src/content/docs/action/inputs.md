@@ -44,7 +44,7 @@ To act on the verdict in a later step, give the step an `id`:
 
 ```yaml
       - id: polinrider
-        uses: meSingh/polinrider-action@de52596b9ced60ae70152745d03fa5c36464d329 # v1.1.1
+        uses: meSingh/polinrider-action@3476a5c67662149409f5d9db02bcd8bd26879f89 # v1.1.2
         with:
           fail-on: never
       - if: steps.polinrider.outputs.verdict == 'review'
