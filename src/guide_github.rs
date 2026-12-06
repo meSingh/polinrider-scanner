@@ -630,7 +630,15 @@ fn what_now(owner: &str, found: &Findings, outcomes: &[Outcome]) -> (Vec<Vec<Spa
         }
         numbered(&mut out, &todos);
         let left = todos.len();
-        return (out, Finished { said, left, listed });
+        return (
+            out,
+            Finished {
+                said,
+                left,
+                listed,
+                clear: left == 0,
+            },
+        );
     }
 
     let fixed = outcomes.iter().filter(|o| o.is_fixed()).count();
@@ -829,7 +837,15 @@ fn what_now(owner: &str, found: &Findings, outcomes: &[Outcome]) -> (Vec<Vec<Spa
     out.push(still_yours(todos.len()));
     numbered(&mut out, &todos);
     let left = todos.len();
-    (out, Finished { said, left, listed })
+    (
+        out,
+        Finished {
+            said,
+            left,
+            listed,
+            clear: left == 0,
+        },
+    )
 }
 
 /// The whole of it, for the report file: every branch and every path.

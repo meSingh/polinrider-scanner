@@ -57,7 +57,11 @@ fn main() -> ProcExit {
 
     // Not a scan: no indicator set, no host. Settled before either is read.
     if args.command == Command::PurgeEvidence {
-        emit(&format!("{}\n", ui.banner(&cli::version())));
+        emit(&format!(
+            "{}{}\n",
+            ui.banner(&cli::version()),
+            support_line(ui)
+        ));
         return purge_evidence(&args, ui);
     }
 
@@ -98,7 +102,11 @@ fn main() -> ProcExit {
 
     // The wordmark, on every run. On the console only: a report file is read
     // by tools and attached to tickets, and has no use for it.
-    emit(&format!("{}\n", ui.banner(&cli::version())));
+    emit(&format!(
+        "{}{}\n",
+        ui.banner(&cli::version()),
+        support_line(ui)
+    ));
 
     if args.command == Command::Guide {
         return guided(&args, &ind, host, ui);
@@ -497,9 +505,56 @@ struct Terminal {
     drawn: usize,
 }
 
+/// Is a person at the keyboard? A terminal on both ends, and not a CI run
+/// or the GitHub action, where nobody is there to read an ask or answer one.
+fn interactive(ui: Ui) -> bool {
+    ui.live
+        && std::io::stdin().is_terminal()
+        && std::env::var_os("CI").is_none()
+        && std::env::var_os("GITHUB_ACTIONS").is_none()
+}
+
+/// The support line under the banner, or nothing when nobody is there to see it.
+fn support_line(ui: Ui) -> String {
+    if interactive(ui) {
+        ui.support()
+    } else {
+        String::new()
+    }
+}
+
+/// Open a web page in the default browser. The URL is an argument to the
+/// opener, never a shell: nothing in it is interpreted.
+fn open_url(url: &str) -> bool {
+    use std::process::{Command as Run, Stdio};
+    let mut run = if cfg!(target_os = "macos") {
+        Run::new("open")
+    } else if cfg!(windows) {
+        let mut run = Run::new("rundll32");
+        run.arg("url.dll,FileProtocolHandler");
+        run
+    } else {
+        Run::new("xdg-open")
+    };
+    run.arg(url)
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status()
+        .is_ok_and(|s| s.success())
+}
+
 impl Console for Terminal {
     fn live(&self) -> bool {
         self.ui.live
+    }
+
+    fn interactive(&self) -> bool {
+        interactive(self.ui)
+    }
+
+    fn open(&mut self, url: &str) -> bool {
+        open_url(url)
     }
 
     fn say(&mut self, line: &[Span]) {

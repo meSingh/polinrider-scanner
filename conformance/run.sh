@@ -881,6 +881,26 @@ refusals() {
   mkdir -p "$tmp/empty"
   check_closed_pipe "--version, nobody reading"       0 --version
   check_closed_pipe "a clean scan, nobody reading"    0 check --fs-only --ioc "$ROOT/ioc" "$tmp/empty"
+
+  # The ask for support (ADR-0079) is for a person at a terminal. A pipe, a
+  # log or CI never sees it: not the line under the banner, not the closing
+  # ask, and above all not --version, which the release workflows read. The
+  # guide here ends clean, the one case that would otherwise ask.
+  check_no_support() {
+    local why="$1" input="$2"; shift 2
+    local out
+    out="$(printf '%b' "$input" | "$bin" "$@" 2>&1)"
+    if [[ "$out" != *buymeacoffee* && "$out" != *coffee* ]]; then
+      PASS=$((PASS+1)); printf '  \033[32mpass\033[0m  %-38s %s\n' "no support ask" "$why"
+    else
+      FAIL=$((FAIL+1)); FAILED_CASES+=("support:$why")
+      printf '  \033[31mFAIL\033[0m  %-38s %s\n' "no support ask" "$why"
+      printf '%s\n' "$out" | grep -n coffee | sed 's/^/        /'
+    fi
+  }
+  check_no_support "--version into a pipe"            "" --version
+  check_no_support "a clean check into a pipe"        "" check --fs-only --ioc "$ROOT/ioc" "$tmp/empty"
+  check_no_support "a clean guide into a pipe"        "folder\n$tmp/empty\n\ndone\nyes\n" guide --ioc "$ROOT/ioc"
   check_refusal "clean handed host state"            clean --host-state "$tmp" "$tmp"
   check_refusal "clean handed --fs-only"             clean --fs-only "$tmp"
   rm -rf "$tmp"
