@@ -11,3 +11,6 @@ ioc/*.txt text eol=lf
 
 *.md   text
 *.yml  text eol=lf
+
+# Local editor configuration, not part of the source release.
+.claude export-ignore

@@ -23,6 +23,15 @@ sha256sum -c SHA256SUMS --ignore-missing
 gh attestation verify polinrider-v3.0.0-macos-arm64.tar.gz --repo meSingh/polinrider-scanner
 ```
 
+Releases from 3.3.3 on are immutable: once published, their files and tag
+cannot be changed, and GitHub signs a record of both. Check the release, then
+your download against it:
+
+```bash
+gh release verify v3.3.3 --repo meSingh/polinrider-scanner
+gh release verify-asset v3.3.3 polinrider-v3.3.3-macos-arm64.tar.gz --repo meSingh/polinrider-scanner
+```
+
 The Homebrew formula and the Scoop manifest carry the checksums from that same
 `SHA256SUMS`, so a package manager install is checked against it too.
 

@@ -62,14 +62,14 @@ Verify it before you run it:
 
 ```bash
 sha256sum -c SHA256SUMS --ignore-missing
-gh attestation verify polinrider-v3.3.2-macos-arm64.tar.gz --repo meSingh/polinrider-scanner
+gh attestation verify polinrider-v3.3.3-macos-arm64.tar.gz --repo meSingh/polinrider-scanner
 ```
 
 Then unpack it and run it with no arguments:
 
 ```bash
-tar -xzf polinrider-v3.3.2-macos-arm64.tar.gz
-cd polinrider-v3.3.2-macos-arm64
+tar -xzf polinrider-v3.3.3-macos-arm64.tar.gz
+cd polinrider-v3.3.3-macos-arm64
 ./polinrider
 ```
 
@@ -209,7 +209,7 @@ gh attestation verify polinrider-vX.Y.Z-linux-x86_64.tar.gz --repo meSingh/polin
 | OpenSSF Baseline level 1 | Meets level 1 of the OpenSSF's security baseline, a set of controls mapped to frameworks such as the EU Cyber Resilience Act |
 | Signed commits | Every commit was made by the key holder. This is the direct counter to the campaign's backdated-amend technique |
 | Build provenance on releases | Each binary came from this repository's CI at that tag, unmodified |
-| Immutable releases | Switched on, so from the next release a published release's files and tag cannot be changed, even by the owner |
+| Immutable releases | From 3.3.3 on, a published release's files and tag cannot be changed, even by the owner |
 | Protected `main` | No force pushes, no deletions, even by the owner |
 | Pinned action SHAs | No workflow here can change under you when a third party moves a tag |
 | Updates wait a week | New releases of the actions the workflows pin are held for 7 days before Dependabot proposes them, the window in which hijacked releases usually get caught. Security fixes arrive at once |
