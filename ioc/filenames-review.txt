@@ -67,3 +67,15 @@
 # https://github.com/jaym2026/polinrider-scanner/blob/main/docs/gradle-launcher.md;
 # meSingh/polinrider-scanner issue #96.
 (^|/)android/service$
+
+# The ESLint trampoline: a hidden folder-open task depends on an eslint-check
+# task that runs a one-line shim, and the shim runs node on the extensionless
+# .vscode/eslint, whose padded last line holds the loader. Nothing in
+# tasks.json names the payload. Review tier: a project can keep a lint script
+# of that name. The loader in .vscode/eslint is read for confirmed indicators
+# from 4.0 (its global.i = 'A10-' tag matches strong-patterns.txt).
+# Source: OpenSourceMalware, "PolinRider Improves Redundancy with Fake ESLint
+# Task and Fake API Key", 2026-12-03.
+# See docs-site/src/content/docs/indicator-reviews/2026-12-07.md.
+(^|/)\.vscode/eslint-check\.(sh|cmd)$
+(^|/)\.vscode/eslint$

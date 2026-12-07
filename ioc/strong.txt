@@ -195,6 +195,15 @@ A10-npm_inject
 /*C250620A*/
 /*C260511A*/
 
+# The marker of the second-tier bot server's hook, which it prepends to the
+# entry files of VS Code, Cursor and npm so that each launch restarts its
+# agent. The name is the operator's own; nothing else writes it.
+# Source: Will Archer, "One day mapping PolinRider from both ends: Otter
+# Warrior, a recruiter tool that asks for your GitHub token, and what the
+# operators are doing this week", fullchecksecurity.com, 2026-12-05, agent
+# strings. See docs-site/src/content/docs/indicator-reviews/2026-12-07.md.
+botserver-runtime-injected
+
 # The third XOR key of this loader family, used for the /$/boot stage, beside
 # the two already above (q4FZkxX{!h,Sr3=@ and y-p_>d$0B&@^1aQk), which the
 # November loaders reuse unchanged.

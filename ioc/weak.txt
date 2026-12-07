@@ -204,3 +204,45 @@ nohup node service
 cmd /k node service
 -ArgumentList 'service'
 rootProject.tasks.named("startApi")
+# The GitLab loader of the November 2026 redundancy wave: a committed .env
+# holds AUTH_API_KEY, a base64 URL to a file on GitLab, and code appended to
+# the server's start file decodes it, fetches the file and passes it to eval.
+# No payload sits in the repository, so this decode is the only trace on disk.
+# Review tier: a project can keep an encoded value in an environment variable.
+# Source: OpenSourceMalware, "PolinRider Improves Redundancy with Fake ESLint
+# Task and Fake API Key", 2026-12-03,
+# https://opensourcemalware.com/blog/polinrider-redundancy-eslint-gitlab
+# See docs-site/src/content/docs/indicator-reviews/2026-12-07.md.
+atob(process.env.AUTH_API_KEY)
+# The campaign tag of the standalone init dropper that package.json scripts
+# run as node init &&. Its NX table is the one Greenflagged printed in
+# decimal, written in hex, which the var NX pattern in strong-patterns.txt
+# does not take. Review tier: one victim's report, and the spacing is as the
+# report prints it.
+# Source: OpenSourceMalware/PolinRider issue #15, 2026-11-25,
+# https://github.com/OpenSourceMalware/PolinRider/issues/15
+# See docs-site/src/content/docs/indicator-reviews/2026-12-07.md.
+var z = '-n3000'
+# Download servers of the curl-to-shell lures, the .vscode/tasks.json vector
+# the dossier folds into PolinRider, now also planted in a git post-checkout
+# hook and in a .vscode/settings.json terminal profile. Each host was read in
+# a victim's file on 2026-12-07; the /settings/<os>?flag=N hosts have the
+# URL shape of the dossier's Vercel servers in strong.txt. Review tier: one
+# report ties them to the campaign, by shape and by its own hunt, and most
+# were dead on 2026-12-05.
+# Source: OpenSourceMalware/PolinRider issue #17, 2026-12-05,
+# https://github.com/OpenSourceMalware/PolinRider/issues/17
+# See docs-site/src/content/docs/indicator-reviews/2026-12-07.md.
+forevercare360.com
+tanxilabs.com
+githooks.xyz
+configs.live
+codeprettier.pro
+isvalid-region.vercel.app
+gitconfig-nyx.vercel.app
+precommit-nyx.vercel.app
+ninjacode-gitconfig-v1.vercel.app
+polaris-server.vercel.app
+coreviewer.vercel.app
+gurucooldown.short.gy
+gramarlygpt.short.gy
