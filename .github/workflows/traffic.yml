@@ -118,7 +118,26 @@ jobs:
             exit 0
           fi
 
-          read_api()  { GH_TOKEN="$READ_TOKEN"  gh api "$@"; }
+          # GitHub now and then answers a traffic call with an error and an
+          # empty body, which gh reports as "unexpected end of JSON input"
+          # (2026-12-08, the action's clones). Try three times before
+          # giving up. A 4xx, such as no access to a repository's traffic,
+          # will not change on a retry and fails at once. The answer is held
+          # until a try succeeds, so a failed try never reaches the output.
+          read_api() {
+            local attempt out
+            for attempt in 1 2 3; do
+              if out=$(GH_TOKEN="$READ_TOKEN" gh api "$@" 2>"$RUNNER_TEMP/read_api.err"); then
+                printf '%s\n' "$out"
+                return 0
+              fi
+              if [ "$attempt" = 3 ] || grep -q 'HTTP 4[0-9][0-9]' "$RUNNER_TEMP/read_api.err"; then
+                cat "$RUNNER_TEMP/read_api.err" >&2
+                return 1
+              fi
+              sleep $((attempt * 10))
+            done
+          }
           write_api() { GH_TOKEN="$WRITE_TOKEN" gh api "$@"; }
 
           # Fetch a file from the data branch: prints its content, or the
