@@ -66,11 +66,12 @@ before 2026-11-05,windows-x86_64.zip,25,0,25
 2026-11-30,windows-x86_64.tar.gz,7,0,7
 2026-11-30,windows-x86_64.zip,41,0,41
 2026-12-07,1.x shell,1,0,1
-2026-12-07,checksums and attestations,15,0,15
-2026-12-07,linux-arm64.deb,8,0,8
+2026-12-07,checksums and attestations,28,0,28
+2026-12-07,linux-arm64.deb,10,0,10
+2026-12-07,linux-arm64.tar.gz,2,0,2
 2026-12-07,linux-x86_64.deb,12,0,12
-2026-12-07,linux-x86_64.tar.gz,13,0,13
-2026-12-07,macos-arm64.tar.gz,4,0,4
-2026-12-07,macos-x86_64.tar.gz,3,0,3
-2026-12-07,source.tar.gz,1,0,1
-2026-12-07,windows-x86_64.zip,6,0,6
+2026-12-07,linux-x86_64.tar.gz,97,0,97
+2026-12-07,macos-arm64.tar.gz,13,0,13
+2026-12-07,macos-x86_64.tar.gz,4,0,4
+2026-12-07,source.tar.gz,4,0,4
+2026-12-07,windows-x86_64.zip,14,0,14
