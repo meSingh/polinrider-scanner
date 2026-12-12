@@ -229,6 +229,7 @@ pub const FILES: &[&str] = &[
     "implant-names.txt",
     "filenames.txt",
     "filenames-review.txt",
+    "persistence-names-review.txt",
     "strong-patterns.txt",
     "ssh-keys.txt",
     "hashes.txt",
