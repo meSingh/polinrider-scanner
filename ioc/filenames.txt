@@ -63,6 +63,13 @@
 # left by the same injection, are in filenames-review.txt.
 # Source: Greenflagged, as above; Abnormal AI, 2026-11-12.
 \.inz\.cjs$
+# The backup the second-tier bot server keeps beside each editor or npm
+# entry file it patches. It is not clean: npm's backup already carries the
+# loader's own stub, so restoring from it does not clean the machine.
+# Source: Will Archer, "PolinRider hands its victims to a second server that
+# rewrites VS Code, Cursor and npm on its own", fullchecksecurity.com,
+# 2026-12-04. See docs-site/src/content/docs/indicator-reviews/2026-12-07.md.
+\.ld14vb\.bak$
 # The fake-font payload under a second extension that is not a font format,
 # beside the .llf form above.
 # Source: GitGuardian, "GhostAction Crosses Paths With PolinRider: Inside the

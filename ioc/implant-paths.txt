@@ -82,3 +82,14 @@
 # See docs-site/src/content/docs/indicator-reviews/2026-11-23.md.
 /tmp/tmp7A863DD6.tmp
 %LOCALAPPDATA%\Temp\tmp7A863DD6.tmp
+
+# --- the second-tier bot server's agent: runtime.js, byte-identical to the
+# agent it fetches, and a marker per patched app under injections/. The
+# hooks it prepends to VS Code, Cursor and npm start this file. Whether the
+# folder name changes per victim is untested by the source; the .ld14vb.bak
+# backups it leaves are in filenames.txt as well.
+# Source: Will Archer, "PolinRider hands its victims to a second server that
+# rewrites VS Code, Cursor and npm on its own", fullchecksecurity.com,
+# 2026-12-04, host artifacts.
+# See docs-site/src/content/docs/indicator-reviews/2026-12-07.md.
+~/.Ld14VB

@@ -427,11 +427,10 @@ weeks that found nothing. Each review keeps its own dated entry, and entries are
 never edited or removed:
 [the indicator reviews](https://polinriderscanner.com/indicator-reviews/).
 
-**Last reviewed: [6 December 2026](https://polinriderscanner.com/indicator-reviews/2026-12-06/).**
+**Last reviewed: [7 December 2026](https://polinriderscanner.com/indicator-reviews/2026-12-07/).**
 
-8 indicators added and 1 widened for 4.0.0: the Gradle launcher at review, and four patterns that
-close gaps from earlier reviews. From 4.0.0 the folder check reads Python, Gradle, shell and workflow
-files, so the Python loader is found on disk.
+21 indicators added: a second server that patches VS Code, Cursor and npm after the loader runs, a
+loader fetched from GitLab, a fake ESLint task, and thirteen lure hosts at review.
 
 From 2.3.0, the folder and computer checks read `weak.txt` too (ADR-0047).
 Up to 2.2.0, review-tier indicators reach only the CI scanner and the GitHub
