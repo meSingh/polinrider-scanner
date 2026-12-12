@@ -1,0 +1,42 @@
+{
+  "why": "The FRST log of a machine that kept being reinfected: a Run value named MicrosoftCLROptimization starting clr_init.vbs through wscript, and a Startup item MicrosoftCLROptimization.vbs. The two are judged on different evidence. The Run value has only its name, and a name is chosen by whoever planted it and could be anyone's, so it is a look, not a verdict (ADR-0054). The Startup item is a file whose name is on filenames.txt, where nothing legitimate is called that, so it is confirmed through that list, as the whole-computer check already confirmed it when it walked the home folder. A check of a code folder must report both: they are what brings the infection back, and the owner had read the Run keys as clean.",
+  "roots": [
+    "code"
+  ],
+  "files": {
+    "code/proj/src/index.js": "export const hello = () => 'world'\n"
+  },
+  "home": {
+    "AppData/Roaming/Microsoft/Windows/Start Menu/Programs/Startup/MicrosoftCLROptimization.vbs": "' The campaign's script is not published. This one runs nothing.\n"
+  },
+  "host": {
+    "platform": "windows\n",
+    "processes": "",
+    "connections": "",
+    "git-config": "",
+    "root/.keep": "",
+    "run-keys": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\tOneDrive\t\"C:\\Program Files\\OneDrive\\OneDrive.exe\" /background\nHKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\tMicrosoftCLROptimization\twscript.exe //B //Nologo \"C:\\Users\\x\\AppData\\Local\\Microsoft\\CLR_v4.0\\Optimization\\cache\\clr_init.vbs\"\n",
+    "system-run-keys": "",
+    "scheduled-tasks": ""
+  },
+  "expect": {
+    "exit": 2,
+    "findings": [
+      {
+        "level": "review",
+        "match": "run key entry",
+        "path": "MicrosoftCLROptimization"
+      },
+      {
+        "level": "HIT",
+        "match": "file named as an indicator",
+        "path": "MicrosoftCLROptimization.vbs"
+      }
+    ],
+    "must_not_report": [
+      "OneDrive",
+      "run key entry contains an indicator",
+      "implant run key entry"
+    ]
+  }
+}

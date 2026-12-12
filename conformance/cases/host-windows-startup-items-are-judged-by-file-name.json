@@ -1,0 +1,41 @@
+{
+  "why": "A Startup item is judged by its file name as well as its contents, against the same two lists the folder check uses, so the tier of a name is the same everywhere. clr_init.vbs is on filenames-review.txt because a .NET tool could write it, so it is a look, never a verdict (ADR-0048). A shortcut named MicrosoftCLROptimization is a look by its name (ADR-0054): only the .vbs is on filenames.txt. Neither is confirmed, and neither is passed.",
+  "roots": [
+    "code"
+  ],
+  "files": {
+    "code/proj/src/index.js": "export const hello = () => 'world'\n"
+  },
+  "home": {
+    "AppData/Roaming/Microsoft/Windows/Start Menu/Programs/Startup/clr_init.vbs": "' The campaign's script is not published. This one runs nothing.\n",
+    "AppData/Roaming/Microsoft/Windows/Start Menu/Programs/Startup/MicrosoftCLROptimization.lnk": "shortcut\n"
+  },
+  "host": {
+    "platform": "windows\n",
+    "processes": "",
+    "connections": "",
+    "git-config": "",
+    "root/.keep": "",
+    "run-keys": "",
+    "system-run-keys": "",
+    "scheduled-tasks": ""
+  },
+  "expect": {
+    "exit": 1,
+    "findings": [
+      {
+        "level": "review",
+        "match": "(clr_init.vbs)",
+        "path": "Startup"
+      },
+      {
+        "level": "review",
+        "match": "startup item",
+        "path": "MicrosoftCLROptimization.lnk"
+      }
+    ],
+    "must_not_report": [
+      "[HIT]"
+    ]
+  }
+}

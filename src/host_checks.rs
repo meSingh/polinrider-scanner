@@ -202,6 +202,9 @@ pub fn persistence(
             if let Some(dir) = system("ProgramData/Microsoft/Windows/Start Menu/Programs/StartUp") {
                 startup_folder(&dir, ind, v, sink);
             }
+            if let Some(dir) = system(SYSTEM_PROFILE_STARTUP) {
+                system_profile_startup(&dir, ind, v, sink);
+            }
             scheduled_tasks(host, ind, v);
         }
     }
@@ -241,7 +244,7 @@ fn evidence(v: &mut Verdict, command: &str) {
 }
 
 fn run_keys(host: &dyn Host, ind: &Indicators, v: &mut Verdict) {
-    let entries = match host.run_keys() {
+    let mut entries = match host.run_keys() {
         Probe::Read(entries) => entries,
         Probe::NoTool(why) | Probe::Failed(why) => {
             v.push(Finding::review(format!(
@@ -250,6 +253,16 @@ fn run_keys(host: &dyn Host, ind: &Indicators, v: &mut Verdict) {
             return;
         }
     };
+    // The SYSTEM account's keys start with the machine. Reading them can be
+    // refused; a refusal is said, never taken for an empty key.
+    match host.system_run_keys() {
+        Probe::Read(system) => entries.extend(system),
+        Probe::NoTool(why) | Probe::Failed(why) => {
+            v.push(Finding::review(format!(
+                "could not read the SYSTEM account's Run keys, so they were not checked: {why}"
+            )));
+        }
+    }
     let mut flagged = 0usize;
     for entry in &entries {
         let what = format!("{}\\{}", entry.place, entry.name);
@@ -258,7 +271,9 @@ fn run_keys(host: &dyn Host, ind: &Indicators, v: &mut Verdict) {
             ps_quote(&entry.place),
             ps_quote(&entry.name)
         );
-        if ind.has_strong(&entry.command) {
+        let names_file = ind.command_names_file(&entry.command);
+        let implant = ind.names_implant(&entry.command) || ind.is_implant_image(&entry.name);
+        if ind.has_strong(&entry.command) || (!implant && matches!(names_file, Some((true, _)))) {
             flagged += 1;
             evidence(v, &entry.command);
             v.push(
@@ -268,13 +283,26 @@ fn run_keys(host: &dyn Host, ind: &Indicators, v: &mut Verdict) {
                 )
                 .with_remedy(remove),
             );
-        } else if ind.names_implant(&entry.command) || ind.is_implant_image(&entry.name) {
+        } else if implant {
             flagged += 1;
             evidence(v, &entry.command);
             v.push(
                 Finding::hit(Kind::Autostart, format!("implant run key entry: {what}"))
                     .with_remedy(remove),
             );
+        } else if ind.is_review_persistence_name(&entry.name, false) {
+            flagged += 1;
+            evidence(v, &entry.command);
+            v.push(Finding::review(format!(
+                "run key entry has a name known malware uses, verify by hand: {what}"
+            )));
+        } else if let Some((_, file)) = names_file {
+            flagged += 1;
+            evidence(v, &entry.command);
+            v.push(Finding::review(format!(
+                "run key entry runs a file known malware also uses ({}), verify by hand: {what}",
+                crate::verdict::clean(&file)
+            )));
         } else if windows_fetches_or_interprets(&entry.command) {
             flagged += 1;
             evidence(v, &entry.command);
@@ -299,6 +327,24 @@ fn run_keys(host: &dyn Host, ind: &Indicators, v: &mut Verdict) {
     }
 }
 
+/// The SYSTEM profile's Startup folder, under the system drive, where an
+/// item starts for the SYSTEM account. Usually only an administrator can
+/// read it. A folder that is not there is nothing; one that is there and
+/// cannot be read is said to be unread, never passed.
+const SYSTEM_PROFILE_STARTUP: &str =
+    "Windows/System32/config/systemprofile/AppData/Roaming/Microsoft/Windows/Start Menu/Programs/Startup";
+
+fn system_profile_startup(dir: &Path, ind: &Indicators, v: &mut Verdict, sink: &mut Sink) {
+    match fs::metadata(dir) {
+        Ok(_) => startup_folder(dir, ind, v, sink),
+        Err(e) if e.kind() == io::ErrorKind::NotFound => {}
+        Err(e) => v.push(Finding::review(format!(
+            "could not read, so it was not checked: {} ({e})",
+            dir.display()
+        ))),
+    }
+}
+
 fn startup_folder(dir: &Path, ind: &Indicators, v: &mut Verdict, sink: &mut Sink) {
     // desktop.ini is Windows' own, in every Startup folder, and starts nothing.
     let Some(items) = listing(dir, v, |n| !n.eq_ignore_ascii_case("desktop.ini")) else {
@@ -308,11 +354,30 @@ fn startup_folder(dir: &Path, ind: &Indicators, v: &mut Verdict, sink: &mut Sink
     if items.is_empty() {
         v.push(Finding::ok(format!("nothing in {}", dir.display())));
     }
+    // The whole-computer check reads the home directory by file name before
+    // this runs. An item it already reported is reported once.
+    let reported: Vec<PathBuf> = v.findings().filter_map(|f| f.path.clone()).collect();
     for item in &items {
+        if reported.contains(item) {
+            continue;
+        }
         let Some(text) = read_entry(item, v) else {
             continue;
         };
-        if ind.has_strong(&text) {
+        // Matched with forward slashes, as the patterns are written.
+        let as_written = item.to_string_lossy().replace('\\', "/");
+        let name = file_name(item);
+        if ind.is_bad_filename(&as_written) {
+            let quarantined = sink.take(item, "startup-item");
+            v.push(
+                Finding::hit(
+                    Kind::LoginItem,
+                    format!("file named as an indicator: {}", item.display()),
+                )
+                .at(item)
+                .with_remedy(quarantined),
+            );
+        } else if ind.has_strong(&text) {
             let quarantined = sink.take(item, "startup-item");
             v.push(
                 Finding::hit(
@@ -322,6 +387,17 @@ fn startup_folder(dir: &Path, ind: &Indicators, v: &mut Verdict, sink: &mut Sink
                 .at(item)
                 .with_remedy(quarantined),
             );
+        } else if ind.is_review_persistence_name(&name, true) {
+            v.push(Finding::review(format!(
+                "startup item has a name known malware uses, verify by hand: {}",
+                item.display()
+            )));
+        } else if ind.is_review_filename(&as_written) {
+            v.push(Finding::review(format!(
+                "file name the campaign also uses ({}), verify by hand: {}",
+                crate::verdict::clean(&name),
+                item.display()
+            )));
         } else {
             v.push(Finding::review(format!(
                 "startup item present, verify by hand: {}",
@@ -350,6 +426,7 @@ fn scheduled_tasks(host: &dyn Host, ind: &Indicators, v: &mut Verdict) {
             ps_quote(&task.name),
             ps_quote(&task.place)
         );
+        let names_file = ind.command_names_file(&task.command);
         // The implant's own task is looked for everywhere, by name. Hiding
         // under \Microsoft\ would otherwise be all it had to do.
         if ind.is_implant_image(&task.name) || ind.names_implant(&task.command) {
@@ -362,7 +439,7 @@ fn scheduled_tasks(host: &dyn Host, ind: &Indicators, v: &mut Verdict) {
                 )
                 .with_remedy(remove),
             );
-        } else if ind.has_strong(&task.command) {
+        } else if ind.has_strong(&task.command) || matches!(names_file, Some((true, _))) {
             flagged += 1;
             evidence(v, &task.command);
             v.push(
@@ -372,6 +449,21 @@ fn scheduled_tasks(host: &dyn Host, ind: &Indicators, v: &mut Verdict) {
                 )
                 .with_remedy(remove),
             );
+        } else if ind.is_review_persistence_name(&task.name, false) {
+            // Looked for everywhere too: the name is chosen to pass for one
+            // of Windows' own.
+            flagged += 1;
+            evidence(v, &task.command);
+            v.push(Finding::review(format!(
+                "scheduled task has a name known malware uses, verify by hand: {what}"
+            )));
+        } else if let Some((_, file)) = names_file {
+            flagged += 1;
+            evidence(v, &task.command);
+            v.push(Finding::review(format!(
+                "scheduled task runs a file known malware also uses ({}), verify by hand: {what}",
+                crate::verdict::clean(&file)
+            )));
         } else if is_windows_own_task(task) {
             own += 1;
         } else if windows_fetches_or_interprets(&task.command) {
@@ -1416,6 +1508,153 @@ mod tests {
             .findings()
             .filter(|f| f.level == Level::Hit)
             .all(|f| f.kind == Some(Kind::Autostart)));
+    }
+
+    /// The persistence name list and the two file-name tiers, with synthetic
+    /// names: `PersistName` is worth a look by name, `PersistName.vbs` is a
+    /// file named as an indicator, `helper_init.vbs` a file worth a look.
+    fn persistence_ind() -> Indicators {
+        Indicators {
+            review_persistence_names: vec!["PersistName".into()],
+            filenames: vec![crate::pattern::Pattern::parse("(^|/)PersistName\\.vbs$").unwrap()],
+            review_filenames: vec![
+                crate::pattern::Pattern::parse("(^|/)helper_init\\.vbs$").unwrap()
+            ],
+            ..ind()
+        }
+    }
+
+    const USER_STARTUP: &str = "home/AppData/Roaming/Microsoft/Windows/Start Menu/Programs/Startup";
+    const SYSTEM_STARTUP: &str =
+        "root/Windows/System32/config/systemprofile/AppData/Roaming/Microsoft/Windows/Start Menu/Programs/Startup";
+    const SYSTEM_RUN: &str =
+        "Registry::HKEY_USERS\\S-1-5-18\\Software\\Microsoft\\Windows\\CurrentVersion\\Run";
+
+    #[test]
+    fn a_persistence_name_is_review_and_a_file_named_as_an_indicator_is_a_hit() {
+        let dir = machine(
+            "win-persist-names",
+            &[
+                (
+                    &format!("{USER_STARTUP}/PersistName.vbs"),
+                    "' runs nothing\n",
+                ),
+                (&format!("{USER_STARTUP}/persistname.lnk"), "shortcut\n"),
+                (
+                    &format!("{USER_STARTUP}/helper_init.vbs"),
+                    "' runs nothing\n",
+                ),
+                (&format!("{SYSTEM_STARTUP}/PersistName.lnk"), "shortcut\n"),
+            ],
+        );
+        let mut host = quiet(&dir, Platform::Windows);
+        let init = "wscript.exe //B \"C:\\Users\\x\\AppData\\Local\\Some Dir\\helper_init.vbs\"";
+        host.run_keys = Probe::Read(vec![
+            entry(RUN, "PersistName", init),
+            entry(
+                RUN,
+                "Updater",
+                "wscript.exe //B \"C:\\Users\\x\\Start Menu\\PersistName.vbs\"",
+            ),
+            entry(RUN, "Helper", init),
+            entry(RUN, "PersistNameViewer", "C:\\tools\\viewer.exe"),
+        ]);
+        host.system_run_keys = Probe::Read(vec![entry(SYSTEM_RUN, "PERSISTNAME", init)]);
+        host.scheduled_tasks = Probe::Read(vec![
+            entry(
+                "\\Microsoft\\Windows\\.NET Framework\\",
+                ".NET Framework NGEN v4.0.30319",
+                "C:\\Windows\\ngentask.exe",
+            ),
+            entry("\\Microsoft\\Windows\\", "PersistName", init),
+            entry("\\", "Nightly", init),
+        ]);
+        let q = Quarantine::<DryRun>::new(dir.join("q"));
+        let mut v = Verdict::new();
+        persistence(
+            &host,
+            &dir.join("home"),
+            &persistence_ind(),
+            &mut v,
+            &mut Sink::Dry(&q),
+        );
+
+        // By name: review, wherever it is, and the case does not matter.
+        assert!(has(
+            &v,
+            Level::Review,
+            &format!(
+                "run key entry has a name known malware uses, verify by hand: {RUN}\\PersistName"
+            )
+        ));
+        assert!(has(&v, Level::Review, &format!("run key entry has a name known malware uses, verify by hand: {SYSTEM_RUN}\\PERSISTNAME")));
+        assert!(has(&v, Level::Review, "scheduled task has a name known malware uses, verify by hand: \\Microsoft\\Windows\\PersistName"));
+        assert!(has(
+            &v,
+            Level::Review,
+            "startup item has a name known malware uses, verify by hand"
+        ));
+        // A command naming a listed file takes that file's tier.
+        assert!(has(
+            &v,
+            Level::Hit,
+            &format!("run key entry contains an indicator: {RUN}\\Updater")
+        ));
+        assert!(has(&v, Level::Review, &format!("run key entry runs a file known malware also uses (helper_init.vbs), verify by hand: {RUN}\\Helper")));
+        assert!(has(&v, Level::Review, "scheduled task runs a file known malware also uses (helper_init.vbs), verify by hand: \\Nightly"));
+        // A Startup item is judged by its file name too.
+        assert!(has(&v, Level::Hit, "file named as an indicator"));
+        assert!(has(
+            &v,
+            Level::Review,
+            "file name the campaign also uses (helper_init.vbs)"
+        ));
+        // The SYSTEM profile's Startup folder is read.
+        assert!(everything(&v).contains("systemprofile"));
+        // A longer name is somebody else's, and Windows' own task is not listed.
+        assert!(!has(&v, Level::Review, "PersistNameViewer"));
+        assert!(!has(&v, Level::Review, "NGEN"));
+        assert_eq!(v.hits(), 2);
+        assert_eq!(v.reviews(), 8);
+    }
+
+    #[test]
+    fn an_unread_system_run_key_is_review_and_the_users_keys_are_still_read() {
+        let dir = machine("win-system-run-denied", &[]);
+        let mut host = quiet(&dir, Platform::Windows);
+        host.run_keys = Probe::Read(vec![entry(RUN, "OneDrive", "C:\\OneDrive.exe")]);
+        host.system_run_keys = Probe::Failed("Requested registry access is not allowed.".into());
+        let v = windows_persistence(&host, &dir);
+        assert!(has(&v, Level::Review, "could not read the SYSTEM account's Run keys, so they were not checked: Requested registry access is not allowed."));
+        assert!(has(
+            &v,
+            Level::Ok,
+            "1 Run key entry, none containing an indicator"
+        ));
+    }
+
+    #[test]
+    fn a_startup_item_already_reported_by_name_is_reported_once() {
+        let dir = machine(
+            "win-startup-once",
+            &[(
+                &format!("{USER_STARTUP}/PersistName.vbs"),
+                "' runs nothing\n",
+            )],
+        );
+        let host = quiet(&dir, Platform::Windows);
+        let item = dir.join(USER_STARTUP).join("PersistName.vbs");
+        let q = Quarantine::<DryRun>::new(dir.join("q"));
+        let mut v = Verdict::new();
+        v.push(Finding::hit(Kind::NamedFile, "file named as an indicator").at(&item));
+        persistence(
+            &host,
+            &dir.join("home"),
+            &persistence_ind(),
+            &mut v,
+            &mut Sink::Dry(&q),
+        );
+        assert_eq!(v.hits(), 1);
     }
 
     #[test]

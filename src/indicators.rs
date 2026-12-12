@@ -44,6 +44,10 @@ pub struct Indicators {
     /// Paths worth a look but not proof, from `filenames-review.txt`. A match
     /// is review, never confirmed: ADR-0048.
     pub review_filenames: Vec<Pattern>,
+    /// Names of Windows autostart entries worth a look, from
+    /// `persistence-names-review.txt`: a Run value, a scheduled task or a
+    /// Startup item called this. Compared whole, never a verdict: ADR-0054.
+    pub review_persistence_names: Vec<String>,
     /// Confirmed-tier patterns over file contents, from `strong-patterns.txt`,
     /// each with the fixed part it is tried near: ADR-0052.
     pub strong_patterns: Vec<(Pattern, String)>,
@@ -225,6 +229,7 @@ pub const FILES: &[&str] = &[
     "implant-names.txt",
     "filenames.txt",
     "filenames-review.txt",
+    "persistence-names-review.txt",
     "strong-patterns.txt",
     "ssh-keys.txt",
     "hashes.txt",
@@ -275,6 +280,10 @@ impl Indicators {
                     Pattern::parse(p).map_err(|e| LoadError::Pattern("filenames-review.txt", e))
                 })
                 .collect::<Result<_, _>>()?,
+            review_persistence_names: read_list(dir, "persistence-names-review.txt", false)?
+                .into_iter()
+                .map(|l| l.trim().to_string())
+                .collect(),
             strong_patterns: read_list(dir, "strong-patterns.txt", false)?
                 .iter()
                 .map(|p| content_pattern(p))
@@ -625,6 +634,51 @@ impl Indicators {
     /// a confirmed filename.
     pub fn is_review_filename(&self, path: &str) -> bool {
         self.review_filenames.iter().any(|p| p.is_match(path))
+    }
+
+    /// Windows: is this autostart entry's name one worth a look? The name
+    /// of a Run value or a task is compared as it is; a Startup item's file
+    /// name is compared without its extension, so `X.lnk` and `X.bat` are
+    /// both `X`. Whole and without regard to case, as Windows compares names.
+    pub fn is_review_persistence_name(&self, name: &str, is_file: bool) -> bool {
+        let name = name.trim();
+        let name = if is_file {
+            name.rsplit_once('.').map_or(name, |(stem, _)| stem)
+        } else {
+            name
+        };
+        !name.is_empty()
+            && self
+                .review_persistence_names
+                .iter()
+                .any(|n| n.eq_ignore_ascii_case(name))
+    }
+
+    /// The file a Windows command line runs or names, by the file names in
+    /// it, with that file's name: `(true, name)` when one is on
+    /// `filenames.txt`, `(false, name)` when one is only on
+    /// `filenames-review.txt`, `None` otherwise. Each word is
+    /// read with its quotes taken off and its backslashes turned round, as
+    /// the patterns are written; a quoted path with a space in it still ends
+    /// in its file name, which is what the patterns anchor on.
+    pub fn command_names_file(&self, command: &str) -> Option<(bool, String)> {
+        let mut review = None;
+        for word in command.split_whitespace() {
+            let path = word
+                .trim_matches(|c| c == '"' || c == '\'' || c == ',' || c == ';')
+                .replace('\\', "/");
+            if path.is_empty() {
+                continue;
+            }
+            let name = path.rsplit('/').next().unwrap_or(&path).to_string();
+            if self.is_bad_filename(&path) {
+                return Some((true, name));
+            }
+            if review.is_none() && self.is_review_filename(&path) {
+                review = Some((false, name));
+            }
+        }
+        review
     }
 
     /// Read a file and test it. Binary files are read lossily rather than
@@ -1386,5 +1440,37 @@ npm run -s precommit || {
         raw.extend_from_slice(b"MARKER-ALPHA");
         assert!(ind.bytes_have_strong(&raw));
         assert!(!ind.bytes_have_strong(&[0xff, 0x00, b'x']));
+    }
+
+    #[test]
+    fn persistence_names_are_whole_and_a_command_takes_the_tier_of_the_file_it_names() {
+        let ind = Indicators {
+            review_persistence_names: vec!["PersistName".into()],
+            filenames: vec![Pattern::parse("(^|/)PersistName\\.vbs$").unwrap()],
+            review_filenames: vec![Pattern::parse("(^|/)helper_init\\.vbs$").unwrap()],
+            ..Indicators::default()
+        };
+        assert!(ind.is_review_persistence_name("persistname", false));
+        assert!(ind.is_review_persistence_name("PersistName.lnk", true));
+        assert!(!ind.is_review_persistence_name("PersistName.lnk", false));
+        assert!(!ind.is_review_persistence_name("PersistNameViewer", false));
+        assert!(!ind.is_review_persistence_name("", false));
+        assert_eq!(
+            ind.command_names_file("wscript //B \"C:\\Start Menu\\PersistName.vbs\""),
+            Some((true, "PersistName.vbs".to_string()))
+        );
+        // A listed file anywhere on the line wins over a reviewed one before it.
+        assert_eq!(
+            ind.command_names_file("wscript C:\\a\\helper_init.vbs C:\\b\\PersistName.vbs"),
+            Some((true, "PersistName.vbs".to_string()))
+        );
+        assert_eq!(
+            ind.command_names_file("wscript 'C:\\a dir\\helper_init.vbs',"),
+            Some((false, "helper_init.vbs".to_string()))
+        );
+        assert_eq!(
+            ind.command_names_file("wscript C:\\x\\PersistName.vbs.bak"),
+            None
+        );
     }
 }

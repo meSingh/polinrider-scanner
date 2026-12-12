@@ -12,7 +12,8 @@
     "processes": "",
     "connections": "",
     "git-config": "",
-    "root/.keep": ""
+    "root/.keep": "",
+    "system-run-keys": ""
   },
   "expect": {
     "exit": 1,

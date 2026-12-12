@@ -17,6 +17,7 @@ three local checks at once.
 | `bad-package-versions.txt` | Releases of real packages that were hijacked, as `name@version`: the name alone is not an indicator | `INFECTED` when a manifest, lockfile or `node_modules` has that release (ADR-0063) |
 | `filenames.txt` | Paths that are indicators on their own (extended regex) | `INFECTED` |
 | `filenames-review.txt` | Paths worth a look that legitimate projects can also have (extended regex) | `review` only (ADR-0048) |
+| `persistence-names-review.txt` | Names of Windows Run values, scheduled tasks and Startup items worth a look, compared whole | `review` only (ADR-0054) |
 | `ssh-keys.txt` | SSH keys the campaign adds to `~/.ssh/authorized_keys`: a key's comment or the key itself | `INFECTED`, removed by hand (ADR-0049) |
 | `weak.txt` | Strings legitimate projects also use | `review` only |
 | `network.txt` | Campaign hosts and IP addresses | `INFECTED` if a live connection matches |

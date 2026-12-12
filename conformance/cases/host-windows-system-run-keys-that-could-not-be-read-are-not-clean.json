@@ -1,0 +1,36 @@
+{
+  "why": "Reading the SYSTEM account's keys can be refused. A refusal must read as not checked, never as an empty key: an empty answer would pass the one place this persistence was planted. The user's own keys, read apart, are still checked and still pass.",
+  "roots": [
+    "code"
+  ],
+  "files": {
+    "code/proj/src/index.js": "export const hello = () => 'world'\n"
+  },
+  "home": {},
+  "host": {
+    "platform": "windows\n",
+    "processes": "",
+    "connections": "",
+    "git-config": "",
+    "root/.keep": "",
+    "run-keys": "",
+    "scheduled-tasks": ""
+  },
+  "expect": {
+    "exit": 1,
+    "findings": [
+      {
+        "level": "review",
+        "match": "could not read",
+        "path": "Run keys"
+      },
+      {
+        "level": "ok",
+        "match": "0 Run key entries, none containing an indicator"
+      }
+    ],
+    "must_not_report": [
+      "[HIT]"
+    ]
+  }
+}
