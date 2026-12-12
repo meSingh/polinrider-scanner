@@ -2,6 +2,8 @@
 # Writes the seed corpora to DIR with their placeholders filled from ioc/,
 # the way conformance/run.sh fills the fixtures: fuzz/corpus/ holds
 # {{STRONG}}, {{STRONG_U}}, {{WEAK}}, {{BADPKG}} and {{PAD}}, never a payload.
+# {{CUT}} is removed: it splits a campaign pattern a seed must spell out,
+# so the committed seed is not itself confirmed by the scanner.
 #
 #   fuzz/seeds.sh DIR
 set -euo pipefail
@@ -31,6 +33,7 @@ for dir in "$ROOT"/fuzz/corpus/*/; do
         -e "s|{{WEAK}}|$(esc "$WEAK")|g" \
         -e "s|{{BADPKG}}|$(esc "$BADPKG")|g" \
         -e "s|{{PAD}}|$PAD|g" \
+        -e "s|{{CUT}}||g" \
         "$seed" > "$OUT/$target/$(basename "$seed")"
   done
 done

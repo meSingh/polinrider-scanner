@@ -903,6 +903,27 @@ refusals() {
   check_no_support "a clean guide into a pipe"        "folder\n$tmp/empty\n\ndone\nyes\n" guide --ioc "$ROOT/ioc"
   check_refusal "clean handed host state"            clean --host-state "$tmp" "$tmp"
   check_refusal "clean handed --fs-only"             clean --fs-only "$tmp"
+
+  # This repository's own fixtures and seeds. They describe the payload and
+  # must not be it: build-cases.py is a script, and since 4.0.0 a script
+  # carrying an indicator is confirmed (ADR-0080), so a literal tag in it
+  # confirmed every clone of this repository as infected (found 2026-12-12,
+  # on the maintainer's machine). Placeholders and split literals keep the
+  # indicators out. A review line here is expected; a confirmed one is not.
+  check_self_scan() {
+    local why="$1"; shift
+    local out rc
+    out="$(cd "$tmp" && NO_COLOR=1 "$bin" check --fs-only --ioc "$ROOT/ioc" "$@" 2>&1)"; rc=$?
+    if [[ $rc -eq 0 || $rc -eq 1 ]]; then
+      PASS=$((PASS+1)); printf '  \033[32mpass\033[0m  %-38s %s\n' "self-scan" "$why"
+    else
+      FAIL=$((FAIL+1)); FAILED_CASES+=("self:$why")
+      printf '  \033[31mFAIL\033[0m  %-38s %s\n' "self-scan" "$why"
+      printf '        exit %s, expected 0 or 1\n' "$rc"
+      printf '%s\n' "$out" | grep -A1 CONFIRMED | sed 's/^/        /'
+    fi
+  }
+  check_self_scan "the fixtures and seeds confirm nothing" "$ROOT/conformance" "$ROOT/fuzz"
   rm -rf "$tmp"
 }
 
