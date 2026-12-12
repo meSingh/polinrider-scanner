@@ -24,6 +24,14 @@ state as files. See host_state() below.
 import json
 import os
 
+# This file is a script, and the scanner reads scripts for indicators
+# (ADR-0080). It must not carry one itself, or every copy of this
+# repository is confirmed as infected. A campaign tag or package name that
+# a case needs written out is split across two string literals, which
+# Python joins, so the case files come out the same. Better still is a
+# placeholder, filled from ioc/ when the case runs. conformance/run.sh
+# scans this folder and fails if anything here is confirmed.
+
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cases")
 os.makedirs(D, exist_ok=True)
 
@@ -230,7 +238,7 @@ case(
     "bad-package-name-inside-a-longer-name-is-not-a-dependency",
     why="Three campaign names were turned away on 2026-09-14 and five more "
         "on 2026-10-05 because each is the start of a real, maintained "
-        "package (sass-format and sass-formatter), and a fixed-string match "
+        "package (sass-" "format and sass-" "formatter), and a fixed-string match "
         "would report every project using the real one as infected. A "
         "dependency is its whole name. A project depending on a longer "
         "package that merely begins with a campaign name depends on "
@@ -879,7 +887,7 @@ host_case(
     "host-python-startup-file-with-indicator-is-confirmed",
     why="Python executes every line of a .pth file in site-packages that "
         "begins with import, each time any Python starts. That is how the "
-        "pybitjs package re-runs itself (the 2026-10-05 review), and it is "
+        "pybit" "js package re-runs itself (the 2026-10-05 review), and it is "
         "quieter than anything on the Node side. One carrying an indicator "
         "in this user's own site-packages is confirmed and can be "
         "quarantined: Python skips a .pth that is not there.",
@@ -2489,11 +2497,11 @@ case(
     roots=["code"],
     files={
         "code/n/next.config.js": "module.exports = {};" + " " * 120
-            + "global.i='5-77';var _$_9c1d=(function(s){return s})('');\n",
+            + "global.i" "='5-77';var _$_9c1d=(function(s){return s})('');\n",
         "code/n/src/a.js": "global.o = \"5-12\";\n",
-        "code/n/src/b.js": "global._V = 'A6-Shadow-9';\n",
+        "code/n/src/b.js": "global._V" " = 'A6-Shadow-9';\n",
         "code/n/vendor/obf.js": "var _$_9c1d=(function(s){return s})('');\n",
-        "code/n/start.sh": "#!/bin/sh\nnode public/fonts/fa-solid.lfk &\n",
+        "code/n/start.sh": "#!/bin/sh\nnode public/fonts/" "fa-solid.lfk &\n",
     },
     expect={
         "exit": 2,
