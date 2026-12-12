@@ -233,10 +233,14 @@ var z = '-n3000'
 # Source: OpenSourceMalware/PolinRider issue #17, 2026-12-05,
 # https://github.com/OpenSourceMalware/PolinRider/issues/17
 # See docs-site/src/content/docs/indicator-reviews/2026-12-07.md.
+# configs.live is written with the slash after it: the lures fetch
+# https://www.configs.live/settings/<os>, and the bare name is a common
+# property in JavaScript (configs.live), which would make it a review
+# finding in ordinary projects.
 forevercare360.com
 tanxilabs.com
 githooks.xyz
-configs.live
+configs.live/
 codeprettier.pro
 isvalid-region.vercel.app
 gitconfig-nyx.vercel.app
