@@ -2,13 +2,13 @@
 
 | Week from | Downloads | Ours | People |
 |---|---:|---:|---:|
-| 2026-12-07 | 322 | 0 | 322 |
+| 2026-12-07 | 368 | 0 | 368 |
 | 2026-11-30 | 848 | 0 | 848 |
 | 2026-11-23 | 502 | 0 | 502 |
 | 2026-11-16 | 430 | 0 | 430 |
 | 2026-11-09 | 96 | 0 | 96 |
 | 2026-11-02 | 36 | 0 | 36 |
 | before 2026-11-05 | 189 | 0 | 189 |
-| **All** | **2423** | **0** | **2423** |
+| **All** | **2469** | **0** | **2469** |
 
 Binaries and packages only; checksums and attestations are in weekly.csv. People can read below zero for a week when one of our downloads is recorded in a different week from the one GitHub counted it in.

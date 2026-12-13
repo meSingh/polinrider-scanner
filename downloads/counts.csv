@@ -586,3 +586,13 @@ date,tag,file,total
 2026-12-12,v4.0.0,polinrider-v4.0.0-macos-arm64.tar.gz,25
 2026-12-12,v4.0.0,polinrider-v4.0.0-windows-x86_64.tar.gz,2
 2026-12-12,v4.0.0,polinrider-v4.0.0-windows-x86_64.zip,34
+2026-12-13,v3.2.0,polinrider-v3.2.0-linux-x86_64.tar.gz,44
+2026-12-13,v3.2.0,polinrider-v3.2.0-windows-x86_64.tar.gz,3
+2026-12-13,v3.3.2,polinrider-v3.3.2-linux-x86_64.tar.gz,535
+2026-12-13,v4.0.0,SHA256SUMS,60
+2026-12-13,v4.0.0,polinrider-v4.0.0-linux-arm64.tar.gz,20
+2026-12-13,v4.0.0,polinrider-v4.0.0-linux-x86_64.tar.gz,46
+2026-12-13,v4.0.0,polinrider-v4.0.0-macos-arm64.tar.gz,30
+2026-12-13,v4.0.0,polinrider-v4.0.0-windows-x86_64.zip,37
+2026-12-13,v4.0.0,polinrider-v4.0.0.intoto.jsonl,6
+2026-12-13,v4.0.0,polinrider-v4.0.0.spdx.json,2
