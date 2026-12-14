@@ -42,6 +42,7 @@ within minutes.
 brew install meSingh/tap/polinrider-scanner    # macOS and Linux
 scoop bucket add mesingh https://github.com/meSingh/scoop-bucket
 scoop install polinrider-scanner               # Windows
+winget install meSingh.PolinRiderScanner       # Windows, without Scoop
 ```
 
 The package managers put the program and its indicator set in place.
@@ -90,8 +91,9 @@ sudo apt install ./polinrider-vX.Y.Z-linux-x86_64.deb
 Up to 2.3.0 the packages were called `polinrider-cleaner`. Homebrew moves an
 existing install to the new name on `brew upgrade`. With Scoop, run
 `scoop uninstall polinrider-cleaner`, then the install line above. The new
-`.deb` removes the old package when it is installed. A winget package is being
-prepared and is not in the winget repository yet.
+`.deb` removes the old package when it is installed. The winget package is
+`meSingh.PolinRiderScanner`; the earlier `meSingh.PolinRiderCleaner` was never
+published.
 
 Releases before 3.0.0 were built when this repository was called
 `meSingh/polinrider-cleaner`:
