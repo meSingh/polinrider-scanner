@@ -24,7 +24,12 @@ const systems = [
     code: brew,
     note: 'On Debian or Ubuntu you can use the <code>.deb</code> from the <a href="https://github.com/meSingh/polinrider-scanner/releases/latest">latest release</a> instead.',
   },
-  { id: 'windows', label: 'Windows', code: scoop },
+  {
+    id: 'windows',
+    label: 'Windows',
+    code: scoop,
+    note: 'Or with winget: <code>winget install meSingh.PolinRiderScanner</code>',
+  },
 ];
 const uid = `run-${Math.random().toString(36).slice(2, 8)}`;
 ---
