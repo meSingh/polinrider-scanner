@@ -76,6 +76,7 @@ PackageLocale: en-US
 Publisher: Mandeep Singh
 PublisherUrl: https://github.com/meSingh
 PublisherSupportUrl: ${repo}/issues
+PrivacyUrl: https://polinriderscanner.com/privacy/
 PackageName: polinrider-scanner
 PackageUrl: ${repo}
 License: MIT
