@@ -77,7 +77,7 @@ before 2026-11-05,windows-x86_64.zip,25,0,25
 2026-12-07,spdx.json,1,0,1
 2026-12-07,windows-x86_64.tar.gz,7,0,7
 2026-12-07,windows-x86_64.zip,97,0,97
-2026-12-14,checksums and attestations,10,0,10
+2026-12-14,checksums and attestations,11,0,11
 2026-12-14,linux-arm64.deb,2,0,2
 2026-12-14,linux-arm64.tar.gz,3,0,3
 2026-12-14,linux-x86_64.deb,2,0,2
@@ -86,4 +86,4 @@ before 2026-11-05,windows-x86_64.zip,25,0,25
 2026-12-14,macos-x86_64.tar.gz,3,0,3
 2026-12-14,source.tar.gz,2,0,2
 2026-12-14,windows-x86_64.tar.gz,4,0,4
-2026-12-14,windows-x86_64.zip,60,0,60
+2026-12-14,windows-x86_64.zip,80,0,80
