@@ -77,13 +77,14 @@ before 2026-11-05,windows-x86_64.zip,25,0,25
 2026-12-07,spdx.json,1,0,1
 2026-12-07,windows-x86_64.tar.gz,7,0,7
 2026-12-07,windows-x86_64.zip,97,0,97
-2026-12-14,checksums and attestations,11,0,11
+2026-12-14,checksums and attestations,16,0,16
 2026-12-14,linux-arm64.deb,2,0,2
 2026-12-14,linux-arm64.tar.gz,3,0,3
-2026-12-14,linux-x86_64.deb,2,0,2
-2026-12-14,linux-x86_64.tar.gz,79,0,79
-2026-12-14,macos-arm64.tar.gz,20,0,20
+2026-12-14,linux-x86_64.deb,3,0,3
+2026-12-14,linux-x86_64.tar.gz,81,0,81
+2026-12-14,macos-arm64.tar.gz,23,0,23
 2026-12-14,macos-x86_64.tar.gz,3,0,3
 2026-12-14,source.tar.gz,2,0,2
+2026-12-14,spdx.json,1,0,1
 2026-12-14,windows-x86_64.tar.gz,4,0,4
-2026-12-14,windows-x86_64.zip,80,0,80
+2026-12-14,windows-x86_64.zip,109,0,109
