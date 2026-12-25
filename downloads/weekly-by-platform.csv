@@ -90,6 +90,6 @@ before 2026-11-05,windows-x86_64.zip,25,0,25
 2026-12-14,windows-x86_64.zip,109,0,109
 2026-12-21,checksums and attestations,7,0,7
 2026-12-21,linux-arm64.tar.gz,1,0,1
-2026-12-21,linux-x86_64.tar.gz,148,0,148
-2026-12-21,macos-arm64.tar.gz,9,0,9
-2026-12-21,windows-x86_64.zip,70,0,70
+2026-12-21,linux-x86_64.tar.gz,152,0,152
+2026-12-21,macos-arm64.tar.gz,12,0,12
+2026-12-21,windows-x86_64.zip,97,0,97
