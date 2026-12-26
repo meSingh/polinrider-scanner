@@ -689,3 +689,9 @@ date,tag,file,total
 2026-12-25,v3.3.2,polinrider-v3.3.2-linux-x86_64.tar.gz,760
 2026-12-25,v4.0.0,polinrider-v4.0.0-macos-arm64.tar.gz,68
 2026-12-25,v4.0.0,polinrider-v4.0.0-windows-x86_64.zip,263
+2026-12-26,v3.3.2,polinrider-v3.3.2-linux-x86_64.tar.gz,772
+2026-12-26,v4.0.0,SHA256SUMS,89
+2026-12-26,v4.0.0,polinrider-v4.0.0-linux-x86_64.deb,6
+2026-12-26,v4.0.0,polinrider-v4.0.0-linux-x86_64.tar.gz,72
+2026-12-26,v4.0.0,polinrider-v4.0.0-macos-x86_64.tar.gz,10
+2026-12-26,v4.0.0,polinrider-v4.0.0-windows-x86_64.zip,283
